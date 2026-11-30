@@ -482,7 +482,7 @@
 
 }
 
-.game-heading-actions { display: flex; align-items: center; gap: 5px; flex: none; }
+.game-heading-actions { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; }
 .game-panel .game-icon-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
 .game-panel .section-title { flex: 1; min-width: 0; }
 .game-panel .section-title h2 { min-width: 0; }
@@ -520,7 +520,7 @@
 /* Keep the landscape frame selector anchored beside the action buttons,
    regardless of whether the board uses a side tray or a row below it. */
 @media (orientation: landscape) {
-  .game-heading-row { justify-content: flex-end; }
+  .game-heading-actions { justify-content: flex-end; }
   .game-panel .section-title { flex: 0 0 105px; }
   .game-panel .section-title h2 { width: 100%; }
   .game-panel .frame-select { width: 100%; }
