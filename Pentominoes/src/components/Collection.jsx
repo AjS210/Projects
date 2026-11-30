@@ -21,7 +21,7 @@ import { XGroupFilter, XPosition } from './XGroups.jsx';
 import { DEFAULT_BOARD, getBoard } from '../core/boards.js';
 import { FramePicker } from './FramePicker.jsx';
 
-export function Collection({ records, onImport, onOpen, onScan }) {
+export function Collection({ records, onImport, onOpen, onScan, showXPositions }) {
   const [search, setSearch] = useState(''),
     [limit, setLimit] = useState(12),
     [group, setGroup] = useState(''),
@@ -86,7 +86,7 @@ export function Collection({ records, onImport, onOpen, onScan }) {
         <strong>{getBoard(boardId).name}</strong>
         <button className="btn btn-light" type="button" onClick={() => setChoosingFrame(true)}>Change Frame</button>
       </div>
-      <XGroupFilter key={boardId} boardId={boardId} group={group} counts={counts} total={frameRecords.length} onChange={changeGroup} />
+      <XGroupFilter showXPositions={showXPositions} key={boardId} boardId={boardId} group={group} counts={counts} total={frameRecords.length} onChange={changeGroup} />
       {frameRecords.length > 0 && (
         <div className="search-box">
           <Search size={16} />

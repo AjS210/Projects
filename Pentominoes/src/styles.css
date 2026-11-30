@@ -2278,3 +2278,24 @@ textarea::placeholder,
   min-height: 34.2px;
   padding-block: 7.1px;
 }
+
+/* The icon-only settings link shares the navigation height and stays square. */
+.primary-nav a.settings-nav { width: 44px; min-width: 44px; height: 44px; padding: 0; }
+.settings-panel { max-width: 780px; margin: 0 auto; }
+.settings-panel .panel-heading { padding: 20px 22px; }
+.settings-panel h1 { margin: 0; font-size: 19px; }
+.settings-intro { margin: 0; padding: 0 22px 12px; color: var(--muted); font-size: 13px; }
+.settings-list { border-top: 1px solid var(--line); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 22px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.setting-row:last-child { border-bottom: 0; }
+.setting-row span { display: grid; gap: 5px; }
+.setting-row strong { font-size: 14px; color: var(--text); }
+.setting-row small { font-size: 12px; line-height: 1.5; color: var(--muted); }
+.setting-row input { appearance: none; flex: none; width: 46px; height: 26px; margin: 0; padding: 2px; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--well); cursor: pointer; transition: background .15s; }
+.setting-row input::before { content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+.setting-row input:checked { background: var(--accent); border-color: var(--accent); }
+.setting-row input:checked::before { transform: translateX(20px); background: #161c1e; }
+.setting-row input:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 3px; }
+@media (max-width: 340px) {
+  .primary-nav a.settings-nav svg { display: block; }
+}

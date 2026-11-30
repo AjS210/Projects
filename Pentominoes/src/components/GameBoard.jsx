@@ -97,7 +97,7 @@ function DragGhost({ points, preview, container }) {
   );
 }
 
-export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, onView }) {
+export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, onView, settings = { touchControls: true, buttonControls: true } }) {
   const plane = useRef(null),
     tray = useRef(null),
     panel = useRef(null);
@@ -150,8 +150,8 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
   const covered = [...cells].filter((c, i) => !blocked.has(i) && c !== '.').length;
   const complete = placed.length === 12 && covered === 60;
   const overlap = !complete && covered < placed.length * 5;
-  // A short delay distinguishes a single tap from a double tap without
-  // applying the first rotation before the mirror. Use the latest game so
+  // A short delay distinguishes single, double and triple taps without
+  // applying an earlier action before the sequence is complete. Use the latest game so
   // intervening controls cannot overwrite a pending turn.
   const latest = useRef({ game, onChange });
   latest.current = { game, onChange };
@@ -168,22 +168,21 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     latest.current.onChange(next);
     setSelected(letter);
     setAim(false);
-    report(`${letter} ${action === 'rotate' ? 'rotated clockwise' : 'flipped top to bottom'}.`);
+    report(`${letter} ${action === 'rotate' ? 'rotated clockwise' : action === 'vertical' ? 'flipped top to bottom' : 'flipped left to right'}.`);
   }
   function flushPending() {
     const pending = pendingTap.current;
     if (!pending) return;
     clearPending();
-    applyTap(pending.letter, 'rotate');
+    applyTap(pending.letter, pending.count === 2 ? 'vertical' : 'rotate');
   }
   function tapPiece(letter) {
+    if (!settings.touchControls) { select(letter); return; }
     const previous = pendingTap.current;
-    if (previous?.letter === letter) {
-      clearPending();
-      applyTap(letter, 'vertical');
-      return;
-    }
-    if (previous) flushPending();
+    if (previous && previous.letter !== letter) flushPending();
+    const count = previous?.letter === letter ? previous.count + 1 : 1;
+    clearPending();
+    if (count === 3) { applyTap(letter, 'horizontal'); return; }
     const current = latest.current.game;
     const raised = bringForward(current, letter);
     if (raised !== current) {
@@ -192,11 +191,9 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     }
     setSelected(letter);
     setAim(false);
-    pendingTap.current = { letter, timer: setTimeout(() => {
-      pendingTap.current = null;
-      applyTap(letter, 'rotate');
-    }, 320) };
+    pendingTap.current = { letter, count, timer: setTimeout(flushPending, 320) };
   }
+
   useEffect(() => () => clearPending(), [game.boardId]);
   function select(l) {
     const current = latest.current.game;
@@ -212,7 +209,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     if (next !== current) { latest.current.game = next; onChange(next); }
     setSelected(l);
     setAim(true);
-    report(`${l} on top. Turn it, drag it, or tap an empty square to move it there.`);
+    report(`${l} on top. Drag it or tap an empty square to move it there.`);
     if (keyboard) {
       const { at, points } = next.pieces[l];
       const [x, y] = handleSquare(points);
@@ -277,7 +274,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
         : 'Drag into the frame to place this piece.'
     : message ||
       (selected
-        ? `${selected} selected. Tap to rotate, double tap to flip, or drag to move.`
+        ? settings.touchControls ? `${selected} selected. Tap to rotate, double or triple tap to flip, or drag to move.` : `${selected} selected. Drag to move.`
         : 'Drag a piece onto the board, or tap its card to add it in the middle.');
   return (
     <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS }} {...events}
@@ -399,7 +396,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
           </div></div>
         </div>
         <div className="game-kit">
-          <div className="turn-caption">
+          {settings.buttonControls && <><div className="turn-caption">
             Board controls{' '}
             <span>
               {preview
@@ -428,6 +425,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
               );
             })}
           </div>
+          </>}
           <div className="tray-heading">
             <h3>Piece tray</h3>
             <button

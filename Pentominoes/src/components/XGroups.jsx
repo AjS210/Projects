@@ -15,7 +15,7 @@ export function XPosition({ group, boardId = DEFAULT_BOARD }) {
     </svg>
   );
 }
-export function XGroupFilter({ group, counts, total, onChange, boardId = DEFAULT_BOARD }) {
+export function XGroupFilter({ group, counts, total, onChange, showXPositions = false, boardId = DEFAULT_BOARD }) {
   const catalogue = catalogueFor(boardId), board = getBoard(boardId);
   return (
     <details className="x-groups">
@@ -27,14 +27,14 @@ export function XGroupFilter({ group, counts, total, onChange, boardId = DEFAULT
         </span>
       </summary>
       <div className="x-group-body">
-        <p>Each diagram shows X in an equivalent position for this frame. B3 means its center is in row B, column 3. Choose a group to see your finds out of the possible solutions.</p>
+        <p>{showXPositions ? "Each diagram shows X in an equivalent position for this frame. B3 means its center is in row B, column 3. " : "Position diagrams are hidden to avoid hints. "}Choose a group to see your finds out of the possible solutions.</p>
         <div className="x-group-options" role="group" aria-label="Filter by X-piece position">
           <button type="button" aria-pressed={!group} onClick={() => onChange('')}>
             <LayoutGrid size={25} aria-hidden="true" /><strong>All groups</strong><small>{total} / {catalogue.total.toLocaleString()}</small>
           </button>
           {Object.entries(catalogue.groups).map(([id, possible]) => (
             <button type="button" key={id} aria-pressed={group === id} onClick={() => onChange(id)}>
-              <XPosition group={id} boardId={boardId} /><strong>{id}</strong><small>{counts[id] || 0} / {possible}</small>
+              {showXPositions && <XPosition group={id} boardId={boardId} />}<strong>{id}</strong><small>{counts[id] || 0} / {possible}</small>
             </button>
           ))}
         </div>
