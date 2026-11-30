@@ -712,7 +712,7 @@ test('compact frame headings and icon actions stay usable in portrait and landsc
     const primary = frame.locator('.frame-name > span');
     assert.equal(await primary.innerText(), '6×10 Frame');
     assert.equal(await primary.evaluate((e) => e.getClientRects().length), 1);
-    const buttons = game.locator('.game-heading-actions button');
+    const buttons = game.locator('.game-heading-actions > .game-icon-button');
     assert.equal(await buttons.count(), 2);
     assert.equal(await buttons.nth(0).getAttribute('aria-label'), 'Start over');
     assert.equal(await buttons.nth(1).getAttribute('aria-label'), 'Enter fullscreen');
@@ -773,7 +773,7 @@ test('landscape frame selector stays next to reset in a stable position across e
   const page = await openPhone(t);
   const { game } = tools(page);
   const names = ['6×10 Frame', '5×12 Frame', '4×15 Frame', '3×20 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal'];
-  for (const viewport of [{ width: 480, height: 320 }, { width: 844, height: 390 }, { width: 1280, height: 800 }]) {
+  for (const viewport of [{ width: 480, height: 320 }, { width: 780, height: 362 }, { width: 844, height: 390 }, { width: 1280, height: 800 }]) {
     await page.setViewportSize(viewport);
     let expected;
     for (const name of names) {
@@ -785,6 +785,9 @@ test('landscape frame selector stays next to reset in a stable position across e
         game.getByRole('button', { name: 'Enter fullscreen' }).boundingBox(),
       ]);
       assert.ok(Math.abs(reset.x - (button.x + button.width)) <= 5, `${name}: frame selector beside reset`);
+      const arrow = await selector.locator('svg').boundingBox();
+      assert.ok(reset.x - (arrow.x + arrow.width) >= 0 && reset.x - (arrow.x + arrow.width) <= 22, `${name}: visible dropdown arrow is next to reset`);
+      assert.ok(reset.x + reset.width <= viewport.width, `${name}: header fits screen`);
       assert.ok(Math.abs(fullscreen.x - (reset.x + reset.width)) <= 5, `${name}: reset beside fullscreen`);
       if (!expected) expected = [button.x, reset.x, fullscreen.x];
       for (const [i, x] of [button.x, reset.x, fullscreen.x].entries())
