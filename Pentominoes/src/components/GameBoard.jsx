@@ -150,19 +150,69 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
   const covered = [...cells].filter((c, i) => !blocked.has(i) && c !== '.').length;
   const complete = placed.length === 12 && covered === 60;
   const overlap = !complete && covered < placed.length * 5;
+  // A short delay distinguishes a single tap from a double tap without
+  // applying the first rotation before the mirror. Use the latest game so
+  // intervening controls cannot overwrite a pending turn.
+  const latest = useRef({ game, onChange });
+  latest.current = { game, onChange };
+  const pendingTap = useRef(null);
+  function clearPending() {
+    if (pendingTap.current) clearTimeout(pendingTap.current.timer);
+    pendingTap.current = null;
+  }
+  function applyTap(letter, action) {
+    const current = latest.current.game;
+    if (!current.pieces[letter]?.at) return;
+    const next = turnPiece(current, letter, action);
+    latest.current.game = next;
+    latest.current.onChange(next);
+    setSelected(letter);
+    setAim(false);
+    report(`${letter} ${action === 'rotate' ? 'rotated clockwise' : 'flipped top to bottom'}.`);
+  }
+  function flushPending() {
+    const pending = pendingTap.current;
+    if (!pending) return;
+    clearPending();
+    applyTap(pending.letter, 'rotate');
+  }
+  function tapPiece(letter) {
+    const previous = pendingTap.current;
+    if (previous?.letter === letter) {
+      clearPending();
+      applyTap(letter, 'vertical');
+      return;
+    }
+    if (previous) flushPending();
+    const current = latest.current.game;
+    const raised = bringForward(current, letter);
+    if (raised !== current) {
+      latest.current.game = raised;
+      latest.current.onChange(raised);
+    }
+    setSelected(letter);
+    setAim(false);
+    pendingTap.current = { letter, timer: setTimeout(() => {
+      pendingTap.current = null;
+      applyTap(letter, 'rotate');
+    }, 320) };
+  }
+  useEffect(() => () => clearPending(), [game.boardId]);
   function select(l) {
-    const next = bringForward(game, l);
-    if (next !== game) onChange(next);
+    const current = latest.current.game;
+    const next = bringForward(current, l);
+    if (next !== current) { latest.current.game = next; onChange(next); }
     setSelected(l);
     setAim(false);
     report('');
   }
   function choose(l, keyboard) {
-    const next = pickPiece(game, l);
-    if (next !== game) onChange(next);
+    const current = latest.current.game;
+    const next = pickPiece(current, l);
+    if (next !== current) { latest.current.game = next; onChange(next); }
     setSelected(l);
     setAim(true);
-    report(`${l} on top. Turn it, drag it, or tap any square to move it there.`);
+    report(`${l} on top. Turn it, drag it, or tap an empty square to move it there.`);
     if (keyboard) {
       const { at, points } = next.pieces[l];
       const [x, y] = handleSquare(points);
@@ -170,7 +220,8 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     }
   }
   function drop(l, at) {
-    const next = placePiece(game, l, at);
+    const next = placePiece(latest.current.game, l, at);
+    latest.current.game = next;
     onChange(next);
     setSelected(at ? l : null);
     setAim(false);
@@ -186,11 +237,13 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     }
   }
   function turn({ action, result }) {
-    if (!pieces[selected]?.at) return;
-    onChange(turnPiece(game, selected, action));
+    if (!latest.current.game.pieces[selected]?.at) return;
+    const next = turnPiece(latest.current.game, selected, action);
+    latest.current.game = next;
+    onChange(next);
     report(`${selected} ${result}.`);
   }
-  const { start, preview, events } = usePieceDrag({ game, plane, tray, select, drop, report });
+  const { start, preview, events } = usePieceDrag({ game, plane, tray, select, drop, report, onHold: flushPending });
   function activateCell(i) {
     if (!aim && cells[i] !== '.' && cells[i] !== '#') select(cells[i]);
     else if (selected) {
@@ -224,10 +277,17 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
         : 'Drag into the frame to place this piece.'
     : message ||
       (selected
-        ? `${selected} on top. Drag or turn the piece on the board.`
+        ? `${selected} selected. Tap to rotate, double tap to flip, or hold and drag to move.`
         : 'Drag a piece onto the board, or tap its card to add it in the middle.');
   return (
-    <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS }} {...events}>
+    <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS }} {...events}
+      onPointerDownCapture={(e) => {
+        events.onPointerDownCapture(e);
+        const square = e.target.closest('[data-square]');
+        if (!square || square.dataset.piece === '.' || square.dataset.piece === '#') flushPending();
+      }}
+      onKeyDownCapture={() => flushPending()}
+    >
       <div className="panel-heading">
         <div className="game-heading-row">
         <div className="section-title">
@@ -327,7 +387,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                           ? undefined
                           : (e) =>
                               start(e, l, [x - pieces[l].at[0], y - pieces[l].at[1]], () =>
-                                activateCell(i),
+                                tapPiece(l), true,
                               )
                       }
                       onClick={() => activateCell(i)}
@@ -453,6 +513,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
             <button
               className="btn btn-primary"
               onClick={() => {
+                clearPending();
                 onChange(newGame(board.id));
                 setSelected(null);
                 setAim(false);
