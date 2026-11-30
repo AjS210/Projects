@@ -13,7 +13,7 @@ test('native fullscreen keeps gameplay, frame picker, dialogs, and drag preview 
   await page.waitForFunction(() => document.fullscreenElement?.classList.contains('game-panel'));
   assert.ok(await game.getByRole('button', { name: 'Exit fullscreen' }).isVisible());
   assert.equal(await game.locator('[data-square]').evaluateAll((els) => els.map((e) => e.dataset.piece).join('')), before);
-  await game.getByRole('button', { name: 'Change Frame' }).click();
+  await game.locator('.frame-select').click();
   const picker = page.getByRole('dialog', { name: 'Choose a gameboard' });
   assert.ok(await picker.isVisible());
   await picker.getByRole('button', { name: '8×8 · Center' }).click();
@@ -53,7 +53,7 @@ test('denied fullscreen falls back to a dismissible game-only view', async (t) =
   assert.ok(await game.evaluate((el) => el.classList.contains('game-expanded')));
   assert.match(await game.locator('[role="status"]').first().innerText(), /system bars may remain visible/i);
   assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden');
-  await game.getByRole('button', { name: 'Change Frame' }).click();
+  await game.locator('.frame-select').click();
   await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: 'Cancel' }).click();
   const tile = game.getByRole('button', { name: 'I piece, in tray' });
   await tile.scrollIntoViewIfNeeded();

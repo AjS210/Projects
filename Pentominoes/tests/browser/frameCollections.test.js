@@ -33,14 +33,15 @@ test('frame collections save solves, isolate matching numbers, filter groups and
   await page.getByRole('link', { name: /^Collection/ }).click();
   const collection = page.getByRole('region', { name: 'Saved solutions' });
   const change = async (frame) => {
-    await collection.getByRole('button', { name: 'Change Frame' }).click();
+    await collection.locator('.frame-select').click();
     const dialog = page.getByRole('dialog', { name: 'Choose a collection frame' });
     await dialog.getByRole('button', { name: frame, exact: true }).click();
     await dialog.waitFor({ state: 'detached' });
   };
   assert.equal(await collection.getByRole('button', { name: 'Open solution: Solution #1' }).count(), 0);
   await change('3×20 Frame');
-  await collection.getByRole('button', { name: 'Change Frame' }).click();
+  assert.equal(await collection.getByRole('button', { name: 'Choose collection frame: 3×20 Frame', exact: true }).count(), 1);
+  await collection.locator('.frame-select').click();
   const currentDialog = page.getByRole('dialog', { name: 'Choose a collection frame' });
   const current = currentDialog.getByRole('button', { name: '3×20 Frame', exact: true });
   assert.equal(await current.getAttribute('aria-pressed'), 'true');
@@ -71,14 +72,12 @@ test('collection frame selector has breathing room and no introductory hero or e
     assert.equal(await page.locator('.hero').count(), 0);
     assert.equal(await page.getByText('PERSONAL ARCHIVE').count(), 0);
     assert.equal(await collection.getByText('COLLECTION FRAME').count(), 0);
-    const name = collection.getByText('6×10 Frame', { exact: true });
-    const button = collection.getByRole('button', { name: 'Change Frame' });
+    const button = collection.getByRole('button', { name: 'Choose collection frame: 6×10 Frame' });
     const headerBox = await collection.locator('.collection-heading').boundingBox();
     const buttonBox = await button.boundingBox();
-    const nameBox = await name.boundingBox();
-    assert.ok(buttonBox.y > headerBox.y + headerBox.height, 'button clears header line');
-    assert.ok(Math.abs(buttonBox.height - 34.2) < 0.1, 'button is 5% shorter than 36px');
-    assert.ok(Math.abs((buttonBox.y + buttonBox.height / 2) - (nameBox.y + nameBox.height / 2)) < 1, 'name remains alongside button');
+    assert.ok(buttonBox.y >= headerBox.y + headerBox.height, 'frame control clears header');
+    assert.ok(buttonBox.height >= 44 && buttonBox.x >= 0 && buttonBox.x + buttonBox.width <= viewport.width);
+    assert.equal(await collection.getByRole('button', { name: 'Change Frame' }).count(), 0);
     await button.click();
     await page.getByRole('dialog', { name: 'Choose a collection frame' }).getByRole('button', { name: 'Cancel' }).click();
   }

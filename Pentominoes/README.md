@@ -10,6 +10,7 @@ A browser-based notebook for **6 × 10 pentomino solutions**. Play with all twel
 
 In phone landscape the field normally takes the left side of the game card, with the piece tray in **three rows of four** on the right. The 3×20 frame instead uses a single row of twelve pieces below the field. In portrait the tray is below the field. Turning the phone keeps the pieces and selection.
 
+- Tap the current frame name on Gameboard or Collection to choose a different frame.
 - Tap **Fullscreen** in the game card to hide the rest of the page, and **Exit fullscreen** (or your device’s back control) to return. If browser fullscreen is unavailable, the game expands within the page instead; system bars may remain visible.
 - Drag a card onto the board, or tap it to put its piece in the middle. Under **Board controls**, the left arrow turns the selected piece 90° counterclockwise and the right arrow turns it 90° clockwise. Both rotations and flips act on the **on-board piece**, never its thumbnail. A turn keeps an occupied square near the piece’s center in place unless the piece needs to slide in from an edge.
 - On the board, tap a piece to rotate it clockwise, double tap it to flip it vertically (top to bottom), triple tap it to flip horizontally (left to right), or touch and drag it to move it immediately. A double or triple tap flips without also rotating. The board control buttons still work as before.

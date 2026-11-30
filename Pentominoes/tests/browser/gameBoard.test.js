@@ -415,7 +415,7 @@ test('board picker updates dimensions, blocked squares and the persisted draft',
   const page = await openPhone(t);
   const { game, tile, cell, action } = tools(page);
   const choose = async (name) => {
-    await action('Change Frame').click();
+    await game.locator('.frame-select').click();
     const dialog = page.getByRole('dialog', { name: 'Choose a gameboard' });
     await dialog.getByRole('button', { name, exact: true }).click();
     await dialog.waitFor({ state: 'detached' });
@@ -431,6 +431,7 @@ test('board picker updates dimensions, blocked squares and the persisted draft',
   ]) {
     await choose(name);
     assert.equal(await game.locator('h2').innerText(), name);
+    assert.equal(await game.getByRole('button', { name: `Choose gameboard frame: ${name}`, exact: true }).count(), 1);
     assert.equal(await game.locator('[data-square]').count(), count);
     assert.deepEqual(await game.locator('[data-piece="#"]').evaluateAll((els) => els.map((el) => Number(el.dataset.square))), blocked);
   }
@@ -442,7 +443,7 @@ test('board picker updates dimensions, blocked squares and the persisted draft',
   await game.waitFor();
   assert.equal(await game.locator('h2').innerText(), '8×8 · Center');
   assert.equal(await game.locator('[data-piece="#"]').count(), 4);
-  await action('Change Frame').click();
+  await game.locator('.frame-select').click();
   const dialog = page.getByRole('dialog', { name: 'Choose a gameboard' });
   assert.match(await dialog.innerText(), /keeps its most recent game/);
   await dialog.getByRole('button', { name: '3×20 Frame' }).click();
@@ -453,21 +454,20 @@ test('board picker updates dimensions, blocked squares and the persisted draft',
   assert.equal(await game.locator('.field-piece').count(), 1);
 });
 
-test('frame control appears beneath its name without redundant card labels', async (t) => {
+test('the game frame name is the picker control without redundant card labels', async (t) => {
   const page = await openPhone(t);
-  const { game, upload, action } = tools(page);
+  const { game, upload } = tools(page);
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport);
-    const heading = await game.locator('h2').boundingBox();
-    const button = await action('Change Frame').boundingBox();
-    assert.ok(button.y >= heading.y + heading.height - 1, 'button sits below the frame name');
+    const button = game.getByRole('button', { name: 'Choose gameboard frame: 6×10 Frame' });
+    assert.equal(await game.locator('h2 .frame-select').count(), 1);
+    assert.equal(await game.getByRole('button', { name: 'Change Frame' }).count(), 0);
+    const box = await button.boundingBox();
+    assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= viewport.width);
     assert.equal(await game.getByText(/PLAYING FIELD|01\s*\/\s*PLAY/i).count(), 0);
     assert.equal(await upload.getByText(/02\s*\/\s*IMPORT/i).count(), 0);
-    const count = await game.getByText('0 / 12 placed').boundingBox();
-    assert.ok(Math.abs((button.y + button.height / 2) - (count.y + count.height / 2)) < 2, 'count and button share a row');
-    assert.ok(count.x >= button.x + button.width, 'count appears beside the button');
-    assert.ok(await action('Change Frame').evaluate((el) => getComputedStyle(el).borderStyle !== 'none'), 'frame control has a visible border');
-    await action('Change Frame').click();
+    await button.focus();
+    await page.keyboard.press('Enter');
     await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: 'Cancel' }).click();
   }
 });
@@ -476,7 +476,7 @@ test('selecting the current frame or pressing Escape closes the picker without r
   const page = await openPhone(t);
   const { game, tile, action } = tools(page);
   await tile('X').click();
-  await action('Change Frame').click();
+  await game.locator('.frame-select').click();
   let dialog = page.getByRole('dialog', { name: 'Choose a gameboard' });
   assert.match(await dialog.innerText(), /keeps its most recent game/);
   assert.equal(await dialog.getByRole('button', { name: 'Use board' }).count(), 0);
@@ -486,7 +486,7 @@ test('selecting the current frame or pressing Escape closes the picker without r
   await page.keyboard.press('Enter');
   await dialog.waitFor({ state: 'detached' });
   assert.equal(await game.locator('.field-piece').count(), 1);
-  await action('Change Frame').click();
+  await game.locator('.frame-select').click();
   dialog = page.getByRole('dialog', { name: 'Choose a gameboard' });
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached' });
@@ -496,7 +496,7 @@ test('selecting the current frame or pressing Escape closes the picker without r
 test('3×20 frame fits portrait width and uses a single tray row below it in landscape', async (t) => {
   const page = await openPhone(t);
   const { game, tile, cell, action, read } = tools(page);
-  await action('Change Frame').click();
+  await game.locator('.frame-select').click();
   await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '3×20 Frame' }).click();
   for (const [width, height] of [[320, 700], [390, 844], [480, 320], [568, 320], [844, 390], [1024, 510], [1360, 850]]) {
     await page.setViewportSize({ width, height });
@@ -538,7 +538,7 @@ test('each frame resumes its game after switching, reloading and starting over e
   const page = await openPhone(t);
   const { game, tile, cell, action, read } = tools(page);
   const choose = async (name) => {
-    await action('Change Frame').click();
+    await game.locator('.frame-select').click();
     const dialog = page.getByRole('dialog', { name: 'Choose a gameboard' });
     await dialog.getByRole('button', { name, exact: true }).click();
     await dialog.waitFor({ state: 'detached' });

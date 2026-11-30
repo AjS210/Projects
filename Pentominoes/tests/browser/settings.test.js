@@ -76,7 +76,7 @@ test('settings persist, independently control gestures and buttons, and protect 
   const labels = await groups.allInnerTexts();
   await groups.nth(1).tap();
   assert.equal(await groups.nth(1).getAttribute('aria-pressed'), 'true', 'filter still works without diagrams');
-  await page.getByRole('button', { name: 'Change Frame' }).tap();
+  await page.locator('.collection-frame-row .frame-select').tap();
   await page.getByRole('dialog', { name: 'Choose a collection frame' }).getByRole('button', { name: '3×20 Frame' }).tap();
   await page.getByText('X-piece groups', { exact: true }).tap();
   assert.equal(await page.locator('.x-group-options .x-position').count(), 0, '3×20 positions remain hidden');
@@ -86,7 +86,7 @@ test('settings persist, independently control gestures and buttons, and protect 
   await page.getByText('X-piece groups', { exact: true }).tap();
   assert.ok(await page.locator('.x-group-options .x-position').count() > 0, 'user can opt into diagrams');
   assert.deepEqual(await page.locator('.x-group-options button').allInnerTexts(), labels, 'groups and counts unchanged');
-  await page.getByRole('button', { name: 'Change Frame' }).tap();
+  await page.locator('.collection-frame-row .frame-select').tap();
   await page.getByRole('dialog', { name: 'Choose a collection frame' }).getByRole('button', { name: '3×20 Frame' }).tap();
   await page.getByText('X-piece groups', { exact: true }).tap();
   assert.ok(await page.locator('.x-group-options .x-position').count() > 0);
