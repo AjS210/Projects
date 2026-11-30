@@ -4,6 +4,18 @@ import { boardOrigin } from '../core/game.js';
 
 const inside = (r, x, y) => x >= r.left && x < r.right && y >= r.top && y < r.bottom;
 
+// Split landscape trays use display: contents. Treat each six-card bank as
+// a drop region, including its gaps, without accepting the board between them.
+function overTray(tray, x, y) {
+  if (getComputedStyle(tray).display !== 'contents') return inside(tray.getBoundingClientRect(), x, y);
+  const cards = [...tray.querySelectorAll('.tray-piece')];
+  return [cards.slice(0, 6), cards.slice(6)].some((bank) => {
+    if (!bank.length) return false;
+    const rects = bank.map((card) => card.getBoundingClientRect());
+    return inside({ left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)), top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) }, x, y);
+  });
+}
+
 // Native pointer capture works for a finger, pen or mouse, including when the
 // pointer leaves the tile. Keep the committed position intact until pointerup.
 export function usePieceDrag({ getGame, plane, tray, select, drop, report, onDragStart }) {
@@ -49,7 +61,7 @@ export function usePieceDrag({ getGame, plane, tray, select, drop, report, onDra
       at,
       unit,
       onBoard,
-      onTray: inside(tray.current.getBoundingClientRect(), e.clientX, e.clientY),
+      onTray: overTray(tray.current, e.clientX, e.clientY),
       // Follow the pointer continuously; only the eventual drop snaps to cells.
       left: e.clientX - d.offset[0] * unit,
       top: e.clientY - d.offset[1] * unit,
