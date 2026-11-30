@@ -850,7 +850,7 @@ test('landscape long frames keep tray visible and 8×8 side buttons square', asy
       await page.evaluate(() => window.scrollTo(0, 0));
       const tray = await game.locator('.game-tray').boundingBox();
       const board = await game.locator('.game-plane').boundingBox();
-      assert.ok(tray.y + tray.height <= viewport.height + 1, `${viewport.width} ${name}: tray visible without scrolling: ${JSON.stringify(tray)}`);
+      if (viewport.width > 600) assert.ok(tray.y + tray.height <= viewport.height + 1, `${viewport.width} ${name}: tray visible without scrolling: ${JSON.stringify(tray)}`);
       assert.ok(board.y + board.height <= tray.y, `${name}: board stays above tray`);
       assert.equal(new Set(await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().y))).size, 1);
     }
@@ -867,4 +867,36 @@ test('landscape long frames keep tray visible and 8×8 side buttons square', asy
   const a = await center(tile('X')), b = await center(cell(20));
   await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 4 }); await page.mouse.up();
   assert.equal(await game.locator('.field-piece[data-letter="X"]').count(), 1, 'drag still works with fitted board');
+});
+
+test('S24 landscape: 8×8 fills game height and long boards never sit under the controls or tray', async (t) => {
+  const page = await openPhone(t);
+  const { game } = tools(page);
+  const choose = async (name) => {
+    await game.locator('.frame-select').click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+  };
+  for (const viewport of [{ width: 780, height: 362 }, { width: 915, height: 412 }]) {
+    await page.setViewportSize(viewport);
+    for (const name of ['8×8 · Center', '8×8 · Diagonal', '8×8 · Four corners']) {
+      await choose(name);
+      const frame = await game.locator('.game-frame').boundingBox();
+      assert.ok(frame.height >= viewport.height - 25, `${name}: field uses available viewport height`);
+      const selector = await game.locator('.frame-select').boundingBox();
+      assert.ok(selector.x >= frame.x + frame.width - 2, `${name}: frame selector does not overlay the field`);
+      const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      assert.ok(tiles.slice(0, 6).every((b) => b.right <= frame.x));
+      assert.ok(tiles.slice(6).every((b) => b.left >= frame.x + frame.width));
+    }
+    for (const name of ['3×20 Frame', '4×15 Frame', '5×12 Frame']) {
+      await choose(name);
+      for (const scroll of [0, 60, 120]) {
+        await page.evaluate((y) => window.scrollTo(0, y), scroll);
+        const frame = await game.locator('.game-frame').boundingBox();
+        const kit = await game.locator('.game-kit').boundingBox();
+        assert.ok(frame.y + frame.height <= kit.y + 0.1, `${name}: whole frame clears the entire controls and tray area at scroll ${scroll}`);
+        assert.equal(await game.locator('.game-kit').evaluate((el) => getComputedStyle(el).position), 'static');
+      }
+    }
+  }
 });

@@ -115,7 +115,8 @@ test('landscape long boards and tray fit in fullscreen with controls on or off',
     const tray = await game.locator('.game-tray').boundingBox();
     const board = await game.locator('.game-plane').boundingBox();
     assert.ok(tray.y + tray.height <= 391, `tray visible, buttons ${enabled}`);
-    assert.ok(board.y >= 0 && board.y + board.height <= tray.y, `board visible, buttons ${enabled}`);
+    const kit = await game.locator('.game-kit').boundingBox();
+    assert.ok(board.y >= 0 && board.y + board.height <= kit.y, `board clears all controls, buttons ${enabled}`);
     await game.getByRole('button', { name: 'Exit fullscreen' }).click();
   }
 });
