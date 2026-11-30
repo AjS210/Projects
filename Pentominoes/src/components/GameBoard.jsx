@@ -243,7 +243,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     onChange(next);
     report(`${selected} ${result}.`);
   }
-  const { start, preview, events } = usePieceDrag({ game, plane, tray, select, drop, report, onHold: flushPending });
+  const { start, preview, events } = usePieceDrag({ getGame: () => latest.current.game, plane, tray, select, drop, report, onDragStart: flushPending });
   function activateCell(i) {
     if (!aim && cells[i] !== '.' && cells[i] !== '#') select(cells[i]);
     else if (selected) {
@@ -277,7 +277,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
         : 'Drag into the frame to place this piece.'
     : message ||
       (selected
-        ? `${selected} selected. Tap to rotate, double tap to flip, or hold and drag to move.`
+        ? `${selected} selected. Tap to rotate, double tap to flip, or drag to move.`
         : 'Drag a piece onto the board, or tap its card to add it in the middle.');
   return (
     <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS }} {...events}
@@ -387,7 +387,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                           ? undefined
                           : (e) =>
                               start(e, l, [x - pieces[l].at[0], y - pieces[l].at[1]], () =>
-                                tapPiece(l), true,
+                                tapPiece(l),
                               )
                       }
                       onClick={() => activateCell(i)}
