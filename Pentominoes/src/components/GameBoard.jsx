@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import '../game.css';
 import {
   Check,
+  ChevronDown,
   FlipHorizontal2,
   FlipVertical2,
   Gamepad2,
@@ -291,7 +292,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
           <span className="heading-icon">
             <Gamepad2 size={18} />
           </span>
-          <h2 id="game-title">{board.name}</h2>
+          <h2 id="game-title"><button className="frame-select" type="button" aria-label={`Choose gameboard frame: ${board.name}`} aria-haspopup="dialog" onClick={() => setBoardPicker(true)}>{board.name}<ChevronDown size={16} aria-hidden="true" /></button></h2>
         </div>
         <button className="btn btn-light game-fullscreen-toggle" type="button" onClick={toggleFullscreen} aria-label={fullscreen || expanded ? 'Exit fullscreen' : 'Enter fullscreen'}>
           {fullscreen || expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
@@ -299,7 +300,6 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
         </button>
         </div>
         <div className="game-meta">
-          <button className="btn btn-light board-select" type="button" onClick={() => setBoardPicker(true)}>Change Frame</button>
           <span className={complete ? 'complete' : ''}>{placed.length} / 12 placed</span>
         </div>
       </div>

@@ -344,10 +344,6 @@
   .game-meta {
     margin-top: 2px;
   }
-  .game-meta .board-select {
-    min-height: 28px;
-    padding: 3px 8px;
-  }
   .game-content {
     display: contents;
   }
@@ -385,10 +381,11 @@
   }
   .tray-heading {
     gap: 3px;
-    min-height: 30px;
+    min-height: 24px;
   }
   .tray-heading .text-btn {
     min-height: 30px;
+    margin-block: -3px;
   }
   .game-tray {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -419,7 +416,6 @@
 /* Different frames share square cells; wide frames scroll rather than shrink to unusable targets. */
 .game-frame-scroll { overflow-x: auto; max-width: 100%; }
 .blocked-square { fill: #747b7d; stroke: var(--line-strong); stroke-width: .2; }
-.board-select { white-space: nowrap; }
 .board-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
 .board-option { display: grid; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; color: var(--text); background: var(--surface); }
 .board-option[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-well); }

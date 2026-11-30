@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BookmarkPlus,
   Check,
+  ChevronDown,
   ClipboardCopy,
   Download,
   Import,
@@ -83,8 +84,7 @@ export function Collection({ records, onImport, onOpen, onScan, showXPositions }
         </div>
       </div>
       <div className="collection-frame-row">
-        <strong>{getBoard(boardId).name}</strong>
-        <button className="btn btn-light" type="button" onClick={() => setChoosingFrame(true)}>Change Frame</button>
+        <button className="frame-select collection-frame-select" type="button" aria-label={`Choose collection frame: ${getBoard(boardId).name}`} aria-haspopup="dialog" onClick={() => setChoosingFrame(true)}>{getBoard(boardId).name}<ChevronDown size={16} aria-hidden="true" /></button>
       </div>
       <XGroupFilter showXPositions={showXPositions} key={boardId} boardId={boardId} group={group} counts={counts} total={frameRecords.length} onChange={changeGroup} />
       {frameRecords.length > 0 && (
