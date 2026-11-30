@@ -4,6 +4,7 @@ import { openPhone, uploadBoardPhoto } from './site.js';
 import { STORE } from '../../src/core/collection.js';
 import { DRAFT_KEY } from '../../src/core/gameDraft.js';
 import { BLANK, SAMPLE, asTable, variants } from '../../src/core/puzzle.js';
+import { turnPiece, gameCells } from '../../src/core/game.js';
 import { boards, sheetJpg } from '../fixtures/sheetPhoto.js';
 
 const turnLeft = 'Rotate 90° left (counterclockwise)';
@@ -43,6 +44,7 @@ test('finger and mouse drags keep the grabbed square, allow overlaps and turn at
     touch.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   const drag = async (from, to, check, cancel = false) => {
     await send('touchStart', [await center(from)]);
+    if (await from.getAttribute('data-square') !== null) await page.waitForTimeout(350);
     await send('touchMove', [await center(to)]);
     if (check) await check();
     await send(cancel ? 'touchCancel' : 'touchEnd');
@@ -66,6 +68,7 @@ test('finger and mouse drags keep the grabbed square, allow overlaps and turn at
   assert.deepEqual(indices(await read(), 'I'), [13, 14, 15, 16, 17]);
   assert.deepEqual(indices(await read(), 'X'), [5, 25]);
   await cell(5).tap();
+  await game.getByText(/X rotated clockwise/).waitFor();
   assert.deepEqual(indices(await read(), 'X'), [5, 14, 15, 16, 25]);
   assert.equal(await game.locator('.field-piece').last().getAttribute('data-letter'), 'X');
   const original = await read();
@@ -593,4 +596,76 @@ test('playing pieces are solid silhouettes with outlines while the empty board g
   assert.equal(await game.locator('.field-piece[data-letter="P"] text').count(), 0);
   assert.equal(await game.locator('.field-piece[data-letter="P"] .piece-outline').count(), 1);
   await game.getByRole('button', { name: 'Exit fullscreen' }).click();
+});
+
+test('board piece taps rotate or vertically mirror once, and a held drag moves without turning', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, cell, read, action } = tools(page);
+  const draft = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
+  const hit = async (letter) => game.locator(`[data-piece="${letter}"]`).first();
+  await tile('F').tap();
+  await cell(11).tap(); // an empty square moves the tray-selected piece
+  let before = await draft();
+  await (await hit('F')).tap();
+  await game.getByText(/F rotated clockwise/).waitFor();
+  assert.deepEqual(await draft(), turnPiece(before, 'F', 'rotate'));
+  before = await draft();
+  const f = await hit('F');
+  await f.tap();
+  await f.tap();
+  await game.getByText(/F flipped top to bottom/).waitFor();
+  await page.waitForTimeout(400);
+  assert.deepEqual(await draft(), turnPiece(before, 'F', 'vertical'), 'double tap never rotates first or later');
+  await page.reload();
+  assert.deepEqual(await draft(), turnPiece(before, 'F', 'vertical'), 'tap transformations persist');
+
+  before = await draft();
+  const touch = await page.context().newCDPSession(page);
+  const send = (type, points = []) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await send('touchStart', [await center(await hit('F'))]);
+  await page.waitForTimeout(350);
+  await send('touchMove', [await center(cell(45))]);
+  await page.locator('.drag-ghost').waitFor();
+  await send('touchEnd');
+  await page.locator('.drag-ghost').waitFor({ state: 'detached' });
+  await page.waitForTimeout(400);
+  const after = await draft();
+  assert.deepEqual(after.pieces.F.points, before.pieces.F.points, 'hold and drag does not turn');
+  assert.notDeepEqual(after.pieces.F.at, before.pieces.F.at, 'hold and drag moves the piece');
+  assert.equal(await read(), gameCells(after));
+  await action('Flip vertical').click();
+  assert.deepEqual(await draft(), turnPiece(after, 'F', 'vertical'), 'existing buttons still work');
+
+  const stable = await draft();
+  await send('touchStart', [await center(await hit('F'))]);
+  await send('touchMove', [await center(cell(0))]);
+  await send('touchEnd');
+  await page.waitForTimeout(400);
+  assert.deepEqual(await draft(), stable, 'moving before the hold threshold neither drags nor taps');
+  await send('touchStart', [await center(await hit('F'))]);
+  await page.waitForTimeout(350);
+  await send('touchMove', [await center(cell(0))]);
+  await send('touchCancel');
+  await page.waitForTimeout(400);
+  assert.deepEqual(await draft(), stable, 'cancelled hold does not change the game');
+});
+
+test('mouse gestures turn the top piece even in overlap and pending taps precede button controls', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, action } = tools(page);
+  const draft = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
+  await tile('F').click();
+  await tile('L').click();
+  const visible = game.locator('[data-piece="L"]').first();
+  let before = await draft();
+  await visible.dblclick({ delay: 40 });
+  await game.getByText(/L flipped top to bottom/).waitFor();
+  await page.waitForTimeout(350);
+  assert.deepEqual(await draft(), turnPiece(before, 'L', 'vertical'));
+  before = await draft();
+  await game.locator('[data-piece="L"]').first().click();
+  await action('Flip horizontal').click();
+  await page.waitForTimeout(350);
+  assert.deepEqual(await draft(), turnPiece(turnPiece(before, 'L', 'rotate'), 'L', 'horizontal'), 'pending tap is applied before button');
+  assert.equal((await draft()).stack.at(-1), 'L');
 });

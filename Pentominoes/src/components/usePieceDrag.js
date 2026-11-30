@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getBoard } from '../core/boards.js';
 import { boardOrigin } from '../core/game.js';
 
@@ -6,11 +6,12 @@ const inside = (r, x, y) => x >= r.left && x < r.right && y >= r.top && y < r.bo
 
 // Native pointer capture works for a finger, pen or mouse, including when the
 // pointer leaves the tile. Keep the committed position intact until pointerup.
-export function usePieceDrag({ game, plane, tray, select, drop, report }) {
+export function usePieceDrag({ game, plane, tray, select, drop, report, onHold }) {
   const active = useRef(null),
     suppressClick = useRef(false);
   const [preview, setPreview] = useState(null);
-  function start(e, letter, grip, tap) {
+  useEffect(() => () => clearTimeout(active.current?.timer), []);
+  function start(e, letter, grip, tap, holdToDrag = false) {
     if (!e.isPrimary || e.button !== 0 || active.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     active.current = {
@@ -21,7 +22,19 @@ export function usePieceDrag({ game, plane, tray, select, drop, report }) {
       x: e.clientX,
       y: e.clientY,
       moved: false,
+      holdToDrag,
+      held: false,
+      cancelled: false,
     };
+    if (holdToDrag) {
+      const d = active.current;
+      d.timer = setTimeout(() => {
+        if (active.current !== d || d.cancelled) return;
+        d.held = true;
+        onHold();
+        select(d.letter);
+      }, 300);
+    }
   }
   function target(e, d) {
     const { width, height } = getBoard(game.boardId);
@@ -45,21 +58,27 @@ export function usePieceDrag({ game, plane, tray, select, drop, report }) {
   function track(e, end) {
     const d = active.current;
     if (!d || d.id !== e.pointerId) return;
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 4) {
-      d.moved = true;
-      if (game.pieces[d.letter].at) select(d.letter);
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 8) {
+      if (d.holdToDrag && !d.held) {
+        d.cancelled = true;
+        clearTimeout(d.timer);
+      } else {
+        d.moved = true;
+        if (!d.holdToDrag && game.pieces[d.letter].at) select(d.letter);
+      }
     }
     if (!end) {
       if (d.moved) setPreview(target(e, d));
       return;
     }
+    clearTimeout(d.timer);
     active.current = null;
     setPreview(null);
     // A mobile browser can suppress the synthetic click immediately after a drag.
     // Commit the captured tap here, exactly once; native keyboard clicks still work.
     suppressClick.current = true;
     if (!d.moved) {
-      d.tap();
+      if (!d.cancelled && !d.held) d.tap();
       return;
     }
     const t = target(e, d); // final release position, not the last move event
@@ -69,7 +88,8 @@ export function usePieceDrag({ game, plane, tray, select, drop, report }) {
   }
   function cancel(e) {
     if (active.current?.id !== e.pointerId) return;
-    suppressClick.current = active.current.moved;
+    clearTimeout(active.current.timer);
+    suppressClick.current = true;
     active.current = null;
     setPreview(null);
   }
