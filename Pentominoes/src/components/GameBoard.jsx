@@ -353,7 +353,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                     key={l}
                     data-letter={l}
                     className={`field-piece ${l === activeLetter ? 'selected' : ''}`}
-                    opacity={preview?.letter === l ? 0.3 : 1}
+                    opacity={preview?.letter === l ? 0 : 1}
                     transform={`translate(${pieces[l].at[0] * UNIT} ${pieces[l].at[1] * UNIT})`}
                   >
                     <Blocks letter={l} points={pieces[l].points} unit={UNIT} gridLines={false} />

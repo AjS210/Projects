@@ -673,3 +673,32 @@ test('mouse gestures turn the top piece even in overlap and pending taps precede
   assert.deepEqual(await draft(), turnPiece(turnPiece(before, 'L', 'rotate'), 'L', 'horizontal'), 'pending tap is applied before button');
   assert.equal((await draft()).stack.at(-1), 'L');
 });
+
+test('piece preview follows the first pixel of touch movement and snaps only on release', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, cell, read } = tools(page);
+  await tile('F').tap();
+  const original = await read();
+  const square = game.locator('[data-piece="F"]').first();
+  const rect = await square.boundingBox();
+  const start = { x: rect.x + rect.width * 0.25, y: rect.y + rect.height * 0.3 };
+  const pieceBox = await game.locator('.field-piece[data-letter="F"]').boundingBox();
+  const touch = await page.context().newCDPSession(page);
+  const send = (type, points = []) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await send('touchStart', [start]);
+  await send('touchMove', [{ x: start.x + 1, y: start.y }]);
+  const ghost = page.locator('.drag-ghost');
+  await ghost.waitFor({ state: 'visible' });
+  const first = await ghost.boundingBox();
+  assert.ok(Math.abs(first.x - pieceBox.x - 1) < 1, 'preview starts at the grabbed position without jumping');
+  assert.equal(await game.locator('.field-piece[data-letter="F"]').getAttribute('opacity'), '0', 'no stationary duplicate remains');
+  await send('touchMove', [{ x: start.x + 5, y: start.y + 2 }]);
+  const second = await ghost.boundingBox();
+  assert.ok(Math.abs(second.x - first.x - 4) < 0.2, 'preview follows sub-cell horizontal movement');
+  assert.ok(Math.abs(second.y - first.y - 2) < 0.2, 'preview follows sub-cell vertical movement');
+  assert.equal(await read(), original, 'drag remains a preview until release');
+  await send('touchMove', [await center(cell(48))]);
+  await send('touchEnd');
+  assert.notEqual(await read(), original, 'release commits at a grid cell');
+  assert.equal(await ghost.count(), 0);
+});
