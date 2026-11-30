@@ -98,3 +98,24 @@ test('saving a completed fullscreen game opens its confirmation and keeps the ga
   await page.evaluate(() => document.exitFullscreen());
   await game.getByRole('button', { name: 'Enter fullscreen' }).waitFor();
 });
+
+test('landscape long boards and tray fit in fullscreen with controls on or off', async (t) => {
+  const page = await openPhone(t);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const game = panel(page);
+  await game.locator('.frame-select').click();
+  await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '5×12 Frame' }).click();
+  for (const enabled of [true, false]) {
+    if (!enabled) {
+      await page.getByRole('link', { name: 'Settings' }).click();
+      await page.getByRole('switch', { name: 'Button controls' }).uncheck();
+      await page.getByRole('link', { name: 'Gameboard' }).click();
+    }
+    await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+    const tray = await game.locator('.game-tray').boundingBox();
+    const board = await game.locator('.game-plane').boundingBox();
+    assert.ok(tray.y + tray.height <= 391, `tray visible, buttons ${enabled}`);
+    assert.ok(board.y >= 0 && board.y + board.height <= tray.y, `board visible, buttons ${enabled}`);
+    await game.getByRole('button', { name: 'Exit fullscreen' }).click();
+  }
+});

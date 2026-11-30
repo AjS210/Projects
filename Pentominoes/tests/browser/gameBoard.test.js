@@ -835,3 +835,36 @@ test('8×8 split tray accepts drops into either bank and returns to one portrait
   assert.ok(tray.y >= portraitBoard.y + portraitBoard.height, 'portrait tray remains below the field');
   assert.equal(await game.locator('.tray-piece').count(), 12);
 });
+
+test('landscape long frames keep tray visible and 8×8 side buttons square', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, cell } = tools(page);
+  const choose = async (name) => {
+    await game.locator('.frame-select').click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+  };
+  for (const viewport of [{ width: 480, height: 320 }, { width: 844, height: 390 }, { width: 915, height: 412 }, { width: 1200, height: 700 }]) {
+    await page.setViewportSize(viewport);
+    for (const name of ['3×20 Frame', '4×15 Frame', '5×12 Frame']) {
+      await choose(name);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const tray = await game.locator('.game-tray').boundingBox();
+      const board = await game.locator('.game-plane').boundingBox();
+      assert.ok(tray.y + tray.height <= viewport.height + 1, `${viewport.width} ${name}: tray visible without scrolling: ${JSON.stringify(tray)}`);
+      assert.ok(board.y + board.height <= tray.y, `${name}: board stays above tray`);
+      assert.equal(new Set(await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().y))).size, 1);
+    }
+    for (const name of ['8×8 · Center', '8×8 · Four corners']) {
+      await choose(name);
+      const board = await game.locator('.game-frame').boundingBox();
+      const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      assert.ok(board.width > viewport.height - 130, `${name}: board uses more available space`);
+      assert.ok(tiles.every((r) => Math.abs(r.width - r.height) < 1), `${name}: square tiles`);
+      assert.ok(tiles.slice(0, 6).every((r) => r.right <= board.x) && tiles.slice(6).every((r) => r.left >= board.x + board.width));
+    }
+  }
+  await choose('5×12 Frame');
+  const a = await center(tile('X')), b = await center(cell(20));
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 4 }); await page.mouse.up();
+  assert.equal(await game.locator('.field-piece[data-letter="X"]').count(), 1, 'drag still works with fitted board');
+});

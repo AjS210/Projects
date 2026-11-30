@@ -286,7 +286,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
         ? settings.touchControls ? `${selected} selected. Tap to rotate, double or triple tap to flip, or drag to move.` : `${selected} selected. Drag to move.`
         : 'Drag a piece onto the board, or tap its card to add it in the middle.');
   return (
-    <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS, '--field-height': `${fieldHeight}px` }} {...events}
+    <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''} ${settings.buttonControls ? 'buttons-on' : 'buttons-off'}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS, '--field-height': `${fieldHeight}px` }} {...events}
       onPointerDownCapture={(e) => {
         events.onPointerDownCapture(e);
         const square = e.target.closest('[data-square]');
