@@ -566,3 +566,53 @@
   .game-panel[data-board='6x10']:not([data-board='3x20']):not([data-board='4x15']):not([data-board='5x12']):not([data-board^='8x8']) .game-kit { min-height: 260px; height: max(260px, calc(var(--field-height) - 48px)); }
   .game-panel[data-board='6x10'] .game-tray { grid-template-rows: repeat(4, minmax(44px, 1fr)); }
 }
+
+@media (orientation: landscape) {
+  /* Square side tiles leave the remaining width to the centered 8×8 board. */
+  .game-panel[data-board^='8x8'] {
+    --bank-size: clamp(44px, calc((100svh - 150px) / 3), 76px);
+    grid-template-columns: repeat(2, var(--bank-size)) minmax(0, 1fr) repeat(2, var(--bank-size));
+  }
+  .game-panel[data-board^='8x8'] .game-field {
+    width: min(100%, calc(100svh - 110px));
+    justify-self: center;
+  }
+  .game-panel[data-board^='8x8'] .tray-piece {
+    width: 100%; height: auto; aspect-ratio: 1; align-self: center;
+  }
+
+  /* Fit the long frames and their single-row tray in the visible game area.
+     The kit sticks to the viewport bottom while the game card is in view. */
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) {
+    --long-room: max(190px, calc(100svh - 110px));
+    --long-reserve: 205px;
+    min-height: var(--long-room);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']).buttons-off { --long-reserve: 145px; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']):is(.game-fullscreen, .game-expanded) { --long-room: 100svh; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-content {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-field {
+    flex: 1;
+    justify-content: center;
+  }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-frame-scroll {
+    width: min(100%, calc(max(32px, var(--long-room) - var(--long-reserve)) * var(--board-cols) / var(--board-rows) + 20px));
+    margin-inline: auto;
+  }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-kit {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex: none;
+    background: var(--surface);
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+}
