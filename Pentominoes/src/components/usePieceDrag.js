@@ -13,10 +13,21 @@ export function usePieceDrag({ getGame, plane, tray, select, drop, report, onDra
   function start(e, letter, grip, tap) {
     if (!e.isPrimary || e.button !== 0 || active.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    const current = getGame();
+    const { width, height } = getBoard(current.boardId);
+    const r = plane.current.getBoundingClientRect();
+    const at = current.pieces[letter].at;
+    // Keep the exact point grabbed under the pointer, rather than jumping to
+    // the center of the square. Tray cards use their marked square instead.
+    const offset = at && e.currentTarget.hasAttribute('data-square')
+      ? [(e.clientX - r.left) / (r.width / width) - at[0],
+         (e.clientY - r.top) / (r.height / height) - at[1]]
+      : [grip[0] + 0.5, grip[1] + 0.5];
     active.current = {
       id: e.pointerId,
       letter,
       grip,
+      offset,
       tap,
       x: e.clientX,
       y: e.clientY,
@@ -39,20 +50,24 @@ export function usePieceDrag({ getGame, plane, tray, select, drop, report, onDra
       unit,
       onBoard,
       onTray: inside(tray.current.getBoundingClientRect(), e.clientX, e.clientY),
-      left: onBoard ? r.left + at[0] * unit : e.clientX - (d.grip[0] + 0.5) * unit,
-      top: onBoard ? r.top + at[1] * unit : e.clientY - (d.grip[1] + 0.5) * unit,
+      // Follow the pointer continuously; only the eventual drop snaps to cells.
+      left: e.clientX - d.offset[0] * unit,
+      top: e.clientY - d.offset[1] * unit,
     };
   }
   function track(e, end) {
     const d = active.current;
     if (!d || d.id !== e.pointerId) return;
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 8) {
+    const distance = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+    if (!d.moved && distance >= 3) {
       d.moved = true;
       onDragStart();
       if (getGame().pieces[d.letter].at) select(d.letter);
     }
     if (!end) {
-      if (d.moved) setPreview(target(e, d));
+      // Show motion immediately, even before the small tap-jitter tolerance is
+      // crossed. The tolerance only decides whether release is a tap or a drop.
+      if (d.moved || distance > 0) setPreview(target(e, d));
       return;
     }
     active.current = null;
