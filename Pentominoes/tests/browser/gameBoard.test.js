@@ -44,7 +44,6 @@ test('finger and mouse drags keep the grabbed square, allow overlaps and turn at
     touch.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   const drag = async (from, to, check, cancel = false) => {
     await send('touchStart', [await center(from)]);
-    if (await from.getAttribute('data-square') !== null) await page.waitForTimeout(350);
     await send('touchMove', [await center(to)]);
     if (check) await check();
     await send(cancel ? 'touchCancel' : 'touchEnd');
@@ -598,7 +597,7 @@ test('playing pieces are solid silhouettes with outlines while the empty board g
   await game.getByRole('button', { name: 'Exit fullscreen' }).click();
 });
 
-test('board piece taps rotate or vertically mirror once, and a held drag moves without turning', async (t) => {
+test('board piece taps rotate or vertically mirror once, and an immediate drag moves without turning', async (t) => {
   const page = await openPhone(t);
   const { game, tile, cell, read, action } = tools(page);
   const draft = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
@@ -623,15 +622,14 @@ test('board piece taps rotate or vertically mirror once, and a held drag moves w
   const touch = await page.context().newCDPSession(page);
   const send = (type, points = []) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   await send('touchStart', [await center(await hit('F'))]);
-  await page.waitForTimeout(350);
   await send('touchMove', [await center(cell(45))]);
   await page.locator('.drag-ghost').waitFor();
   await send('touchEnd');
   await page.locator('.drag-ghost').waitFor({ state: 'detached' });
   await page.waitForTimeout(400);
   const after = await draft();
-  assert.deepEqual(after.pieces.F.points, before.pieces.F.points, 'hold and drag does not turn');
-  assert.notDeepEqual(after.pieces.F.at, before.pieces.F.at, 'hold and drag moves the piece');
+  assert.deepEqual(after.pieces.F.points, before.pieces.F.points, 'immediate drag does not turn');
+  assert.notDeepEqual(after.pieces.F.at, before.pieces.F.at, 'immediate drag moves the piece');
   assert.equal(await read(), gameCells(after));
   await action('Flip vertical').click();
   assert.deepEqual(await draft(), turnPiece(after, 'F', 'vertical'), 'existing buttons still work');
@@ -639,15 +637,21 @@ test('board piece taps rotate or vertically mirror once, and a held drag moves w
   const stable = await draft();
   await send('touchStart', [await center(await hit('F'))]);
   await send('touchMove', [await center(cell(0))]);
-  await send('touchEnd');
-  await page.waitForTimeout(400);
-  assert.deepEqual(await draft(), stable, 'moving before the hold threshold neither drags nor taps');
-  await send('touchStart', [await center(await hit('F'))]);
-  await page.waitForTimeout(350);
-  await send('touchMove', [await center(cell(0))]);
   await send('touchCancel');
   await page.waitForTimeout(400);
-  assert.deepEqual(await draft(), stable, 'cancelled hold does not change the game');
+  assert.deepEqual(await draft(), stable, 'cancelled drag does not change the game');
+
+  const a = await center(await hit('F'));
+  const b = await center(cell(35));
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y);
+  await page.locator('.drag-ghost').waitFor();
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  const mouseMoved = await draft();
+  assert.notDeepEqual(mouseMoved.pieces.F.at, stable.pieces.F.at, 'mouse drags immediately too');
+  assert.deepEqual(mouseMoved.pieces.F.points, stable.pieces.F.points, 'mouse drag does not trigger a tap');
 });
 
 test('mouse gestures turn the top piece even in overlap and pending taps precede button controls', async (t) => {
