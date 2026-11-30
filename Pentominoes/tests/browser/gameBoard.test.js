@@ -285,7 +285,7 @@ test('a fully covered piece can be raised by its card; an overlapping draft resu
   assert.equal(await saved(), null);
 });
 
-test('rotating a phone puts the 3 × 4 tray beside a larger field and the upload card below, without restarting play', async (t) => {
+test('rotating a phone puts the 3 × 4 tray beside the field without restarting play', async (t) => {
   const page = await openPhone(t);
   page.setDefaultTimeout(6500);
   const { game, tile, cell, read, saved, action } = tools(page);
@@ -348,10 +348,10 @@ test('rotating a phone puts the 3 × 4 tray beside a larger field and the upload
       .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().toJSON()));
     assert.equal(
       new Set(tiles.map((t) => t.y)).size,
-      3,
-      `${width}: three rows, even with short browser chrome`,
+      4,
+      `${width}: four rows, even with short browser chrome`,
     );
-    assert.equal(new Set(tiles.map((t) => t.x)).size, 4, `${width}: four columns`);
+    assert.equal(new Set(tiles.map((t) => t.x)).size, 3, `${width}: three columns`);
     if (width === 854) assert.ok(board.width >= 540, 'more room than the previous 456px field');
     if (width === 915 && height === 300)
       assert.ok(
@@ -367,7 +367,7 @@ test('rotating a phone puts the 3 × 4 tray beside a larger field and the upload
         b.left >= tray.x - 0.5 &&
           b.right <= card.x + card.width &&
           b.top >= 0 &&
-          b.bottom <= height + 1 &&
+          b.bottom <= card.y + card.height + 1 &&
           b.width >= 44 &&
           b.height >= 44,
         `${width}: visible tappable sidebar ${JSON.stringify(b)} card=${JSON.stringify(card)}`,
@@ -741,7 +741,7 @@ test('compact frame headings and icon actions stay usable in portrait and landsc
   assert.equal(await game.locator('.field-piece').count(), 1);
 });
 
-test('landscape 4×15 is centered with one tray row; other frames grow a side tray to the field', async (t) => {
+test('landscape long frames use a row, 6×10 uses square 3 by 4 tiles, and 8×8 has banks on both sides', async (t) => {
   const page = await openPhone(t);
   const { game } = tools(page);
   await page.setViewportSize({ width: 1200, height: 700 });
@@ -749,23 +749,29 @@ test('landscape 4×15 is centered with one tray row; other frames grow a side tr
     await game.locator('.frame-select').click();
     await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
   };
-  await choose('4×15 Frame');
-  const field = await game.locator('.game-frame-scroll').boundingBox();
-  const content = await game.locator('.game-content').boundingBox();
-  assert.ok(Math.abs(field.x + field.width / 2 - (content.x + content.width / 2)) < 2);
-  let tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-  assert.equal(new Set(tiles.map((b) => b.y)).size, 1);
-  for (const name of ['5×12 Frame', '6×10 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal']) {
+  const boxes = () => game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  for (const name of ['3×20 Frame', '4×15 Frame', '5×12 Frame']) {
+    await choose(name);
+    const field = await game.locator('.game-frame-scroll').boundingBox();
+    const content = await game.locator('.game-content').boundingBox();
+    if (name !== '3×20 Frame') assert.ok(Math.abs(field.x + field.width / 2 - (content.x + content.width / 2)) < 2);
+    const tiles = await boxes();
+    assert.equal(new Set(tiles.map((b) => b.y)).size, 1, name);
+    assert.ok(tiles[0].top >= field.y + field.height, name);
+  }
+  await choose('6×10 Frame');
+  let tiles = await boxes();
+  assert.equal(new Set(tiles.map((b) => b.y)).size, 4);
+  assert.equal(new Set(tiles.map((b) => b.x)).size, 3);
+  for (const tile of tiles) assert.ok(Math.abs(tile.width - tile.height) < 1, '6×10 tiles are square');
+  for (const name of ['8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal']) {
     await choose(name);
     const board = await game.locator('.game-frame').boundingBox();
-    tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-    assert.equal(new Set(tiles.map((b) => b.y)).size, 3, name);
-    assert.equal(new Set(tiles.map((b) => b.x)).size, 4, name);
-    assert.ok(tiles[0].left >= board.x + board.width, `${name}: tray beside the field`);
-    assert.ok(tiles.at(-1).bottom <= board.y + board.height + 2, `${name}: tray ends within field`);
-    assert.ok(tiles[0].height > 56, `${name}: tray expands vertically`);
-    const svg = await game.locator('.tray-piece').first().locator('svg:not(.tray-check)').boundingBox();
-    assert.ok(Math.abs(svg.height - tiles[0].height) < 3, `${name}: artwork expands with button`);
+    const panel = await game.boundingBox();
+    tiles = await boxes();
+    assert.ok(Math.abs(board.x + board.width / 2 - (panel.x + panel.width / 2)) < 2, `${name}: centered field`);
+    assert.ok(tiles.slice(0, 6).every((b) => b.right <= board.x), `${name}: six left`);
+    assert.ok(tiles.slice(6).every((b) => b.left >= board.x + board.width), `${name}: six right`);
   }
 });
 
@@ -794,4 +800,38 @@ test('landscape frame selector stays next to reset in a stable position across e
         assert.ok(Math.abs(x - expected[i]) < 1, `${viewport.width} ${name}: header position stays fixed`);
     }
   }
+});
+
+test('8×8 split tray accepts drops into either bank and returns to one portrait tray', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, cell } = tools(page);
+  const choose = async () => {
+    await game.locator('.frame-select').click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '8×8 · Center' }).click();
+  };
+  await page.setViewportSize({ width: 844, height: 390 });
+  await choose();
+  const board = await game.locator('.game-frame').boundingBox(), panel = await game.boundingBox();
+  assert.ok(Math.abs(board.x + board.width / 2 - (panel.x + panel.width / 2)) < 2);
+  const items = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.ok(items.slice(0, 6).every((b) => b.right <= board.x));
+  assert.ok(items.slice(6).every((b) => b.left >= board.x + board.width));
+  const drag = async (from, to) => {
+    const a = await center(from), b = await center(to);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 4 }); await page.mouse.up();
+  };
+  await drag(tile('F'), cell(0));
+  assert.equal(await game.locator('.field-piece[data-letter="F"]').count(), 1);
+  await drag(game.locator('[data-piece="F"]').first(), tile('W'));
+  assert.equal(await game.locator('.field-piece[data-letter="F"]').count(), 0, 'drop onto right bank returns piece');
+  await drag(tile('W'), cell(48));
+  assert.equal(await game.locator('.field-piece[data-letter="W"]').count(), 1);
+  await drag(game.locator('[data-piece="W"]').first(), tile('F'));
+  assert.equal(await game.locator('.field-piece[data-letter="W"]').count(), 0, 'drop onto left bank returns piece');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.notEqual(await game.locator('.game-tray').evaluate((e) => getComputedStyle(e).display), 'contents');
+  const tray = await game.locator('.game-tray').boundingBox(), portraitBoard = await game.locator('.game-frame').boundingBox();
+  assert.ok(tray.y >= portraitBoard.y + portraitBoard.height, 'portrait tray remains below the field');
+  assert.equal(await game.locator('.tray-piece').count(), 12);
 });
