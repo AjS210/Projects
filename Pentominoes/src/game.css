@@ -516,3 +516,12 @@
   .game-panel .frame-select { gap: 2px; padding-inline: 2px; margin-left: -2px; }
   .game-heading-actions { gap: 2px; }
 }
+
+/* Keep the landscape frame selector anchored beside the action buttons,
+   regardless of whether the board uses a side tray or a row below it. */
+@media (orientation: landscape) {
+  .game-heading-row { justify-content: flex-end; }
+  .game-panel .section-title { flex: 0 0 105px; }
+  .game-panel .section-title h2 { width: 100%; }
+  .game-panel .frame-select { width: 100%; }
+}
