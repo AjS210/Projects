@@ -12,12 +12,15 @@ import {
   BookmarkPlus,
   HardDrive,
   BookOpen,
+  Settings as SettingsIcon,
 } from 'lucide-react';
 import { BrandMark } from './components/Artwork.jsx';
 import { CollectionUpload } from './components/CollectionUpload.jsx';
 import { UploadReviewDialog } from './components/UploadReviewDialog.jsx';
 import { Board } from './components/Board.jsx';
 import { GameBoard } from './components/GameBoard.jsx';
+import { Settings } from './components/Settings.jsx';
+import { readSettings, writeSettings, SETTINGS_KEY } from './core/settings.js';
 import { readFrameDrafts, writeFrameDrafts } from './core/gameDraft.js';
 import { newGame } from './core/game.js';
 import { Dialog, Notice } from './components/Dialog.jsx';
@@ -44,10 +47,11 @@ function readLocal() {
     };
   }
 }
-const tabFromUrl = () => (location.hash === '#collection' ? 'collection' : 'workspace');
+const tabFromUrl = () => location.hash === '#collection' ? 'collection' : location.hash === '#settings' ? 'settings' : 'workspace';
 export default function App() {
   const [tab, setTab] = useState(tabFromUrl),
-    [local, setLocal] = useState(readLocal);
+    [local, setLocal] = useState(readLocal),
+    [settings, setSettings] = useState(readSettings);
   const [play, setPlay] = useState(readFrameDrafts),
     [saveDraft, setSaveDraft] = useState(null);
   const game = play.games[play.active];
@@ -80,6 +84,7 @@ export default function App() {
     };
     const storage = (e) => {
       if (e.key === STORE || e.key === null) setLocal(readLocal());
+      if (e.key === SETTINGS_KEY || e.key === null) setSettings(readSettings());
     };
     window.addEventListener('hashchange', navigate);
     window.addEventListener('storage', storage);
@@ -90,7 +95,7 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    document.title = `PentoLog — ${tab === 'collection' ? 'Solution collection' : 'Puzzle workspace'}`;
+    document.title = `PentoLog — ${tab === 'collection' ? 'Solution collection' : tab === 'settings' ? 'Settings' : 'Puzzle workspace'}`;
   }, [tab]);
   useEffect(() => {
     if (!toast) return;
@@ -274,6 +279,9 @@ export default function App() {
                 <span className="nav-count">{local.records.length}</span>
               )}
             </a>
+            <a href="#settings" className={`settings-nav ${tab === 'settings' ? 'active' : ''}`} aria-label="Settings" title="Settings" aria-current={tab === 'settings' ? 'page' : undefined}>
+              <SettingsIcon size={18} aria-hidden="true" />
+            </a>
           </nav>
         </div>
       </header>
@@ -283,6 +291,7 @@ export default function App() {
           <div className="work-panels">
             <GameBoard
               game={game}
+              settings={settings}
               onChange={updateGame}
               onSwitchFrame={switchGame}
               collection={local}
@@ -291,13 +300,20 @@ export default function App() {
             />
             <CollectionUpload photo={photo} onUpload={upload} onReview={review} />
           </div>
-        ) : (
+        ) : tab === 'collection' ? (
           <Collection
+            showXPositions={settings.showXPositions}
             records={local.records}
             onOpen={openEntry}
             onImport={() => setModal('import')}
             onScan={() => go('workspace')}
           />
+        ) : (
+          <Settings settings={settings} onChange={(key, value) => {
+            const next = { ...settings, [key]: value };
+            setSettings(next);
+            writeSettings(next);
+          }} />
         )}
         <footer className="site-footer">
           <span className="footer-brand">

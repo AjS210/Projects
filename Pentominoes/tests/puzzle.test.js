@@ -119,3 +119,18 @@ test('gameplay colors are vivid while the dark P outline is independent of its r
   assert.equal(PIECES.P.ink, '#ffffff', 'P letter stays legible');
   assert.notEqual(PIECES.P.outline, PIECES.P.ink, 'P uses a dark outline, not white');
 });
+
+test('settings defaults are safe, validated and independent of other saved data', async () => {
+  const { DEFAULT_SETTINGS, SETTINGS_KEY, readSettings, writeSettings } = await import('../src/core/settings.js');
+  const data = new Map([['other', 'preserved']]);
+  const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  assert.deepEqual(readSettings(storage), DEFAULT_SETTINGS);
+  const changed = { touchControls: false, buttonControls: false, showXPositions: true };
+  writeSettings(changed, storage);
+  assert.deepEqual(readSettings(storage), changed);
+  assert.equal(data.get('other'), 'preserved');
+  data.set(SETTINGS_KEY, '{broken');
+  assert.deepEqual(readSettings(storage), DEFAULT_SETTINGS);
+  data.set(SETTINGS_KEY, JSON.stringify({ touchControls: 'false', showXPositions: true }));
+  assert.deepEqual(readSettings(storage), { ...DEFAULT_SETTINGS, showXPositions: true });
+});
