@@ -768,3 +768,27 @@ test('landscape 4×15 is centered with one tray row; other frames grow a side tr
     assert.ok(Math.abs(svg.height - tiles[0].height) < 3, `${name}: artwork expands with button`);
   }
 });
+
+test('landscape frame selector stays next to reset in a stable position across every frame', async (t) => {
+  const page = await openPhone(t);
+  const { game } = tools(page);
+  const names = ['6×10 Frame', '5×12 Frame', '4×15 Frame', '3×20 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal'];
+  for (const viewport of [{ width: 480, height: 320 }, { width: 844, height: 390 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport);
+    let expected;
+    for (const name of names) {
+      const selector = game.locator('.frame-select');
+      await selector.click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      const [button, reset, fullscreen] = await Promise.all([
+        selector.boundingBox(), game.getByRole('button', { name: 'Start over' }).boundingBox(),
+        game.getByRole('button', { name: 'Enter fullscreen' }).boundingBox(),
+      ]);
+      assert.ok(Math.abs(reset.x - (button.x + button.width)) <= 5, `${name}: frame selector beside reset`);
+      assert.ok(Math.abs(fullscreen.x - (reset.x + reset.width)) <= 5, `${name}: reset beside fullscreen`);
+      if (!expected) expected = [button.x, reset.x, fullscreen.x];
+      for (const [i, x] of [button.x, reset.x, fullscreen.x].entries())
+        assert.ok(Math.abs(x - expected[i]) < 1, `${viewport.width} ${name}: header position stays fixed`);
+    }
+  }
+});
