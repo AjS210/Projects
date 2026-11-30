@@ -56,22 +56,22 @@ test('finger and mouse drags keep the grabbed square, allow overlaps and turn at
   assert.ok(await action(turnLeft).isDisabled());
   assert.equal(await game.getByRole('button', { name: 'Save solution' }).count(), 0);
   await drag(tile('X'), cell(12), async () => {
-    await page.getByText('Release to place X.').waitFor();
+    await page.getByText('Release to place X.').waitFor({ state: 'attached' });
     assert.equal(await read(), BLANK, 'a preview does not commit');
   });
   assert.deepEqual(indices(await read(), 'X'), [2, 11, 12, 13, 22]);
   await drag(cell(2), cell(5)); // move the north arm, not the center
   assert.deepEqual(indices(await read(), 'X'), [5, 14, 15, 16, 25]);
   // The I goes across the X, without losing any of its five squares underneath.
-  await drag(tile('I'), cell(15), () => page.getByText('Release to place I.').waitFor());
+  await drag(tile('I'), cell(15), () => page.getByText('Release to place I.').waitFor({ state: 'attached' }));
   assert.deepEqual(indices(await read(), 'I'), [13, 14, 15, 16, 17]);
   assert.deepEqual(indices(await read(), 'X'), [5, 25]);
   await cell(5).tap();
-  await game.getByText(/X rotated clockwise/).waitFor();
+  await game.getByText(/X rotated clockwise/).waitFor({ state: 'attached' });
   assert.deepEqual(indices(await read(), 'X'), [5, 14, 15, 16, 25]);
   assert.equal(await game.locator('.field-piece').last().getAttribute('data-letter'), 'X');
   const original = await read();
-  await drag(cell(14), cell(31), () => page.getByText(/Release to place X/).waitFor(), true);
+  await drag(cell(14), cell(31), () => page.getByText(/Release to place X/).waitFor({ state: 'attached' }), true);
   assert.equal(await read(), original, 'cancelling does not move the piece');
   await drag(cell(15), tile('X'));
   assert.deepEqual(
@@ -115,7 +115,7 @@ test('finger and mouse drags keep the grabbed square, allow overlaps and turn at
   assert.deepEqual(indices(await read(), 'F'), [11, 21, 22, 23, 32]);
   await action(turnLeft).tap();
   assert.deepEqual(indices(await read(), 'F'), [12, 22, 23, 31, 32]);
-  await game.getByText('F rotated counterclockwise.', { exact: true }).waitFor();
+  await game.getByText('F rotated counterclockwise.', { exact: true }).waitFor({ state: 'attached' });
   assert.equal(await art(), thumbnail, 'transform buttons never rotate the option card');
   assert.equal(await saved(), null);
 });
@@ -265,7 +265,7 @@ test('a fully covered piece can be raised by its card; an overlapping draft resu
   const page = await openPhone(t);
   const { game, tile, read, action, saved } = tools(page);
   for (const l of 'FILNPTUVWXYZ') await tile(l).tap();
-  await game.getByText('12 / 12 placed', { exact: true }).waitFor();
+  assert.equal(await game.locator('.field-piece').count(), 12);
   assert.ok((await read()).includes('.'));
   assert.equal(await action('Save solution').count(), 0);
   const gameRead = await read();
@@ -370,7 +370,7 @@ test('rotating a phone puts the 3 × 4 tray beside a larger field and the upload
           b.bottom <= height + 1 &&
           b.width >= 44 &&
           b.height >= 44,
-        `${width}: visible tappable sidebar`,
+        `${width}: visible tappable sidebar ${JSON.stringify(b)} card=${JSON.stringify(card)}`,
       );
     assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= width);
   }
@@ -386,9 +386,9 @@ test('rotating a phone puts the 3 × 4 tray beside a larger field and the upload
     type: 'touchMove',
     touchPoints: [await center(cell(38))],
   });
-  await game.getByText('Release to place I.').waitFor();
+  await game.getByText('Release to place I.').waitFor({ state: 'attached' });
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await game.getByText('I placed at D9.').waitFor();
+  await game.getByText('I placed at D9.').waitFor({ state: 'attached' });
   const played = await read();
   const occupied = (l) => [...played].flatMap((v, i) => (v === l ? [i] : []));
   assert.deepEqual(occupied('I'), [18, 28, 38, 48, 58]);
@@ -406,8 +406,8 @@ test('rotating a phone puts the 3 × 4 tray beside a larger field and the upload
   await desktopPage.goto(page.url());
   const [desktop, scanner, deskBoard, deskRack] = await boxes(desktopPage);
   assert.ok(
-    scanner.x >= desktop.x + desktop.width && deskRack.y >= deskBoard.y + deskBoard.height,
-    'regular desktop layout unchanged',
+    scanner.y >= desktop.y + desktop.height && deskRack.x > deskBoard.x + deskBoard.width,
+    'landscape desktop retains a side tray',
   );
 });
 
@@ -430,7 +430,7 @@ test('board picker updates dimensions, blocked squares and the persisted draft',
     ['6×10 Frame', 60, []],
   ]) {
     await choose(name);
-    assert.equal(await game.locator('h2').innerText(), name);
+    assert.equal((await game.locator('.frame-select').getAttribute('aria-label')), `Choose gameboard frame: ${name}`);
     assert.equal(await game.getByRole('button', { name: `Choose gameboard frame: ${name}`, exact: true }).count(), 1);
     assert.equal(await game.locator('[data-square]').count(), count);
     assert.deepEqual(await game.locator('[data-piece="#"]').evaluateAll((els) => els.map((el) => Number(el.dataset.square))), blocked);
@@ -441,7 +441,7 @@ test('board picker updates dimensions, blocked squares and the persisted draft',
   await cell(0).click();
   await page.reload();
   await game.waitFor();
-  assert.equal(await game.locator('h2').innerText(), '8×8 · Center');
+  assert.equal(await game.locator('.frame-select').getAttribute('aria-label'), 'Choose gameboard frame: 8×8 · Center');
   assert.equal(await game.locator('[data-piece="#"]').count(), 4);
   await game.locator('.frame-select').click();
   const dialog = page.getByRole('dialog', { name: 'Choose a gameboard' });
@@ -606,13 +606,13 @@ test('board piece taps rotate or vertically mirror once, and an immediate drag m
   await cell(11).tap(); // an empty square moves the tray-selected piece
   let before = await draft();
   await (await hit('F')).tap();
-  await game.getByText(/F rotated clockwise/).waitFor();
+  await game.getByText(/F rotated clockwise/).waitFor({ state: 'attached' });
   assert.deepEqual(await draft(), turnPiece(before, 'F', 'rotate'));
   before = await draft();
   const f = await hit('F');
   await f.tap();
   await f.tap();
-  await game.getByText(/F flipped top to bottom/).waitFor();
+  await game.getByText(/F flipped top to bottom/).waitFor({ state: 'attached' });
   await page.waitForTimeout(400);
   assert.deepEqual(await draft(), turnPiece(before, 'F', 'vertical'), 'double tap never rotates first or later');
   await page.reload();
@@ -663,7 +663,7 @@ test('mouse gestures turn the top piece even in overlap and pending taps precede
   const visible = game.locator('[data-piece="L"]').first();
   let before = await draft();
   await visible.dblclick({ delay: 40 });
-  await game.getByText(/L flipped top to bottom/).waitFor();
+  await game.getByText(/L flipped top to bottom/).waitFor({ state: 'attached' });
   await page.waitForTimeout(350);
   assert.deepEqual(await draft(), turnPiece(before, 'L', 'vertical'));
   before = await draft();
@@ -701,4 +701,70 @@ test('piece preview follows the first pixel of touch movement and snaps only on 
   await send('touchEnd');
   assert.notEqual(await read(), original, 'release commits at a grid cell');
   assert.equal(await ghost.count(), 0);
+});
+
+test('compact frame headings and icon actions stay usable in portrait and landscape', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile } = tools(page);
+  for (const viewport of [{ width: 320, height: 700 }, { width: 480, height: 320 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(viewport);
+    const frame = game.locator('.frame-select');
+    const primary = frame.locator('.frame-name > span');
+    assert.equal(await primary.innerText(), '6×10 Frame');
+    assert.equal(await primary.evaluate((e) => e.getClientRects().length), 1);
+    const buttons = game.locator('.game-heading-actions button');
+    assert.equal(await buttons.count(), 2);
+    assert.equal(await buttons.nth(0).getAttribute('aria-label'), 'Start over');
+    assert.equal(await buttons.nth(1).getAttribute('aria-label'), 'Enter fullscreen');
+    const [a, b] = await Promise.all([buttons.nth(0).boundingBox(), buttons.nth(1).boundingBox()]);
+    assert.ok(a.x + a.width <= b.x && a.width === a.height && b.width === b.height);
+    assert.equal(await buttons.nth(0).innerText(), '');
+    assert.equal(await buttons.nth(1).innerText(), '');
+    assert.equal(await game.locator('.game-meta,.game-foot').count(), 0);
+    await frame.click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '8×8 · Four corners' }).click();
+    assert.equal(await primary.innerText(), '8×8 Frame');
+    const subtitle = frame.locator('small');
+    assert.equal(await subtitle.innerText(), 'Four Corners');
+    const frameBox = await frame.boundingBox();
+    const resetBox = await buttons.nth(0).boundingBox();
+    assert.ok(frameBox.x + frameBox.width <= resetBox.x + 1, 'frame name does not overlap actions');
+    assert.ok(await subtitle.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)) < await primary.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)));
+    const [titleBox, subBox] = await Promise.all([primary.boundingBox(), subtitle.boundingBox()]);
+    assert.ok(subBox.y >= titleBox.y + titleBox.height - 1 && subBox.width <= titleBox.width + 1);
+    await frame.click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '6×10 Frame' }).click();
+  }
+  await tile('F').click();
+  await game.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('dialog', { name: 'Start a new game?' }).getByRole('button', { name: 'Keep playing' }).click();
+  assert.equal(await game.locator('.field-piece').count(), 1);
+});
+
+test('landscape 4×15 is centered with one tray row; other frames grow a side tray to the field', async (t) => {
+  const page = await openPhone(t);
+  const { game } = tools(page);
+  await page.setViewportSize({ width: 1200, height: 700 });
+  const choose = async (name) => {
+    await game.locator('.frame-select').click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+  };
+  await choose('4×15 Frame');
+  const field = await game.locator('.game-frame-scroll').boundingBox();
+  const content = await game.locator('.game-content').boundingBox();
+  assert.ok(Math.abs(field.x + field.width / 2 - (content.x + content.width / 2)) < 2);
+  let tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.equal(new Set(tiles.map((b) => b.y)).size, 1);
+  for (const name of ['5×12 Frame', '6×10 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal']) {
+    await choose(name);
+    const board = await game.locator('.game-frame').boundingBox();
+    tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    assert.equal(new Set(tiles.map((b) => b.y)).size, 3, name);
+    assert.equal(new Set(tiles.map((b) => b.x)).size, 4, name);
+    assert.ok(tiles[0].left >= board.x + board.width, `${name}: tray beside the field`);
+    assert.ok(tiles.at(-1).bottom <= board.y + board.height + 2, `${name}: tray ends within field`);
+    assert.ok(tiles[0].height > 56, `${name}: tray expands vertically`);
+    const svg = await game.locator('.tray-piece').first().locator('svg:not(.tray-check)').boundingBox();
+    assert.ok(Math.abs(svg.height - tiles[0].height) < 3, `${name}: artwork expands with button`);
+  }
 });
