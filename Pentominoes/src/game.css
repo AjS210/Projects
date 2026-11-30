@@ -292,10 +292,8 @@
   }
 }
 
-/* A rotated phone has width to spare, but very little height. Give the game
-   its own row and move the existing controls beside it (no second board/tray,
-   so rotation doesn't interrupt selection, keyboard focus or the draft). */
-@media (orientation: landscape) and (max-height: 600px) and (max-width: 1280px) {
+/* Landscape keeps the field on the left and the controls beside it. */
+@media (orientation: landscape) {
   .shell.workspace {
     width: auto;
     max-width: none;
@@ -320,8 +318,8 @@
     grid-template-columns:
       minmax(0, min(calc(100% - var(--gap) - var(--rail-min)), var(--field-limit)))
       minmax(0, 1fr);
-    grid-template-areas: 'field title' 'field kit' 'foot foot';
-    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 'field title' 'field kit';
+    grid-template-rows: auto 1fr;
     align-items: start;
     column-gap: var(--gap);
     padding: 7px;
@@ -361,6 +359,9 @@
   .game-kit {
     grid-area: kit;
     min-width: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
   }
   .turn-caption {
     margin: 0;
@@ -390,9 +391,12 @@
   .game-tray {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
+    flex: 1;
+    grid-template-rows: repeat(3, minmax(44px, 1fr));
   }
   .tray-piece {
-    height: clamp(44px, 13svh, 56px);
+    height: 100%;
+    min-height: 44px;
   }
   .tray-piece > svg:not(.tray-check) {
     width: 100%;
@@ -423,21 +427,21 @@
 .board-option span { font-size: 12px; }
 .board-solved { padding: 12px 20px; color: var(--good); }
 
-/* The 3×20 field is intentionally scaled to the available width. Its
-   twelve-piece tray spans one row below the field in landscape. */
+/* Long frames use a single tray row below the field in landscape. */
 @media (orientation: landscape) {
-  .game-panel[data-board='3x20'] {
+  .game-panel:is([data-board='3x20'], [data-board='4x15']) {
     display: block;
   }
-  .game-panel[data-board='3x20'] .game-content {
+  .game-panel:is([data-board='3x20'], [data-board='4x15']) .game-content {
     display: block;
     padding: 0 8px 10px;
   }
-  .game-panel[data-board='3x20'] .game-tray {
+  .game-panel:is([data-board='3x20'], [data-board='4x15']) .game-tray {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto;
     gap: 3px;
   }
-  .game-panel[data-board='3x20'] .tray-piece {
+  .game-panel:is([data-board='3x20'], [data-board='4x15']) .tray-piece {
     height: clamp(38px, 7vw, 53px);
   }
 }
@@ -473,7 +477,42 @@
   height: 100dvh;
 }
 .game-panel:fullscreen::backdrop { background: var(--canvas); }
-@media (orientation: landscape) and (max-height: 600px) and (max-width: 1280px) {
+@media (orientation: landscape) {
   .game-panel .game-fullscreen-toggle { min-height: 28px; padding: 3px 6px; font-size: 11px; }
-  .game-fullscreen-toggle span { display: none; }
+
+}
+
+.game-heading-actions { display: flex; align-items: center; gap: 5px; flex: none; }
+.game-panel .game-icon-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
+.game-panel .section-title { flex: 1; min-width: 0; }
+.game-panel .section-title h2 { min-width: 0; }
+.game-panel .frame-select { white-space: nowrap; }
+.frame-name { display: flex; flex-direction: column; align-items: flex-start; white-space: nowrap; line-height: 1.15; }
+.frame-name small { font-size: 0.58em; font-weight: 600; letter-spacing: 0; line-height: 1.2; text-transform: capitalize; }
+@media (orientation: landscape) {
+  .game-panel[data-board='4x15'] .game-frame-scroll { width: min(100%, calc((100svh - 100px) * 15 / 4 + 30px)); margin-inline: auto; }
+}
+@media (orientation: landscape) {
+  .game-panel:not([data-board='3x20']):not([data-board='4x15']) .game-kit {
+    height: max(215px, calc(var(--field-height) - 48px));
+    min-height: 0;
+  }
+  .game-panel:not([data-board='3x20']):not([data-board='4x15']) .game-tray {
+    min-height: 0;
+    grid-template-rows: repeat(3, minmax(44px, 1fr));
+  }
+  .game-panel:not([data-board='3x20']):not([data-board='4x15']) .tray-piece {
+    min-height: 44px;
+  }
+  .game-panel:not([data-board='3x20']):not([data-board='4x15']) .tray-piece > svg:not(.tray-check) {
+    position: absolute;
+    inset: 0;
+  }
+}
+@media (orientation: landscape) {
+  .game-panel .heading-icon { display: none; }
+  .game-panel .section-title h2 { font-size: 14px; }
+  .game-heading-row { gap: 2px; }
+  .game-panel .frame-select { gap: 2px; padding-inline: 2px; margin-left: -2px; }
+  .game-heading-actions { gap: 2px; }
 }

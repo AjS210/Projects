@@ -84,7 +84,7 @@ export function Collection({ records, onImport, onOpen, onScan, showXPositions }
         </div>
       </div>
       <div className="collection-frame-row">
-        <button className="frame-select collection-frame-select" type="button" aria-label={`Choose collection frame: ${getBoard(boardId).name}`} aria-haspopup="dialog" onClick={() => setChoosingFrame(true)}>{getBoard(boardId).name}<ChevronDown size={16} aria-hidden="true" /></button>
+        <button className="frame-select collection-frame-select" type="button" aria-label={`Choose collection frame: ${getBoard(boardId).name}`} aria-haspopup="dialog" onClick={() => setChoosingFrame(true)}><span className="frame-name"><span>{boardId.startsWith('8x8') ? '8×8 Frame' : getBoard(boardId).name}</span>{boardId.startsWith('8x8') && <small>{getBoard(boardId).name.split(' · ')[1]}</small>}</span><ChevronDown size={16} aria-hidden="true" /></button>
       </div>
       <XGroupFilter showXPositions={showXPositions} key={boardId} boardId={boardId} group={group} counts={counts} total={frameRecords.length} onChange={changeGroup} />
       {frameRecords.length > 0 && (

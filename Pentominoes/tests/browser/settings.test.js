@@ -24,16 +24,16 @@ test('settings persist, independently control gestures and buttons, and protect 
   await tile('F').tap();
   let before = await draft();
   await boardPiece('F').tap(); await boardPiece('F').tap(); await boardPiece('F').tap();
-  await game.getByText(/F flipped left to right/).waitFor();
+  await game.getByText(/F flipped left to right/).waitFor({ state: 'attached' });
   await page.waitForTimeout(400);
   assert.deepEqual(await draft(), turnPiece(before, 'F', 'horizontal'), 'triple tap only mirrors horizontally');
   before = await draft();
   await boardPiece('F').tap(); await boardPiece('F').tap();
-  await game.getByText(/F flipped top to bottom/).waitFor();
+  await game.getByText(/F flipped top to bottom/).waitFor({ state: 'attached' });
   assert.deepEqual(await draft(), turnPiece(before, 'F', 'vertical'));
   before = await draft();
   await boardPiece('F').tap();
-  await game.getByText(/F rotated clockwise/).waitFor();
+  await game.getByText(/F rotated clockwise/).waitFor({ state: 'attached' });
   assert.deepEqual(await draft(), turnPiece(before, 'F', 'rotate'));
   before = await draft();
   await settingsLink.tap();
@@ -63,7 +63,7 @@ test('settings persist, independently control gestures and buttons, and protect 
   assert.equal(await game.getByRole('group', { name: 'Turn selected board piece' }).count(), 0);
   before = await draft();
   await boardPiece('F').tap();
-  await game.getByText(/F rotated clockwise/).waitFor();
+  await game.getByText(/F rotated clockwise/).waitFor({ state: 'attached' });
   assert.deepEqual(await draft(), turnPiece(before, 'F', 'rotate'), 'gestures still work when buttons hidden');
   await settingsLink.tap();
   await touch.uncheck();

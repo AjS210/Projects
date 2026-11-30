@@ -143,6 +143,14 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
       report('Fullscreen is unavailable here. Expanded view is open; system bars may remain visible.');
     }
   }
+  const [fieldHeight, setFieldHeight] = useState(0);
+  useEffect(() => {
+    const field = plane.current?.closest('.game-field');
+    if (!field) return;
+    const observer = new ResizeObserver(([entry]) => setFieldHeight(entry.contentRect.height));
+    observer.observe(field);
+    return () => observer.disconnect();
+  }, [game.boardId]);
   const board = getBoard(game.boardId);
   const COLS = board.width, ROWS = board.height;
   const { pieces, stack: placed } = game;
@@ -278,7 +286,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
         ? settings.touchControls ? `${selected} selected. Tap to rotate, double or triple tap to flip, or drag to move.` : `${selected} selected. Drag to move.`
         : 'Drag a piece onto the board, or tap its card to add it in the middle.');
   return (
-    <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS }} {...events}
+    <section ref={panel} className={`panel game-panel ${fullscreen ? 'game-fullscreen' : ''} ${expanded ? 'game-expanded' : ''}`} data-board={board.id} aria-label="Game board" style={{ '--board-cols': COLS, '--board-rows': ROWS, '--field-height': `${fieldHeight}px` }} {...events}
       onPointerDownCapture={(e) => {
         events.onPointerDownCapture(e);
         const square = e.target.closest('[data-square]');
@@ -292,20 +300,19 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
           <span className="heading-icon">
             <Gamepad2 size={18} />
           </span>
-          <h2 id="game-title"><button className="frame-select" type="button" aria-label={`Choose gameboard frame: ${board.name}`} aria-haspopup="dialog" onClick={() => setBoardPicker(true)}>{board.name}<ChevronDown size={16} aria-hidden="true" /></button></h2>
+          <h2 id="game-title"><button className="frame-select" type="button" aria-label={`Choose gameboard frame: ${board.name}`} aria-haspopup="dialog" onClick={() => setBoardPicker(true)}><span className="frame-name"><span>{board.id.startsWith('8x8') ? '8×8 Frame' : board.name}</span>{board.id.startsWith('8x8') && <small>{board.name.split(' · ')[1]}</small>}</span><ChevronDown size={16} aria-hidden="true" /></button></h2>
         </div>
-        <button className="btn btn-light game-fullscreen-toggle" type="button" onClick={toggleFullscreen} aria-label={fullscreen || expanded ? 'Exit fullscreen' : 'Enter fullscreen'}>
+        <div className="game-heading-actions">
+        <button className="btn btn-light game-icon-button" type="button" aria-label="Start over" title="Start over" disabled={!selected && !placed.length} onClick={() => setReset(true)}><RotateCcw size={16} aria-hidden="true" /></button>
+        <button className="btn btn-light game-icon-button game-fullscreen-toggle" type="button" onClick={toggleFullscreen} aria-label={fullscreen || expanded ? 'Exit fullscreen' : 'Enter fullscreen'}>
           {fullscreen || expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-          <span>{fullscreen || expanded ? 'Exit fullscreen' : 'Fullscreen'}</span>
         </button>
         </div>
-        <div className="game-meta">
-          <span className={complete ? 'complete' : ''}>{placed.length} / 12 placed</span>
         </div>
       </div>
       <div className="game-content">
         <div className="game-field">
-          <div className="game-frame-scroll"><div className="game-frame" style={{ minWidth: COLS > 12 && board.id !== '3x20' ? COLS * 20 + 30 : undefined }}>
+          <div className="game-frame-scroll"><div className="game-frame" style={{ minWidth: COLS > 12 && board.id !== '3x20' && board.id !== '4x15' ? COLS * 20 + 30 : undefined }}>
             <span className="ruler-cross" aria-hidden="true">
               +
             </span>
@@ -469,19 +476,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
             })}
           </div>
         </div>
-        <div className="game-foot">
-          <p id="play-hint" role="status">
-            {feedback} {overlap && `Overlap · ${covered}/60 squares covered.`}
-          </p>
-          <button
-            className="text-btn"
-            disabled={!selected && !placed.length}
-            onClick={() => setReset(true)}
-          >
-            <RotateCcw size={14} />
-            Start over
-          </button>
-        </div>
+        <p className="visually-hidden" id="play-hint" role="status">{feedback} {overlap && `Overlap · ${covered}/60 squares covered.`}</p>
       </div>
       {complete && (
         <SolutionResult cells={cells} boardId={board.id} collection={collection} onSave={onSave} onView={onView} />
