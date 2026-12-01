@@ -485,7 +485,8 @@
 .game-heading-actions { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; }
 .game-panel .game-icon-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
 .game-panel .section-title { flex: 1; min-width: 0; }
-.game-panel .section-title h2 { min-width: 0; }
+/* Use the landscape-safe selector size in either orientation. */
+.game-panel .section-title h2 { min-width: 0; font-size: 14px; }
 .game-panel .frame-select { white-space: nowrap; }
 .frame-name { display: flex; flex-direction: column; align-items: flex-start; white-space: nowrap; line-height: 1.15; }
 .frame-name small { font-size: 0.58em; font-weight: 600; letter-spacing: 0; line-height: 1.2; text-transform: capitalize; }
@@ -511,7 +512,6 @@
 }
 @media (orientation: landscape) {
   .game-panel .heading-icon { display: none; }
-  .game-panel .section-title h2 { font-size: 14px; }
   .game-heading-row { gap: 2px; }
   .game-panel .frame-select { gap: 2px; padding-inline: 2px; margin-left: -2px; }
   .game-heading-actions { gap: 2px; }

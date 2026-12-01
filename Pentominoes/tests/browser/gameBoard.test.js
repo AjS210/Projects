@@ -1148,3 +1148,41 @@ test('portrait frame picker stays next to reset without a gamepad icon', async (
     }
   }
 });
+
+test('frame selector typography matches across orientations without covering the field', async (t) => {
+  const page = await openPhone(t);
+  const { game } = tools(page);
+  const names = ['6×10 Frame', '5×12 Frame', '4×15 Frame', '3×20 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal'];
+  const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+  for (const full of [false, true]) {
+    if (full) {
+      // The browser's native fullscreen window cannot be resized by Playwright;
+      // exercise orientation changes in the app's expanded-view fallback.
+      await page.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false }));
+      await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+      await game.getByRole('button', { name: 'Exit fullscreen' }).waitFor();
+    }
+    for (const name of names) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const selector = game.locator('.frame-select');
+      await selector.click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      const fontSizes = () => selector.evaluate((el) => ({
+        primary: getComputedStyle(el.querySelector('.frame-name > span')).fontSize,
+        secondary: el.querySelector('small') ? getComputedStyle(el.querySelector('small')).fontSize : null,
+      }));
+      const portrait = await fontSizes();
+      await page.setViewportSize({ width: 844, height: 390 });
+      assert.deepEqual(await fontSizes(), portrait, `${name}: font sizes match`);
+      const [pick, reset, field, title] = await Promise.all([
+        selector.boundingBox(), game.getByRole('button', { name: 'Start over' }).boundingBox(),
+        game.locator('.game-frame').boundingBox(), selector.locator('.frame-name').boundingBox(),
+      ]);
+      assert.ok(!overlap(pick, field), `${name}: selector clears field`);
+      assert.ok(pick.x + pick.width <= reset.x + 1, `${name}: selector clears reset`);
+      assert.ok(title.x >= pick.x && title.x + title.width <= pick.x + pick.width + 1, `${name}: text fits button`);
+      assert.equal(await selector.locator('.frame-name > span').evaluate((el) => el.getClientRects().length), 1);
+    }
+    if (full) await game.getByRole('button', { name: 'Exit fullscreen' }).click();
+  }
+});
