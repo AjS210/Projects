@@ -350,3 +350,22 @@ test('new colorful animal patterns remain fixed to their pieces', async () => {
   for (let i = 0; i < data.length; i += 4) total += .299 * data[i] + .587 * data[i+1] + .114 * data[i+2];
   assert.ok(total / (data.length / 4) < 65, 'panther remains visibly black');
 });
+
+test('animal patterns have gentler contrast while retaining their markings', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { ANIMAL_PRINTS } = await import('../src/core/themes.js');
+  const jpeg = (await import('jpeg-js')).default;
+  // Luminance standard deviations of the previous high-contrast assets (8-bit scale).
+  const previous = { 'animal-alligator': 22, 'animal-black-panther': 24.5, 'animal-blue-frog': 28.2, 'animal-cheetah': 55.4, 'animal-coral-snake': 57.9, 'animal-giraffe': 38.9, 'animal-ocelot': 58.5, 'animal-peacock': 38.9, 'animal-python': 55.5, 'animal-snow-leopard': 53.3, 'animal-tiger': 58, 'animal-zebra': 84.2 };
+  for (const print of ANIMAL_PRINTS) {
+    const { data } = jpeg.decode(await readFile(new URL(`../public/textures/${print.texture}.jpg`, import.meta.url)), { useTArray: true });
+    let sum = 0, squareSum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const y = .299 * data[i] + .587 * data[i + 1] + .114 * data[i + 2];
+      sum += y; squareSum += y * y;
+    }
+    const n = data.length / 4, deviation = Math.sqrt(squareSum / n - (sum / n) ** 2);
+    assert.ok(deviation < previous[print.texture] * .78, `${print.name} has softer contrast`);
+    assert.ok(deviation > 5, `${print.name} keeps visible detail`);
+  }
+});
