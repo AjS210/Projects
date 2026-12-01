@@ -58,7 +58,7 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
         d={outer}
         fill="none"
         stroke={outline}
-        strokeOpacity=".68"
+        strokeOpacity="1"
         strokeWidth=".8"
       />
     </g>

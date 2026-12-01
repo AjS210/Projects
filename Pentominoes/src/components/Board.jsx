@@ -1,5 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { PIECES, LETTERS } from '../core/puzzle.js';
+import { PIECE_OUTLINE } from '../core/themes.js';
 import { getBoard } from '../core/boards.js';
 
 // A single SVG keeps the cell edges and coordinates aligned at every screen size.
@@ -105,9 +106,9 @@ export function Board({
               width={u}
               height={u}
               fill={piece?.color || (holes.has(i) ? '#747b7d' : 'var(--well)')}
-              stroke={piece?.outline || piece?.ink || 'var(--line-strong)'}
+              stroke={piece ? PIECE_OUTLINE : 'var(--line-strong)'}
               strokeWidth=".7"
-              strokeOpacity=".42"
+              strokeOpacity={piece ? 1 : 0.42}
             />
             {letters && (
               <text

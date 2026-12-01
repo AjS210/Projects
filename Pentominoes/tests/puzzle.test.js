@@ -162,8 +162,8 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   assert.ok(LETTERS.every((l) => pieceAppearance(l, 'leather').color !== PIECES[l].color));
   assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'wood-tones').texture), WOODS.map((w) => `wood-tone-${w.id}`));
   assert.ok(LETTERS.every((l) => pieceAppearance(l, 'wood-tones').wood));
-  assert.equal(new Set(STONES.map((stone) => stone.texture)).size, 12);
-  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'mosaic').texture), STONES.map((s) => s.texture));
+  assert.equal(new Set(STONES.map((stone) => stone.color)).size, 12);
+  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'mosaic').texture), LETTERS.map((l) => `veined-stone-${l.toLowerCase()}`));
   assert.ok(LETTERS.every((l) => pieceAppearance(l, 'mosaic').photo));
   assert.ok(!THEMES.some((t) => t.id === 'rust'));
   for (const theme of THEMES.filter((t) => !['rainbow', 'gray', 'wood', 'mosaic', 'wood-tones'].includes(t.id))) {
@@ -198,7 +198,7 @@ test('new material palettes have twelve available, distinct piece textures and p
   const { LETTERS, PIECES } = await import('../src/core/puzzle.js');
   const { pieceAppearance } = await import('../src/core/themes.js');
   const jpeg = (await import('jpeg-js')).default;
-  for (const theme of ['wood-tones', 'mosaic']) {
+  for (const theme of ['wood-tones', 'mosaic', 'paint']) {
     const checksums = new Set();
     for (const letter of LETTERS) {
       const appearance = pieceAppearance(letter, theme);
@@ -217,7 +217,7 @@ test('new material palettes have twelve available, distinct piece textures and p
     assert.ok(Math.max(...channels) - Math.min(...channels) < 130, `${letter}: leather dye stays muted`);
   }
   const { readSettings, SETTINGS_KEY } = await import('../src/core/settings.js');
-  for (const theme of ['mosaic', 'leather', 'wood-tones']) {
+  for (const theme of ['mosaic', 'leather', 'wood-tones', 'garden', 'paint']) {
     assert.equal(readSettings({ getItem: (key) => key === SETTINGS_KEY ? JSON.stringify({ theme }) : null }).theme, theme);
   }
 });
@@ -246,4 +246,23 @@ test('Desert Clay uses richer muted colors and a darker smooth clay overlay', as
   const pixels = data.length / 4;
   assert.ok(red / pixels > 160 && red / pixels < 190, 'clay overlay is darker, but still earthy');
   assert.ok(red > green && green > blue);
+});
+
+
+test('all themes use dark outlines and replacements preserve their saved IDs', async () => {
+  const { THEMES, PIECE_OUTLINE, pieceAppearance } = await import('../src/core/themes.js');
+  const { LETTERS } = await import('../src/core/puzzle.js');
+  assert.equal(PIECE_OUTLINE, '#0b0b0b');
+  for (const theme of THEMES) for (const letter of LETTERS) assert.equal(pieceAppearance(letter, theme.id).outline, PIECE_OUTLINE);
+  assert.equal(THEMES.find((t) => t.id === 'garden').name, 'Mossy Garden');
+  assert.equal(THEMES.find((t) => t.id === 'paint').name, 'Pastel Woods');
+  const greens = LETTERS.map((l) => pieceAppearance(l, 'garden'));
+  assert.equal(new Set(greens.map((a) => a.color)).size, 12);
+  for (const a of greens) {
+    const [r,g,b] = a.color.match(/[a-f0-9]{2}/g).map((v) => parseInt(v,16));
+    assert.ok(g > r && g > b);
+    assert.equal(a.texture, 'moss-garden');
+  }
+  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'paint').texture), LETTERS.map((l) => `pastel-wood-${l.toLowerCase()}`));
+  assert.ok(LETTERS.every((l) => pieceAppearance(l, 'paint').wood));
 });

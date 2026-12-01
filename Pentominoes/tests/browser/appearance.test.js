@@ -143,23 +143,24 @@ test('light OS preference still opens dark workspace, empty editor, collection a
 
 test('vivid piece swatches and the dark P outline are consistent in the tray and game', async (t) => {
   const { PIECES } = await import('../../src/core/puzzle.js');
+  const { PIECE_OUTLINE } = await import('../../src/core/themes.js');
   const page = await openPhone(t);
   const game = page.getByRole('region', { name: 'Game board' });
   const p = game.getByRole('button', { name: 'P piece, in tray' });
   assert.equal(await p.locator('rect').first().getAttribute('fill'), PIECES.P.color);
-  assert.equal(await p.locator('rect').first().getAttribute('stroke'), PIECES.P.outline);
-  assert.equal(await p.locator('.piece-outline').getAttribute('stroke'), PIECES.P.outline);
+  assert.equal(await p.locator('rect').first().getAttribute('stroke'), PIECE_OUTLINE);
+  assert.equal(await p.locator('.piece-outline').getAttribute('stroke'), PIECE_OUTLINE);
   const f = game.getByRole('button', { name: 'F piece, in tray' });
   assert.equal(await f.locator('rect').first().getAttribute('fill'), PIECES.F.color);
   await p.click();
   await f.click();
   const placed = game.locator('.field-piece[data-letter="P"]');
   assert.equal(await placed.locator('rect').first().getAttribute('stroke'), 'none');
-  assert.equal(await placed.locator('.piece-outline').getAttribute('stroke'), PIECES.P.outline);
+  assert.equal(await placed.locator('.piece-outline').getAttribute('stroke'), PIECE_OUTLINE);
   assert.equal(await placed.locator('text').count(), 0, 'pieces on the playing board have no letters');
   await page.getByRole('button', { name: 'Quick guide' }).click();
   await page.getByRole('button', { name: 'View lid solution' }).click();
   const board = page.getByRole('dialog', { name: 'Pack-away grid' }).locator('.puzzle-board');
-  assert.equal(await board.locator('[data-cell="40"] rect').getAttribute('stroke'), PIECES.P.outline);
+  assert.equal(await board.locator('[data-cell="40"] rect').getAttribute('stroke'), PIECE_OUTLINE);
   assert.equal(await board.locator('[data-cell="40"] text').getAttribute('fill'), PIECES.P.ink);
 });

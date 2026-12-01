@@ -1,12 +1,13 @@
 import { LETTERS, PIECES } from './puzzle.js';
 
-// Textured palettes use CC0 surface images (see public/textures/README.md).
+// Texture sources and AI-generated surfaces are documented in public/textures/README.md.
+export const PIECE_OUTLINE = '#0b0b0b';
 export const THEMES = [
   { id: 'rainbow', name: 'Default Rainbow' },
   { id: 'gray', name: '12 Shades of Gray', colors: ['#000000','#171717','#2e2e2e','#464646','#5d5d5d','#747474','#8b8b8b','#a2a2a2','#b9b9b9','#d1d1d1','#e8e8e8','#ffffff'] },
   { id: 'ocean', name: 'Ocean Stone', texture: 'ocean-water', colors: ['#173d60','#245f78','#277b87','#30a1a5','#70c4c1','#b3e4dd','#264c7d','#3c7dab','#67aacf','#9bd3e8','#ccdfea','#647d91'] },
   { id: 'desert', name: 'Desert Clay', texture: 'clay-smooth', colors: ['#5e715f','#decba9','#a49887','#8b6e7c','#483e36','#c5974b','#9d5a4b','#d7a56f','#587487','#be724e','#808774','#815544'] },
-  { id: 'garden', name: 'Garden Cotton', texture: 'cotton', colors: ['#224e39','#376c45','#588b4d','#88aa62','#b7c786','#e0dfb0','#507c77','#85aca3','#c4d6c3','#a58a9a','#dbb3b6','#e9d4bd'] },
+  { id: 'garden', name: 'Mossy Garden', texture: 'moss-garden', colors: ['#294b30','#446b3d','#688445','#91a85a','#b6c784','#cdd6a0','#396453','#608b68','#8eab83','#777c3c','#a2aa69','#b6c1a0'] },
   // Retain the former Denim ID so existing selections use the replacement.
   // Sampled from the supplied PPG swatches: Dusty Trail, Moth Gray, Tanglewood,
   // Pony Tail, Lion's Mane, Monkey Madness, Cherokee Red, Grapevine, Lava Gray,
@@ -17,7 +18,7 @@ export const THEMES = [
   { id: 'mosaic', name: 'Stone' },
   // Muted dyes over a warm leather photograph, following the rainbow's color families.
   { id: 'leather', name: 'Dyed Leather', texture: 'leather', colors: ['#496a54','#ddcdb4','#9e9990','#756477','#191d1c','#c9984f','#914c51','#d2a878','#35638e','#aa704b','#666b66','#6d4640'] },
-  { id: 'paint', name: 'Painted Planks', texture: 'paint', colors: ['#b84d4d','#df7a56','#e7a665','#e5cf86','#91a96c','#57896e','#478d8c','#5e9fb0','#7085a9','#987ca0','#c38f9e','#d8b6a3'] },
+  { id: 'paint', name: 'Pastel Woods', colors: ['#d69b9a','#e4b295','#e6c494','#dfd09e','#bdce9a','#98c3a7','#93c5be','#a2c7d2','#a9b8d5','#c1acd0','#d3adc0','#d9c2ad'] },
   { id: 'wood-tones', name: 'Wood Tones' },
 ];
 
@@ -37,20 +38,14 @@ export const WOODS = [
   { id: 'zebra', name: 'Zebrawood' },
 ];
 
-// Each surface is a real photograph; see the texture credits for individual sources.
+// Stone-inspired colors share one stylized veined surface, not photographs of each stone.
 export const STONES = [
-  { texture: 'stone-quartz', color: '#c9c6c2' },
-  { texture: 'stone-granite', color: '#a0a0a0' },
-  { texture: 'stone-marble_rock_01', color: '#a69e91' },
-  { texture: 'stone-quartzite', color: '#b59894' },
-  { texture: 'stone-dark_rock', color: '#2f2822' },
-  { texture: 'stone-marble_cliff_01', color: '#b7a48c' },
-  { texture: 'stone-grey_cartago_01', color: '#8a7968' },
-  { texture: 'stone-marble_rock_02', color: '#aaa399' },
-  { texture: 'stone-dark_rock_02', color: '#4b4136' },
-  { texture: 'stone-marble_cliff_03', color: '#968c7c' },
-  { texture: 'stone-granite_tile_04', color: '#897b6f' },
-  { texture: 'stone-marble_rock_03', color: '#a9a499' },
+  { name: 'Marble', color: '#d6d4d0' }, { name: 'Slate', color: '#999da1' },
+  { name: 'Limestone', color: '#d1c8b9' }, { name: 'Rose quartz', color: '#bc9e9c' },
+  { name: 'Basalt', color: '#555d60' }, { name: 'Sandstone', color: '#bba587' },
+  { name: 'Granite', color: '#9e8876' }, { name: 'Quartzite', color: '#b6b3a7' },
+  { name: 'Soapstone', color: '#6c8174' }, { name: 'Travertine', color: '#ae9d85' },
+  { name: 'Dolomite', color: '#8c7d73' }, { name: 'Jade', color: '#b8c1be' },
 ];
 // Mid-tones used for the shared-grain palette, in the same order as WOODS.
 const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#eee7d8','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];
@@ -60,15 +55,16 @@ export const woodById = (id) => WOODS.find((wood) => wood.id === id) ?? WOODS[0]
 export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   const original = PIECES[letter];
   const theme = themeById(themeId);
-  if (theme.id === 'rainbow') return { ...original };
+  if (theme.id === 'rainbow') return { ...original, outline: PIECE_OUTLINE };
   if (theme.id === 'wood-tones') {
     const index = LETTERS.indexOf(letter);
     const id = WOODS[index]?.id ?? WOODS[0].id;
-    return { color: WOOD_TONE_COLORS[index] ?? WOOD_TONE_COLORS[0], ink: ['ebony', 'walnut', 'purpleheart', 'bloodwood'].includes(id) ? '#ffffff' : '#21140c', outline: id === 'ebony' ? '#e8d7b9' : '#24150e', texture: `wood-tone-${id}`, wood: true };
+    return { color: WOOD_TONE_COLORS[index] ?? WOOD_TONE_COLORS[0], ink: ['ebony', 'walnut', 'purpleheart', 'bloodwood'].includes(id) ? '#ffffff' : '#21140c', outline: PIECE_OUTLINE, texture: `wood-tone-${id}`, wood: true };
   }
-  const stone = theme.id === 'mosaic' ? STONES[LETTERS.indexOf(letter)] : null;
+  const index = LETTERS.indexOf(letter);
+  const stone = theme.id === 'mosaic' ? STONES[index] : null;
   const color = stone?.color ?? theme.colors[LETTERS.indexOf(letter)];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;
-  return { color, ink: light ? '#171717' : '#ffffff', outline: light ? '#262626' : '#f4f0e7', texture: stone?.texture ?? theme.texture, photo: Boolean(stone), textureOpacity: theme.id === 'ocean' ? 0.42 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
+  return { color, ink: light ? '#171717' : '#ffffff', outline: PIECE_OUTLINE, texture: stone ? `veined-stone-${letter.toLowerCase()}` : theme.id === 'paint' ? `pastel-wood-${letter.toLowerCase()}` : theme.texture, photo: Boolean(stone), wood: theme.id === 'paint', textureOpacity: theme.id === 'ocean' ? 0.42 : theme.id === 'garden' ? 0.30 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
 }
