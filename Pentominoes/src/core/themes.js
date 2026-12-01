@@ -22,7 +22,7 @@ export const THEMES = [
   // Arcade uses luminous block colors; glass colors are pre-tinted.
   { id: 'arcade', name: 'Retro Arcade', colors: ['#22e2a0','#25ddf2','#ff9143','#b65aff','#f63eaa','#ffda39','#f34e57','#ffb349','#397cff','#ee5ad5','#66f140','#957aff'] },
   { id: 'sea-glass', name: 'Sea Glass', colors: ['#27a989','#75d1c2','#358fbc','#a787c5','#165e91','#e2ad4d','#c27175','#93cfa5','#3671b4','#cd8f65','#6ea4a1','#c895b1'] },
-  { id: 'stained-glass', name: 'Stained Glass', colors: ['#238b65','#f1c458','#a3b8d2','#9a53aa','#333c6e','#e78f32','#c24453','#d8a662','#2864bd','#d57845','#54876a','#b95188'] },
+  { id: 'animal-prints', name: 'Animal Prints' },
   { id: 'wood-tones', name: 'Hardwoods' },
 ];
 
@@ -51,6 +51,21 @@ export const STONES = [
   { name: 'Soapstone', color: '#6a8373' }, { name: 'Travertine', color: '#b39e80' },
   { name: 'Dolomite', color: '#8f7c70' }, { name: 'Jade', color: '#b7c2be' },
 ];
+// AI-generated animal-inspired patterns, fixed to each piece in LETTERS order.
+export const ANIMAL_PRINTS = [
+  { name: 'Zebra', texture: 'animal-zebra', color: '#d9d0bf' },
+  { name: 'Cheetah', texture: 'animal-cheetah', color: '#d6a260' },
+  { name: 'Alligator', texture: 'animal-alligator', color: '#555a3c' },
+  { name: 'Python', texture: 'animal-python', color: '#9d8264' },
+  { name: 'Tiger', texture: 'animal-tiger', color: '#cb843d' },
+  { name: 'Giraffe', texture: 'animal-giraffe', color: '#b36e39' },
+  { name: 'Leopard', texture: 'animal-leopard', color: '#c6985b' },
+  { name: 'Jaguar', texture: 'animal-jaguar', color: '#ce9652' },
+  { name: 'Dalmatian', texture: 'animal-dalmatian', color: '#ddd9d0' },
+  { name: 'Ocelot', texture: 'animal-ocelot', color: '#ae916e' },
+  { name: 'White tiger', texture: 'animal-white-tiger', color: '#b9b9b9' },
+  { name: 'Snow leopard inspired', texture: 'animal-snow-leopard', color: '#b7b7b7' },
+];
 // Mid-tones used for the shared-grain palette, in the same order as WOODS.
 const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#eee7d8','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];
 
@@ -67,8 +82,9 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   }
   const index = LETTERS.indexOf(letter);
   const stone = theme.id === 'mosaic' ? STONES[index] : null;
-  const color = stone?.color ?? theme.colors[LETTERS.indexOf(letter)];
+  const animal = theme.id === 'animal-prints' ? ANIMAL_PRINTS[index] : null;
+  const color = stone?.color ?? animal?.color ?? theme.colors[index];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;
-  return { color, ink: light ? '#171717' : '#ffffff', outline: PIECE_OUTLINE, texture: stone ? `veined-stone-${letter.toLowerCase()}` : theme.id === 'paint' ? `pastel-wood-${letter.toLowerCase()}` : ['sea-glass', 'stained-glass'].includes(theme.id) ? `${theme.id}-${letter.toLowerCase()}` : theme.texture, photo: Boolean(stone) || ['sea-glass', 'stained-glass'].includes(theme.id), wood: theme.id === 'paint', textureOpacity: theme.id === 'ocean' ? 0.42 : theme.id === 'garden' ? 0.42 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
+  return { color, ink: light ? '#171717' : '#ffffff', outline: PIECE_OUTLINE, texture: animal ? animal.texture : stone ? `veined-stone-${letter.toLowerCase()}` : theme.id === 'paint' ? `pastel-wood-${letter.toLowerCase()}` : theme.id === 'sea-glass' ? `${theme.id}-${letter.toLowerCase()}` : theme.texture, photo: Boolean(stone || animal) || theme.id === 'sea-glass', wood: theme.id === 'paint', textureOpacity: theme.id === 'ocean' ? 0.42 : theme.id === 'garden' ? 0.42 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
 }

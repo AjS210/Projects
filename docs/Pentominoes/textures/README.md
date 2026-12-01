@@ -30,4 +30,6 @@ The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/
 
 `veined-stone-*.jpg` are recolorings of one AI-generated veined-stone texture, in colors inspired by different stones; they are not photographs of those stones. `moss-garden.jpg` blends two AI-generated moss textures for a balanced level of detail. `ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures resized for their themes; the clay image is also darkened.
 
-`sea-glass-*.jpg` and `stained-glass-*.jpg` use AI-generated texture surfaces. The glass surfaces are each recolored in twelve shades; edge treatments are drawn by the app.
+`sea-glass-*.jpg` use an AI-generated glass surface recolored in twelve shades; its edge treatment is drawn by the app.
+
+`animal-*.jpg` are AI-generated animal-inspired textures cropped and resized for pieces, not photographs of real animal hides. The white tiger and snow-leopard-inspired patterns are grayscale derivatives of the tiger and leopard images, respectively.
