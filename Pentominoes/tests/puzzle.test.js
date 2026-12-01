@@ -144,7 +144,7 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
   assert.equal(WOODS.length, 12);
   assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, 'tinted poplar burl');
-  assert.equal(WOODS.find((wood) => wood.id === 'ebony').approximation, 'darkened and recolored Macassar ebony');
+  assert.equal(WOODS.find((wood) => wood.id === 'ebony').approximation, undefined);
   assert.equal(pieceAppearance('W', 'wood').texture, 'cocobolo');
   assert.deepEqual(LETTERS.map((letter) => pieceAppearance(letter, 'wood', 'oak').texture), WOODS.map((wood) => wood.id));
   assert.equal(new Set(LETTERS.map((letter) => pieceAppearance(letter, 'wood', 'walnut').texture)).size, 12);
@@ -198,18 +198,18 @@ test('directional wood textures run horizontally in the lid image', async () => 
   }
 });
 
-test('ebony image has dark wood and a contrasting warm blond streak', async () => {
+test('ebony image has dark wood and contrasting warm brown grain', async () => {
   const { readFile } = await import('node:fs/promises');
   const jpeg = (await import('jpeg-js')).default;
   const { data, width, height } = jpeg.decode(await readFile(new URL('../public/textures/ebony.jpg', import.meta.url)), { useTArray: true });
-  let dark = 0, blond = 0, total = 0;
+  let dark = 0, brown = 0, total = 0;
   for (let i = 0; i < data.length; i += 4) {
     const [r, g, b] = data.subarray(i, i + 3);
     total += (r + g + b) / 3;
     if (r < 35 && g < 35 && b < 35) dark++;
-    if (r > 125 && g > 105 && r > b * 1.2) blond++;
+    if (r > 65 && r > g * 1.15 && g > b * 1.1) brown++;
   }
   assert.ok(total / (width * height) < 80);
   assert.ok(dark / (width * height) > .25);
-  assert.ok(blond / (width * height) > .05);
+  assert.ok(brown / (width * height) > .05);
 });

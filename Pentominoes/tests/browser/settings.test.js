@@ -244,7 +244,7 @@ test('ebony uses the updated content fingerprint in swatches, board, tray and dr
   const { data } = jpeg.decode(await game.locator('.field-art').screenshot({ type: 'jpeg', quality: 95 }), { useTArray: true });
   let warmPixels = 0;
   for (let i = 0; i < data.length; i += 4) if (data[i] > 75 && data[i] - data[i + 2] > 25) warmPixels++;
-  assert.ok(warmPixels > 30, 'the rendered board shows warm blond grain, not the old gray image');
+  assert.ok(warmPixels > 30, 'the rendered board shows warm brown grain, not the old gray image');
   const from = await center(game.locator('[data-piece="F"]').first());
   const to = await center(game.locator('[data-square="45"]'));
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
