@@ -7,7 +7,6 @@ import {
   Check,
   X,
   Camera,
-  Grid2X2,
   Gamepad2,
   BookmarkPlus,
   HardDrive,
@@ -352,8 +351,7 @@ export default function App() {
           <ol className="guide-steps">
             {[
               ['play', Gamepad2, 'Play the 6 × 10 board'],
-              ['capture', Camera, 'Capture your board'],
-              ['check', Grid2X2, 'Check the grid'],
+              ['capture', Camera, 'Capture your board & check the grid'],
               ['collection', BookmarkPlus, 'Keep only the originals'],
             ].map(([id, Icon, title]) => (
               <li key={id}><button type="button" className="guide-topic" aria-label={title} onClick={() => startTour(id)}>

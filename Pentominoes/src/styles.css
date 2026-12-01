@@ -2362,3 +2362,17 @@ textarea::placeholder,
 .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .tour-actions > div { display: flex; gap: 6px; }
 .tour-actions .btn { min-height: 36px; padding: 7px 10px; }
+/* Position the guide beside its target, or center illustrated examples. */
+.tour-card { left: 12px; top: 12px; bottom: auto; transform: none; }
+.tour-preview { padding: 0; overflow: hidden; border-style: solid; }
+.tour-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--surface); font-size: 12px; font-weight: 700; }
+.tour-preview-heading small { color: var(--muted); font-size: 9px; letter-spacing: .05em; }
+.tour-preview-body { display: flex; gap: 10px; align-items: center; padding: 9px; }
+.tour-example-board { display: block; width: 56%; min-width: 0; border-radius: 4px; }
+.tour-preview-side { flex: 1; min-width: 0; }
+.tour-preview-side strong { display: block; font-size: 11px; line-height: 1.3; margin-bottom: 7px; }
+.tour-preview-actions { gap: 4px; }
+.tour-preview-actions span { padding: 3px 5px; font-size: 10px; }
+.tour-preview-palette { display: flex; gap: 3px; margin-bottom: 6px; }
+.tour-preview-palette span { padding: 3px 6px; color: #222; background: #e4bd6c; border-radius: 3px; font-size: 10px; font-weight: 700; }
+@media (max-height: 480px) { .tour-card { padding: 10px; } .tour-progress { margin: 3px 0 6px; } .tour-preview { margin-top: 5px; } .tour-preview-body { padding: 5px; } .tour-example-board { width: 35%; } .tour-actions { margin-top: 7px; } }
