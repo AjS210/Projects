@@ -19,6 +19,7 @@ import { CollectionUpload } from './components/CollectionUpload.jsx';
 import { UploadReviewDialog } from './components/UploadReviewDialog.jsx';
 import { Board } from './components/Board.jsx';
 import { GameBoard } from './components/GameBoard.jsx';
+import { GuideTour, GUIDE_TOURS } from './components/GuideTour.jsx';
 import { Settings } from './components/Settings.jsx';
 import { readSettings, writeSettings, SETTINGS_KEY } from './core/settings.js';
 import { readFrameDrafts, writeFrameDrafts } from './core/gameDraft.js';
@@ -64,6 +65,7 @@ export default function App() {
     [error, setError] = useState(''),
     [modal, setModal] = useState(null),
     [opened, setOpened] = useState(null);
+  const [tour, setTour] = useState(null);
   const [photoBoards, setPhotoBoards] = useState([]);
   const boardIndex = useMemo(() => boardAtFrame(photoBoards, corners), [photoBoards, corners]);
   const [toast, setToast] = useState(null);
@@ -79,6 +81,7 @@ export default function App() {
     const navigate = () => {
       stopReading();
       setTab(tabFromUrl());
+      setTour(null);
       setModal(null);
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
@@ -106,6 +109,17 @@ export default function App() {
   const close = () => setModal(null);
   const go = (target) => {
     location.hash = target;
+  };
+  const startTour = (id) => {
+    const target = GUIDE_TOURS[id].tab;
+    history.pushState(null, '', `#${target}`);
+    setTab(target);
+    setModal(null);
+    setTour(id);
+  };
+  const closeTour = () => {
+    setTour(null);
+    requestAnimationFrame(() => document.querySelector('.guide-button')?.focus({ preventScroll: true }));
   };
   const openEntry = (r, back = null) => {
     setOpened({ id: r.id, back });
@@ -327,6 +341,7 @@ export default function App() {
           </span>
         </footer>
       </main>
+      {tour && <GuideTour id={tour} onClose={closeTour} onMenu={() => { setTour(null); setModal('guide'); }} />}
       {modal === 'guide' && (
         <Dialog
           title="A quick guide to PentoLog"
@@ -335,60 +350,18 @@ export default function App() {
           onClose={close}
         >
           <ol className="guide-steps">
-            <li>
-              <span>
-                <Gamepad2 size={18} />
-              </span>
-              <div>
-                <h3>Play the 6 × 10 board</h3>
-                <p>
-                  Drag a piece onto the board, or tap its card to add it in the middle. The flip and
-                  rotate buttons turn the selected board piece. Pieces can overlap while you work;
-                  tap a card to bring that piece on top, then drag it or tap its destination. With a
-                  keyboard, choose a card, arrow to a square and press Enter. To finish, cover all
-                  sixty squares without overlap.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span>
-                <Camera size={18} />
-              </span>
-              <div>
-                <h3>Capture your board</h3>
-                <p>
-                  In Collection Upload, open the image picker and choose a photo, or take one if
-                  your device offers a camera. Include the whole 6 × 10 board in even light.
-                  Screenshots with multiple complete boards work too.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span>
-                <Grid2X2 size={18} />
-              </span>
-              <div>
-                <h3>Check the grid</h3>
-                <p>
-                  The upload opens for review. Choose Adjust grid to move or resize the frame, then
-                  Read grid to check the new reading. Edit cells corrects individual letters. Save
-                  to collection when the reading is right, or cancel without saving.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span>
-                <BookmarkPlus size={18} />
-              </span>
-              <div>
-                <h3>Keep only the originals</h3>
-                <p>
-                  Each verified grid gets its Isomer Design number and X-piece group. Mirrored
-                  boards and half-turns share a number. Only the boards you save or import count
-                  toward your collection.
-                </p>
-              </div>
-            </li>
+            {[
+              ['play', Gamepad2, 'Play the 6 × 10 board'],
+              ['capture', Camera, 'Capture your board'],
+              ['check', Grid2X2, 'Check the grid'],
+              ['collection', BookmarkPlus, 'Keep only the originals'],
+            ].map(([id, Icon, title]) => (
+              <li key={id}><button type="button" className="guide-topic" aria-label={title} onClick={() => startTour(id)}>
+                <span className="guide-topic-icon"><Icon size={18} /></span>
+                <span><strong>{title}</strong><small>Start step-by-step tutorial</small></span>
+                <span className="guide-topic-arrow" aria-hidden="true">→</span>
+              </button></li>
+            ))}
           </ol>
           <div className="privacy-note">
             <HardDrive size={18} />
