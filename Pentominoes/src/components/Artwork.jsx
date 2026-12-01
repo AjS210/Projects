@@ -16,9 +16,13 @@ export function BrandMark({ size = 38 }) {
   );
 }
 
-export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines = true, theme = 'rainbow', wood = 'oak' }) {
+export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines = true, theme = 'rainbow', wood = 'oak', textureSpace }) {
   const { color, ink, outline = ink, texture, wood: isWood } = pieceAppearance(letter, theme, wood);
   const patternId = `piece-pattern-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const textureWidth = (textureSpace?.width ?? 5) * unit;
+  const textureHeight = (textureSpace?.height ?? 5) * unit;
+  const textureX = -(textureSpace?.x ?? 0) * unit;
+  const textureY = -(textureSpace?.y ?? 0) * unit;
   const seen = new Set(points.map(([x, y]) => `${x},${y}`));
   let outer = '';
   for (const [x, y] of points) {
@@ -32,9 +36,9 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
   }
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
-      {texture && <defs><pattern id={patternId} width={unit * 5} height={unit * 5} patternUnits="userSpaceOnUse">
-        <rect width={unit * 5} height={unit * 5} fill={color} />
-        <image href={`${import.meta.env.BASE_URL}textures/${texture}.jpg`} width={unit * 5} height={unit * 5} preserveAspectRatio="xMidYMid slice" opacity={isWood ? 1 : 0.36} />
+      {texture && <defs><pattern id={patternId} x={textureX} y={textureY} width={textureWidth} height={textureHeight} patternUnits="userSpaceOnUse">
+        <rect width={textureWidth} height={textureHeight} fill={color} />
+        <image href={`${import.meta.env.BASE_URL}textures/${texture}.jpg`} width={textureWidth} height={textureHeight} preserveAspectRatio={textureSpace ? "none" : "xMidYMid slice"} opacity={isWood ? 1 : 0.36} />
       </pattern></defs>}
       {points.map(([x, y]) => (
         <rect
