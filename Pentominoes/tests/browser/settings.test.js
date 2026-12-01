@@ -135,6 +135,11 @@ test('all piece themes, wood species, previews and drag art persist without chan
         const image = svg.locator('pattern image');
         assert.match(await image.getAttribute('href'), new RegExp(`/textures/${expected}\\.jpg$`));
         assert.equal((await page.request.get(new URL(await image.getAttribute('href'), page.url()).href)).status(), 200);
+        if (theme.id === 'wood') {
+          assert.equal(await image.getAttribute('opacity'), '1');
+          assert.equal(await svg.locator('path').count(), 1); // Normal outline only; no bevel.
+          assert.equal(await svg.locator('path.piece-outline').count(), 1);
+        }
       }
     }
     await settingsLink.click();
@@ -162,6 +167,8 @@ test('all piece themes, wood species, previews and drag art persist without chan
   const ghost = page.locator('.drag-ghost');
   await ghost.waitFor();
   assert.match(await ghost.locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
+  assert.equal(await ghost.locator('path').count(), 1);
+  assert.equal(await ghost.locator('path.piece-outline').count(), 1);
   await page.mouse.up();
   assert.equal(await game.locator('.field-piece[data-letter="F"]').count(), 1);
   await game.locator('.frame-select').click();
