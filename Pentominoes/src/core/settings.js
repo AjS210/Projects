@@ -1,11 +1,17 @@
+import { THEMES, WOODS } from './themes.js';
+
 export const SETTINGS_KEY = 'pentolog.settings.v1';
-export const DEFAULT_SETTINGS = Object.freeze({ touchControls: true, buttonControls: true, showXPositions: false });
+export const DEFAULT_SETTINGS = Object.freeze({ touchControls: true, buttonControls: true, showXPositions: false, theme: 'rainbow', wood: 'oak' });
 
 export function readSettings(storage) {
   try {
     const value = JSON.parse((storage ?? localStorage).getItem(SETTINGS_KEY));
-    return Object.fromEntries(Object.entries(DEFAULT_SETTINGS).map(([key, fallback]) =>
-      [key, typeof value?.[key] === 'boolean' ? value[key] : fallback]));
+    return {
+      ...Object.fromEntries(['touchControls', 'buttonControls', 'showXPositions'].map((key) =>
+        [key, typeof value?.[key] === 'boolean' ? value[key] : DEFAULT_SETTINGS[key]])),
+      theme: THEMES.some((t) => t.id === value?.theme) ? value.theme : DEFAULT_SETTINGS.theme,
+      wood: WOODS.some((w) => w.id === value?.wood) ? value.wood : DEFAULT_SETTINGS.wood,
+    };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
