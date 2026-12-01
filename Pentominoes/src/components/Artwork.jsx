@@ -38,7 +38,7 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
     <g strokeLinejoin="round" strokeLinecap="round">
       {texture && <defs><pattern id={patternId} width={textureWidth} height={textureHeight} patternUnits="userSpaceOnUse" patternTransform={textureMatrix}>
         <rect width={textureWidth} height={textureHeight} fill={color} />
-        <image href={textureUrl(texture)} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood || photo ? 1 : theme === 'leather' ? 0.22 : 0.36} />
+        <image href={textureUrl(texture)} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood || photo ? 1 : theme === 'leather' ? 0.38 : 0.36} />
       </pattern></defs>}
       {points.map(([x, y]) => (
         <rect

@@ -36,7 +36,7 @@ The active hardwood images depict their named woods except Bloodwood, which is a
 
 ## Stone, Wood Tones and Dyed Leather
 
-The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/a/oak_veneer_03) grain, converted to grayscale and recolored to approximate the twelve species; they are not photographs of those species. `leather-neutral.jpg` is the CC0 brown leather image listed above converted to grayscale; the app colors it using the Default Rainbow palette.
+The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/a/oak_veneer_03) grain, converted to grayscale and recolored to approximate the twelve species; they are not photographs of those species. `leather-neutral.jpg` is the CC0 brown leather image listed above converted to grayscale. The Dyed Leather theme instead blends the original warm brown leather texture with a muted, rainbow-inspired dye palette.
 
 The following stone photographs were cropped and resized:
 

@@ -26,7 +26,7 @@ export function Settings({ settings, onChange }) {
                   <span className="theme-label"><strong>{theme.name}</strong>
                     <span className="theme-swatches" aria-hidden="true">{LETTERS.map((letter) => {
                       const appearance = pieceAppearance(letter, theme.id, settings.wood);
-                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${appearance.wood || appearance.photo ? 'transparent, transparent' : `${appearance.color}${theme.id === 'leather' ? 'c7' : 'aa'}, ${appearance.color}${theme.id === 'leather' ? 'c7' : 'aa'}`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
+                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${appearance.wood || appearance.photo ? 'transparent, transparent' : `${appearance.color}${theme.id === 'leather' ? '9e' : 'aa'}, ${appearance.color}${theme.id === 'leather' ? '9e' : 'aa'}`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
                     })}</span>
                   </span>
                 </label>
