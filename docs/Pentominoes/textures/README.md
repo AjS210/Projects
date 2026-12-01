@@ -28,4 +28,4 @@ The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/
 
 `metal-shine.jpg` adds directional highlights to the CC0 `metal.jpg` diamond plate.
 
-`veined-stone-*.jpg` are recolorings of one AI-generated veined-stone texture, in colors inspired by different stones; they are not photographs of those stones. `moss-garden.jpg`, `ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures, resized for use in their respective themes; the clay image is also darkened.
+`veined-stone-*.jpg` are recolorings of one AI-generated veined-stone texture, in colors inspired by different stones; they are not photographs of those stones. `moss-garden.jpg` blends two AI-generated moss textures for a balanced level of detail. `ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures resized for their themes; the clay image is also darkened.
