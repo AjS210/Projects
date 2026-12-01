@@ -107,11 +107,11 @@ test('all piece themes, wood species, previews and drag art persist without chan
   await settingsLink.click();
   const themes = page.getByRole('group', { name: 'Themes' });
   await themes.waitFor();
-  assert.equal(await themes.getByRole('radio').count(), 11);
+  assert.equal(await themes.getByRole('radio').count(), 12);
   assert.ok(await themes.getByRole('radio', { name: 'Default Rainbow' }).isChecked());
   assert.ok((await themes.boundingBox()).y < (await page.getByRole('switch', { name: 'Touch controls' }).boundingBox()).y);
   assert.equal(await themes.getByLabel('Wood species').count(), 0);
-  assert.equal(await themes.getByRole('link', { name: 'Wood details & credits' }).count(), 1);
+  assert.equal(await themes.getByRole('link', { name: 'Texture details & credits' }).count(), 1);
   assert.equal(await themes.getByRole('radio', { name: 'Autumn Iron' }).count(), 0);
   for (const width of [393, 844]) {
     await page.setViewportSize({ width, height: 844 });
@@ -140,11 +140,11 @@ test('all piece themes, wood species, previews and drag art persist without chan
       }
     } else {
       for (const [svg, letter] of [[traySvg, 'I'], [boardSvg, 'F']]) {
-        const expected = theme.id === 'wood' ? pieceAppearance(letter, 'wood').texture : theme.texture;
+        const expected = pieceAppearance(letter, theme.id).texture;
         const image = svg.locator('pattern image');
         assert.match(await image.getAttribute('href'), new RegExp(`/textures/${expected}\\.jpg\\?v=[a-f0-9]{16}$`));
         assert.equal((await page.request.get(new URL(await image.getAttribute('href'), page.url()).href)).status(), 200);
-        if (theme.id === 'wood') {
+        if (theme.id === 'wood' || theme.id === 'wood-tones' || theme.id === 'mosaic') {
           assert.equal(await image.getAttribute('opacity'), '1');
           assert.equal(await svg.locator('path').count(), 1); // Normal outline only; no bevel.
           assert.equal(await svg.locator('path.piece-outline').count(), 1);

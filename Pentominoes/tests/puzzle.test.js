@@ -137,11 +137,11 @@ test('settings defaults are safe, validated and independent of other saved data'
   assert.deepEqual(readSettings(storage), { ...DEFAULT_SETTINGS, touchControls: false });
 });
 
-test('piece themes have eleven choices, distinct gray shades, and valid wood species', async () => {
-  const { THEMES, WOODS, pieceAppearance } = await import('../src/core/themes.js');
+test('piece themes have twelve choices, distinct gray shades, and valid wood species', async () => {
+  const { THEMES, WOODS, STONES, pieceAppearance } = await import('../src/core/themes.js');
   const { LETTERS, PIECES } = await import('../src/core/puzzle.js');
-  assert.equal(THEMES.length, 11);
-  assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
+  assert.equal(THEMES.length, 12);
+  assert.equal(new Set(THEMES.map((t) => t.id)).size, 12);
   assert.equal(WOODS.length, 12);
   assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, undefined);
   assert.equal(WOODS.find((wood) => wood.id === 'bloodwood').approximation, 'red-tinted cherry');
@@ -155,9 +155,18 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   assert.ok(shades.includes('#000000') && shades.includes('#ffffff'));
   assert.ok(shades.every((c) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
   for (const letter of LETTERS) assert.equal(pieceAppearance(letter).color, PIECES[letter].color);
-  assert.equal(THEMES.at(-1).id, 'wood');
+  assert.equal(THEMES.at(-2).id, 'wood');
+  assert.equal(THEMES.at(-1).id, 'wood-tones');
+  assert.equal(THEMES.find((t) => t.id === 'mosaic').name, 'Stone');
+  assert.equal(THEMES.find((t) => t.id === 'leather').name, 'Dyed Leather');
+  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'leather').color), LETTERS.map((l) => PIECES[l].color));
+  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'wood-tones').texture), WOODS.map((w) => `wood-tone-${w.id}`));
+  assert.ok(LETTERS.every((l) => pieceAppearance(l, 'wood-tones').wood));
+  assert.equal(new Set(STONES.map((stone) => stone.texture)).size, 12);
+  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'mosaic').texture), STONES.map((s) => s.texture));
+  assert.ok(LETTERS.every((l) => pieceAppearance(l, 'mosaic').photo));
   assert.ok(!THEMES.some((t) => t.id === 'rust'));
-  for (const theme of THEMES.filter((t) => !['rainbow', 'gray', 'wood'].includes(t.id))) {
+  for (const theme of THEMES.filter((t) => !['rainbow', 'gray', 'wood', 'mosaic', 'wood-tones'].includes(t.id))) {
     assert.equal(new Set(LETTERS.map((l) => pieceAppearance(l, theme.id).color)).size, 12, theme.name);
     if (theme.id !== 'denim') assert.ok(LETTERS.every((l) => pieceAppearance(l, theme.id).texture));
   }
@@ -212,4 +221,32 @@ test('ebony image has dark wood and contrasting warm brown grain', async () => {
   assert.ok(total / (width * height) < 80);
   assert.ok(dark / (width * height) > .25);
   assert.ok(brown / (width * height) > .05);
+});
+
+test('new material palettes have twelve available, distinct piece textures and preserve legacy theme ids', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { createHash } = await import('node:crypto');
+  const { LETTERS, PIECES } = await import('../src/core/puzzle.js');
+  const { pieceAppearance } = await import('../src/core/themes.js');
+  const jpeg = (await import('jpeg-js')).default;
+  for (const theme of ['wood-tones', 'mosaic']) {
+    const checksums = new Set();
+    for (const letter of LETTERS) {
+      const appearance = pieceAppearance(letter, theme);
+      const contents = await readFile(new URL(`../public/textures/${appearance.texture}.jpg`, import.meta.url));
+      const decoded = jpeg.decode(contents, { useTArray: true });
+      assert.ok(decoded.width >= 768 && decoded.height >= 576);
+      checksums.add(createHash('sha256').update(contents).digest('hex'));
+    }
+    assert.equal(checksums.size, 12, `${theme} has twelve distinct surfaces`);
+  }
+  for (const letter of LETTERS) {
+    const leather = pieceAppearance(letter, 'leather');
+    assert.equal(leather.texture, 'leather-neutral');
+    assert.equal(leather.color, PIECES[letter].color);
+  }
+  const { readSettings, SETTINGS_KEY } = await import('../src/core/settings.js');
+  for (const theme of ['mosaic', 'leather', 'wood-tones']) {
+    assert.equal(readSettings({ getItem: (key) => key === SETTINGS_KEY ? JSON.stringify({ theme }) : null }).theme, theme);
+  }
 });

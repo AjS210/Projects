@@ -13,10 +13,12 @@ export const THEMES = [
   // Red Gumball, Blue Lava and Mountain Forest. Screen colors are approximate.
   { id: 'denim', name: 'Fallingwater', colors: ['#c8bca2','#d0caba','#a38f84','#d1bd98','#deb468','#63574b','#75403a','#5d573d','#5f666c','#aa353d','#334e6b','#4e6839'] },
   { id: 'metal', name: 'Metallic Alloy', texture: 'metal', colors: ['#403d40','#625b55','#81746a','#a39483','#c4b7a4','#e3d8c8','#596772','#798e98','#a6b7bc','#c8d7d7','#ad8f60','#d4bb80'] },
-  { id: 'mosaic', name: 'Marble Mosaic', texture: 'mosaic', colors: ['#365d66','#4b8084','#78a7a4','#b0c8bc','#d6d9c8','#eee6d6','#6a6680','#9990a4','#c5b6bd','#d6a49c','#b97e75','#7c5f61'] },
-  { id: 'leather', name: 'Vintage Leather', texture: 'leather', colors: ['#3f2927','#5e3830','#7a4835','#9c5b3c','#b87850','#cf9c72','#e0ba93','#6b5445','#8c725c','#ab927a','#c8b6a0','#e4d5bf'] },
+  // Retain IDs so existing saved choices automatically use the replacements.
+  { id: 'mosaic', name: 'Stone' },
+  { id: 'leather', name: 'Dyed Leather', texture: 'leather-neutral', colors: LETTERS.map((letter) => PIECES[letter].color) },
   { id: 'paint', name: 'Painted Planks', texture: 'paint', colors: ['#b84d4d','#df7a56','#e7a665','#e5cf86','#91a96c','#57896e','#478d8c','#5e9fb0','#7085a9','#987ca0','#c38f9e','#d8b6a3'] },
   { id: 'wood', name: 'Wood-grain Pieces' },
+  { id: 'wood-tones', name: 'Wood Tones' },
 ];
 
 // One fixed hardwood per letter; approximations are disclosed in wood-details.html.
@@ -35,6 +37,24 @@ export const WOODS = [
   { id: 'zebra', name: 'Zebrawood' },
 ];
 
+// Each surface is a real photograph; see the texture credits for individual sources.
+export const STONES = [
+  { texture: 'stone-quartz', color: '#c9c6c2' },
+  { texture: 'stone-granite', color: '#a0a0a0' },
+  { texture: 'stone-marble_rock_01', color: '#a69e91' },
+  { texture: 'stone-quartzite', color: '#b59894' },
+  { texture: 'stone-dark_rock', color: '#2f2822' },
+  { texture: 'stone-marble_cliff_01', color: '#b7a48c' },
+  { texture: 'stone-grey_cartago_01', color: '#8a7968' },
+  { texture: 'stone-marble_rock_02', color: '#aaa399' },
+  { texture: 'stone-dark_rock_02', color: '#4b4136' },
+  { texture: 'stone-marble_cliff_03', color: '#968c7c' },
+  { texture: 'stone-granite_tile_04', color: '#897b6f' },
+  { texture: 'stone-marble_rock_03', color: '#a9a499' },
+];
+// Mid-tones used for the shared-grain palette, in the same order as WOODS.
+const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#ca9354','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];
+
 export const themeById = (id) => THEMES.find((theme) => theme.id === id) ?? THEMES[0];
 export const woodById = (id) => WOODS.find((wood) => wood.id === id) ?? WOODS[0];
 export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
@@ -45,8 +65,14 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
     const id = WOODS[LETTERS.indexOf(letter)]?.id ?? WOODS[0].id;
     return { color: '#a77950', ink: ['ebony', 'walnut', 'purpleheart', 'bloodwood'].includes(id) ? '#ffffff' : '#21140c', outline: id === 'ebony' ? '#e8d7b9' : '#24150e', texture: id, wood: true };
   }
-  const color = theme.colors[LETTERS.indexOf(letter)];
+  if (theme.id === 'wood-tones') {
+    const index = LETTERS.indexOf(letter);
+    const id = WOODS[index]?.id ?? WOODS[0].id;
+    return { color: WOOD_TONE_COLORS[index] ?? WOOD_TONE_COLORS[0], ink: ['ebony', 'walnut', 'purpleheart', 'bloodwood'].includes(id) ? '#ffffff' : '#21140c', outline: id === 'ebony' ? '#e8d7b9' : '#24150e', texture: `wood-tone-${id}`, wood: true };
+  }
+  const stone = theme.id === 'mosaic' ? STONES[LETTERS.indexOf(letter)] : null;
+  const color = stone?.color ?? theme.colors[LETTERS.indexOf(letter)];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;
-  return { color, ink: light ? '#171717' : '#ffffff', outline: light ? '#262626' : '#f4f0e7', texture: theme.texture };
+  return { color, ink: light ? '#171717' : '#ffffff', outline: light ? '#262626' : '#f4f0e7', texture: stone?.texture ?? theme.texture, photo: Boolean(stone) };
 }
