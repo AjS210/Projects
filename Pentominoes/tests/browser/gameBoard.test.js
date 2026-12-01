@@ -927,7 +927,7 @@ test('8×8 landscape square buttons fill the vertical gaps without shrinking the
   }
 });
 
-test('long boards turn upright in portrait with six choices on each side and retain gameplay', async (t) => {
+test('long boards turn upright in portrait with all choices on the left and retain gameplay', async (t) => {
   const page = await openPhone(t);
   const { game, tile, cell, action } = tools(page);
   const draft = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
@@ -944,12 +944,11 @@ test('long boards turn upright in portrait with six choices on each side and ret
     assert.ok(Math.abs(board.width / rows - board.height / cols) < 0.1, `${name}: vertical square cells`);
     assert.ok(board.x >= 0 && board.x + board.width <= 390 && board.y + board.height <= panel.y + panel.height, `${name}: field fits card`);
     const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-    assert.ok(tiles.slice(0, 6).every((b) => b.right <= board.x));
-    assert.ok(tiles.slice(6).every((b) => b.left >= board.x + board.width));
-    assert.equal(new Set(tiles.slice(0, 6).map((b) => b.x)).size, 1);
-    assert.equal(new Set(tiles.slice(0, 6).map((b) => b.y)).size, 6);
-    assert.equal(new Set(tiles.slice(6).map((b) => b.x)).size, 1);
-    assert.equal(new Set(tiles.slice(6).map((b) => b.y)).size, 6);
+    assert.ok(tiles.every((b) => b.right <= board.x), `${name}: all tiles to the left`);
+    assert.equal(new Set(tiles.map((b) => b.x)).size, name === '5×12 Frame' ? 2 : 1);
+    assert.equal(new Set(tiles.map((b) => b.y)).size, name === '5×12 Frame' ? 6 : 12);
+    assert.ok(tiles.every((b) => Math.abs(b.width - b.height) < 0.1 && b.bottom <= 844));
+    assert.ok(board.y + board.height <= 844, `${name}: board fits screen`);
     const topLeft = await cell((rows - 1) * cols).boundingBox();
     const bottomRight = await cell(cols - 1).boundingBox();
     assert.ok(topLeft.x < bottomRight.x && topLeft.y < bottomRight.y, 'cells map to clockwise-rotated visual positions');
@@ -989,7 +988,7 @@ test('long boards turn upright in portrait with six choices on each side and ret
   }
 });
 
-test('portrait rotated long-board touch gestures, drag and both tray banks work in screen coordinates', async (t) => {
+test('portrait rotated long-board touch gestures, drag and both tray columns work in screen coordinates', async (t) => {
   const page = await openPhone(t);
   const { game, tile, cell, action } = tools(page);
   await game.locator('.frame-select').tap();
@@ -1027,9 +1026,38 @@ test('portrait rotated long-board touch gestures, drag and both tray banks work 
   await send('touchMove', [destination]); await send('touchEnd');
   assert.deepEqual((await draft()).pieces.F, placePiece(before, 'F', [45 % 12 - grip[0], Math.floor(45 / 12) - grip[1]]).pieces.F);
   await send('touchStart', [await center(await hit())]); await send('touchMove', [await center(tile('W'))]); await send('touchEnd');
-  assert.equal((await draft()).pieces.F.at, null, 'right bank accepts a returned piece');
+  assert.equal((await draft()).pieces.F.at, null, 'second tray column accepts a returned piece');
   await tile('W').tap();
   await send('touchStart', [await center(game.locator('[data-piece="W"]').first())]); await send('touchMove', [await center(tile('F'))]); await send('touchEnd');
-  assert.equal((await draft()).pieces.W.at, null, 'left bank accepts a returned piece');
+  assert.equal((await draft()).pieces.W.at, null, 'first tray column accepts a returned piece');
   assert.ok(await action('Flip horizontal').isDisabled());
+});
+
+test('left portrait trays fit multiple phone sizes and accept drops in the gap between groups', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile } = tools(page);
+  for (const [width, height] of [[320, 640], [360, 780], [412, 915]]) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['3×20 Frame', '4×15 Frame', '5×12 Frame']) {
+      await game.locator('.frame-select').click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      await page.evaluate(() => scrollTo(0, 0));
+      const board = await game.locator('.game-plane').boundingBox();
+      const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      assert.ok(board.x + board.width <= width && board.y + board.height <= height, `${width}×${height} ${name}: field fits`);
+      assert.ok(tiles.every((r) => r.left >= 0 && r.right <= board.x && r.bottom <= height), `${width}×${height} ${name}: tiles fit`);
+      assert.equal(new Set(tiles.map((r) => r.left)).size, name === '5×12 Frame' ? 2 : 1);
+      assert.equal(new Set(tiles.map((r) => r.top)).size, name === '5×12 Frame' ? 6 : 12);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await game.locator('.frame-select').click();
+  await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '3×20 Frame', exact: true }).click();
+  await tile('F').tap();
+  const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  const gap = { x: (tiles[5].left + tiles[5].right) / 2, y: (tiles[5].bottom + tiles[6].top) / 2 };
+  const from = await center(game.locator('[data-piece="F"]').first());
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(gap.x, gap.y); await page.mouse.up();
+  const draft = await page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
+  assert.equal(draft.pieces.F.at, null, 'gap between sixth and seventh buttons belongs to tray');
 });
