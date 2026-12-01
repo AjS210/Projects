@@ -20,13 +20,14 @@ export function Settings({ settings, onChange }) {
           <p>Choose a look for your gameboard pieces. Your games and collection stay the same.</p>
           <div className="theme-options">
             {THEMES.map((theme) => (
-              <div className={`theme-option ${theme.id === 'wood' ? 'theme-option-wood' : ''} ${settings.theme === theme.id ? 'is-selected' : ''}`} key={theme.id}>
+              <div className={`theme-option ${theme.id === 'wood-tones' ? 'theme-option-wood' : ''} ${settings.theme === theme.id ? 'is-selected' : ''}`} key={theme.id}>
                 <label className="theme-choice">
                   <input type="radio" name="piece-theme" value={theme.id} checked={settings.theme === theme.id} onChange={() => onChange('theme', theme.id)} />
                   <span className="theme-label"><strong>{theme.name}</strong>
                     <span className="theme-swatches" aria-hidden="true">{LETTERS.map((letter) => {
                       const appearance = pieceAppearance(letter, theme.id, settings.wood);
-                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${appearance.wood || appearance.photo ? 'transparent, transparent' : `${appearance.color}${theme.id === 'leather' ? '9e' : 'aa'}, ${appearance.color}${theme.id === 'leather' ? '9e' : 'aa'}`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
+                      const alpha = Math.round((1 - (appearance.textureOpacity ?? 0.36)) * 255).toString(16).padStart(2, '0');
+                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${appearance.wood || appearance.photo ? 'transparent, transparent' : `${appearance.color}${alpha}, ${appearance.color}${alpha}`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
                     })}</span>
                   </span>
                 </label>
