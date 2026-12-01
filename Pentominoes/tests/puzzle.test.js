@@ -176,3 +176,21 @@ test('bloodwood texture retains a deep red-orange appearance', async () => {
   assert.ok(green < 55 && blue < 45);
   assert.ok(red > green * 3 && green > blue);
 });
+
+test('directional wood textures run horizontally in the lid image', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const jpeg = (await import('jpeg-js')).default;
+  // Horizontal grain changes more across rows than across columns. Cocobolo's
+  // burl figure has no single grain direction, so it is intentionally excluded.
+  for (const wood of ['oak','maple','walnut','cherry','mahogany','spruce','redwood','bamboo','ebony','teak','zebra','purpleheart','bloodwood']) {
+    const { data, width, height } = jpeg.decode(await readFile(new URL(`../public/textures/${wood}.jpg`, import.meta.url)), { useTArray: true });
+    const luminance = (i) => .299 * data[i] + .587 * data[i+1] + .114 * data[i+2];
+    let across = 0, down = 0;
+    for (let y = 1; y < height; y++) for (let x = 1; x < width; x++) {
+      const i = (y * width + x) * 4;
+      across += Math.abs(luminance(i) - luminance(i - 4));
+      down += Math.abs(luminance(i) - luminance(i - width * 4));
+    }
+    assert.ok(down > across * 1.05, `${wood}: grain should run horizontally`);
+  }
+});
