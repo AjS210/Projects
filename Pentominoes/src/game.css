@@ -570,7 +570,9 @@
 @media (orientation: landscape) {
   /* Square side tiles leave the remaining width to the centered 8×8 board. */
   .game-panel[data-board^='8x8'] {
-    --bank-size: clamp(44px, calc((100svh - 150px) / 3), 76px);
+    /* Grow the cards into the vertical row space while reserving enough
+       width for the full-height center board on landscape phones. */
+    --bank-size: clamp(44px, min(calc((100dvh - 100px) / 3), calc((100vw - 100dvh - 14px) / 4)), 120px);
     grid-template-columns: repeat(2, var(--bank-size)) minmax(0, 1fr) repeat(2, var(--bank-size));
   }
   .game-panel[data-board^='8x8'] .game-field {
@@ -652,4 +654,7 @@
 }
 @media (orientation: landscape) and (max-height: 330px) {
   .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece { min-height: 40px; }
+}
+@media (orientation: landscape) and (max-width: 600px) {
+  .game-panel[data-board^='8x8'] { --bank-size: clamp(44px, calc((100svh - 150px) / 3), 76px); }
 }

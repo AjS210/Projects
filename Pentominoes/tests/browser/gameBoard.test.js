@@ -797,7 +797,7 @@ test('landscape frame selector stays next to reset in a stable position across e
       assert.ok(Math.abs(fullscreen.x - (reset.x + reset.width)) <= 5, `${name}: reset beside fullscreen`);
       if (!expected) expected = [button.x, reset.x, fullscreen.x];
       for (const [i, x] of [button.x, reset.x, fullscreen.x].entries())
-        assert.ok(Math.abs(x - expected[i]) < 1, `${viewport.width} ${name}: header position stays fixed`);
+        assert.ok(Math.abs(x - expected[i]) < 1, `${viewport.width} ${name}: header position stays fixed (got ${x}, expected ${expected[i]})`);
     }
   }
 });
@@ -897,6 +897,32 @@ test('S24 landscape: 8×8 fills game height and long boards never sit under the 
         assert.ok(frame.y + frame.height <= kit.y + 0.1, `${name}: whole frame clears the entire controls and tray area at scroll ${scroll}`);
         assert.equal(await game.locator('.game-kit').evaluate((el) => getComputedStyle(el).position), 'static');
       }
+    }
+  }
+});
+
+test('8×8 landscape square buttons fill the vertical gaps without shrinking the field', async (t) => {
+  const page = await openPhone(t);
+  const { game } = tools(page);
+  for (const viewport of [{ width: 780, height: 362 }, { width: 915, height: 412 }]) {
+    await page.setViewportSize(viewport);
+    for (const name of ['8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal']) {
+      await game.locator('.frame-select').click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      const frame = await game.locator('.game-frame').boundingBox();
+      const boxes = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      for (const box of boxes) {
+        assert.ok(Math.abs(box.width - box.height) < 1, `${name}: square buttons`);
+        assert.ok(box.width > 76, `${name}: buttons expand beyond previous cap`);
+      }
+      for (const col of [[0, 2, 4], [1, 3, 5], [6, 8, 10], [7, 9, 11]]) {
+        for (let i = 1; i < col.length; i++) {
+          const gap = boxes[col[i]].top - boxes[col[i - 1]].bottom;
+          assert.ok(gap >= 0 && gap <= 12, `${viewport.width} ${name}: compact vertical gap ${gap}`);
+        }
+      }
+      assert.ok(frame.height >= viewport.height - 25, `${name}: board still fills height`);
+      assert.ok(boxes.slice(0, 6).every((b) => b.right <= frame.x) && boxes.slice(6).every((b) => b.left >= frame.x + frame.width));
     }
   }
 });

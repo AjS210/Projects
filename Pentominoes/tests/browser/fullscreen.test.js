@@ -120,3 +120,19 @@ test('landscape long boards and tray fit in fullscreen with controls on or off',
     await game.getByRole('button', { name: 'Exit fullscreen' }).click();
   }
 });
+
+test('fullscreen 8×8 landscape keeps enlarged square tray tiles close together', async (t) => {
+  const page = await openPhone(t);
+  await page.setViewportSize({ width: 780, height: 362 });
+  const game = panel(page);
+  await game.locator('.frame-select').click();
+  await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '8×8 · Center' }).click();
+  await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+  const boxes = await game.locator('.tray-piece').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  const board = await game.locator('.game-frame').boundingBox();
+  assert.ok(board.height >= 337, 'board retains full-height layout');
+  assert.ok(boxes.every((b) => b.width > 76 && Math.abs(b.width - b.height) < 1));
+  assert.ok(boxes[2].top - boxes[0].bottom <= 12 && boxes[4].top - boxes[2].bottom <= 12);
+  assert.ok(boxes[8].top - boxes[6].bottom <= 12 && boxes[10].top - boxes[8].bottom <= 12);
+  await game.getByRole('button', { name: 'Exit fullscreen' }).click();
+});
