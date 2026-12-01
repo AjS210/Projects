@@ -121,7 +121,7 @@ test('all piece themes, wood species, previews and drag art persist without chan
     assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY), draft, `${theme.name}: draft unchanged`);
     const traySvg = tile('I').locator('svg');
     const boardSvg = game.locator('.field-piece[data-letter="F"]');
-    if (theme.id === 'rainbow' || theme.id === 'gray') {
+    if (theme.id === 'rainbow' || theme.id === 'gray' || theme.id === 'denim') {
       assert.equal(await traySvg.locator('pattern').count(), 0);
       assert.equal(await boardSvg.locator('pattern').count(), 0);
       if (theme.id === 'gray') {
