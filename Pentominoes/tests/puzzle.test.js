@@ -139,11 +139,11 @@ test('settings defaults are safe, validated and independent of other saved data'
   assert.deepEqual(readSettings(storage), { ...DEFAULT_SETTINGS, touchControls: false });
 });
 
-test('piece themes have eleven choices, distinct gray shades, and valid wood species', async () => {
+test('piece themes have fourteen choices, distinct gray shades, and valid wood species', async () => {
   const { THEMES, WOODS, STONES, pieceAppearance } = await import('../src/core/themes.js');
   const { LETTERS, PIECES } = await import('../src/core/puzzle.js');
-  assert.equal(THEMES.length, 11);
-  assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
+  assert.equal(THEMES.length, 14);
+  assert.equal(new Set(THEMES.map((t) => t.id)).size, 14);
   assert.equal(WOODS.length, 12);
   assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, undefined);
   assert.equal(WOODS.find((wood) => wood.id === 'bloodwood').approximation, 'red-tinted cherry');
@@ -299,4 +299,24 @@ test('renamed palettes retain their IDs, refined textures, and subtle saturation
   assert.ok(await saturation(await readImage('veined-stone-n')) > 0.28, 'rose quartz is richer');
   assert.ok(await saturation(await readImage('pastel-wood-f')) < 0.50, 'pastel grain is less saturated');
   assert.equal(new Set(STONES.map((s) => s.color)).size, 12);
+});
+
+test('arcade and glass themes have distinct colors, assets and persist independently', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { LETTERS } = await import('../src/core/puzzle.js');
+  const { pieceAppearance, THEMES, PIECE_OUTLINE } = await import('../src/core/themes.js');
+  const { readSettings, SETTINGS_KEY } = await import('../src/core/settings.js');
+  const jpeg = (await import('jpeg-js')).default;
+  for (const [id, name] of [['arcade','Retro Arcade'], ['sea-glass','Sea Glass'], ['stained-glass','Stained Glass']]) {
+    assert.equal(THEMES.find((theme) => theme.id === id).name, name);
+    const appearances = LETTERS.map((letter) => pieceAppearance(letter, id));
+    assert.equal(new Set(appearances.map((piece) => piece.color)).size, 12);
+    assert.ok(appearances.every((piece) => piece.outline === PIECE_OUTLINE));
+    assert.equal(readSettings({ getItem: (key) => key === SETTINGS_KEY ? JSON.stringify({ theme: id }) : null }).theme, id);
+    for (const texture of new Set(appearances.map((a) => a.texture))) {
+      const { width, height } = jpeg.decode(await readFile(new URL(`../public/textures/${texture}.jpg`, import.meta.url)), { useTArray: true });
+      assert.ok(width >= 768 && height >= 576);
+    }
+    assert.equal(new Set(appearances.map((a) => a.texture)).size, id === 'arcade' ? 1 : 12);
+  }
 });

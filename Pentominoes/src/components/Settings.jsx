@@ -27,7 +27,7 @@ export function Settings({ settings, onChange }) {
                     <span className="theme-swatches" aria-hidden="true">{LETTERS.map((letter) => {
                       const appearance = pieceAppearance(letter, theme.id, settings.wood);
                       const alpha = Math.round((1 - (appearance.textureOpacity ?? 0.36)) * 255).toString(16).padStart(2, '0');
-                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${appearance.wood || appearance.photo ? 'transparent, transparent' : `${appearance.color}${alpha}, ${appearance.color}${alpha}`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
+                      return <i key={letter} style={{ boxShadow: theme.id === 'stained-glass' ? 'inset 0 0 0 2px #9a623d' : theme.id === 'sea-glass' ? 'inset 0 0 0 2px #d6f3e8aa' : theme.id === 'arcade' ? `inset 0 0 0 2px ${appearance.color}` : undefined, backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${appearance.wood || appearance.photo ? 'transparent, transparent' : `${appearance.color}${alpha}, ${appearance.color}${alpha}`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
                     })}</span>
                   </span>
                 </label>
