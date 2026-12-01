@@ -5,7 +5,7 @@ export const THEMES = [
   { id: 'rainbow', name: 'Default Rainbow' },
   { id: 'gray', name: '12 Shades of Gray', colors: ['#000000','#171717','#2e2e2e','#464646','#5d5d5d','#747474','#8b8b8b','#a2a2a2','#b9b9b9','#d1d1d1','#e8e8e8','#ffffff'] },
   { id: 'ocean', name: 'Ocean Stone', texture: 'ocean-water', colors: ['#173d60','#245f78','#277b87','#30a1a5','#70c4c1','#b3e4dd','#264c7d','#3c7dab','#67aacf','#9bd3e8','#ccdfea','#647d91'] },
-  { id: 'desert', name: 'Desert Clay', texture: 'clay-smooth', colors: ['#647465','#ded1b9','#a79e91','#8d7681','#49413a','#bc995f','#9b6357','#d0ab83','#617888','#b67c61','#858a7b','#805b4d'] },
+  { id: 'desert', name: 'Desert Clay', texture: 'clay-smooth', colors: ['#5e715f','#decba9','#a49887','#8b6e7c','#483e36','#c5974b','#9d5a4b','#d7a56f','#587487','#be724e','#808774','#815544'] },
   { id: 'garden', name: 'Garden Cotton', texture: 'cotton', colors: ['#224e39','#376c45','#588b4d','#88aa62','#b7c786','#e0dfb0','#507c77','#85aca3','#c4d6c3','#a58a9a','#dbb3b6','#e9d4bd'] },
   // Retain the former Denim ID so existing selections use the replacement.
   // Sampled from the supplied PPG swatches: Dusty Trail, Moth Gray, Tanglewood,

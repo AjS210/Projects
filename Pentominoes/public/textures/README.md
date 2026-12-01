@@ -31,4 +31,4 @@ The following stone photographs were cropped and resized:
 - `stone-granite.jpg`: [Granite (cut & polished surface)](https://commons.wikimedia.org/wiki/File:Granite_(cut_%26_polished_surface).jpg) by James St. John, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 - Remaining `stone-*.jpg` files are resized from the same-named [Poly Haven CC0](https://polyhaven.com/license) texture assets: `marble_rock_01`, `marble_rock_02`, `marble_rock_03`, `marble_cliff_01`, `marble_cliff_03`, `grey_cartago_01`, and `granite_tile_04` in [polyhaven-textures-stone-2](https://github.com/zuujis-cc0/polyhaven-textures-stone-2), plus `dark_rock` and `dark_rock_02` in [polyhaven-textures-stone](https://github.com/zuujis-cc0/polyhaven-textures-stone). Stone names are source descriptions, not verified geological classifications.
 
-`ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures, resized for use in Ocean Stone and Desert Clay respectively.
+`ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures, resized for use in Ocean Stone and Desert Clay respectively; the clay image is also darkened.
