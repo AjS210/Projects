@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { PIECES, pointsFor } from '../core/puzzle.js';
 import { pieceAppearance } from '../core/themes.js';
+import { textureTransform, TEXTURE_BOARD } from '../core/pieceTexture.js';
 
 const markUrl = `${import.meta.env.BASE_URL}brand/mark.svg`;
 
@@ -16,13 +17,11 @@ export function BrandMark({ size = 38 }) {
   );
 }
 
-export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines = true, theme = 'rainbow', wood = 'oak', textureSpace }) {
+export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines = true, theme = 'rainbow', wood = 'oak', textureOrientation }) {
   const { color, ink, outline = ink, texture, wood: isWood } = pieceAppearance(letter, theme, wood);
   const patternId = `piece-pattern-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  const textureWidth = (textureSpace?.width ?? 5) * unit;
-  const textureHeight = (textureSpace?.height ?? 5) * unit;
-  const textureX = -(textureSpace?.x ?? 0) * unit;
-  const textureY = -(textureSpace?.y ?? 0) * unit;
+  const textureWidth = TEXTURE_BOARD.width * unit, textureHeight = TEXTURE_BOARD.height * unit;
+  const textureMatrix = texture ? `matrix(${textureTransform(letter, points, textureOrientation, unit).join(' ')})` : undefined;
   const seen = new Set(points.map(([x, y]) => `${x},${y}`));
   let outer = '';
   for (const [x, y] of points) {
@@ -36,9 +35,9 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
   }
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
-      {texture && <defs><pattern id={patternId} x={textureX} y={textureY} width={textureWidth} height={textureHeight} patternUnits="userSpaceOnUse">
+      {texture && <defs><pattern id={patternId} width={textureWidth} height={textureHeight} patternUnits="userSpaceOnUse" patternTransform={textureMatrix}>
         <rect width={textureWidth} height={textureHeight} fill={color} />
-        <image href={`${import.meta.env.BASE_URL}textures/${texture}.jpg`} width={textureWidth} height={textureHeight} preserveAspectRatio={textureSpace ? "none" : "xMidYMid slice"} opacity={isWood ? 1 : 0.36} />
+        <image href={`${import.meta.env.BASE_URL}textures/${texture}.jpg`} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood ? 1 : 0.36} />
       </pattern></defs>}
       {points.map(([x, y]) => (
         <rect

@@ -1,5 +1,6 @@
 import { LETTERS, pointsFor } from './puzzle.js';
 import { DEFAULT_BOARD, getBoard } from './boards.js';
+import { turnOrientation } from './pieceTexture.js';
 
 // The stack lists board pieces from back to front. Squares underneath another
 // piece still belong to it; the flattened view is for drawing/hit testing only.
@@ -68,8 +69,8 @@ function updatePiece(game, letter, piece) {
 export function placePiece(game, letter, at) {
   if (at === null) return updatePiece(game, letter, { points: pointsFor(letter), at: null });
   if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isInteger)) return game;
-  const { points } = game.pieces[letter];
-  return updatePiece(game, letter, { points, at: boardOrigin(points, at, game.boardId) });
+  const piece = game.pieces[letter];
+  return updatePiece(game, letter, { ...piece, at: boardOrigin(piece.points, at, game.boardId) });
 }
 export function pickPiece(game, letter) {
   const { at, points } = game.pieces[letter];
@@ -86,6 +87,7 @@ export function turnPiece(game, letter, turn) {
     [nx, ny] = handleSquare(next);
   return updatePiece(game, letter, {
     points: next,
+    textureOrientation: turnOrientation(letter, points, game.pieces[letter].textureOrientation, turn),
     at: boardOrigin(next, [at[0] + gx - nx, at[1] + gy - ny], game.boardId),
   });
 }

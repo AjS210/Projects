@@ -77,7 +77,7 @@ function TrayPiece({ letter, points, theme, wood }) {
   );
 }
 
-function DragGhost({ points, preview, container, rotated, theme, wood, board }) {
+function DragGhost({ points, preview, container, rotated, theme, wood, textureOrientation }) {
   const [w, h] = sizeOf(points);
   return createPortal(
     <div className="game-drag-layer" aria-hidden="true">
@@ -91,7 +91,7 @@ function DragGhost({ points, preview, container, rotated, theme, wood, board }) 
         }}
         viewBox={`0 0 ${(rotated ? h : w) * UNIT} ${(rotated ? w : h) * UNIT}`}
       >
-        <g transform={rotated ? `translate(${h * UNIT} 0) rotate(90)` : undefined}><Blocks letter={preview.letter} points={points} unit={UNIT} gridLines={false} theme={theme} wood={wood} textureSpace={{ width: board.width, height: board.height, x: preview.at[0], y: preview.at[1] }} /></g>
+        <g transform={rotated ? `translate(${h * UNIT} 0) rotate(90)` : undefined}><Blocks letter={preview.letter} points={points} unit={UNIT} gridLines={false} theme={theme} wood={wood} textureOrientation={textureOrientation} /></g>
       </svg>
     </div>,
     container ?? document.body,
@@ -388,7 +388,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                     opacity={preview?.letter === l ? 0 : 1}
                     transform={`translate(${pieces[l].at[0] * UNIT} ${pieces[l].at[1] * UNIT})`}
                   >
-                    <Blocks letter={l} points={pieces[l].points} unit={UNIT} gridLines={false} theme={settings.theme} wood={settings.wood} textureSpace={{ width: COLS, height: ROWS, x: pieces[l].at[0], y: pieces[l].at[1] }} />
+                    <Blocks letter={l} points={pieces[l].points} unit={UNIT} gridLines={false} theme={settings.theme} wood={settings.wood} textureOrientation={pieces[l].textureOrientation} />
                   </g>
                 ))}
                 </g>
@@ -511,7 +511,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
       {complete && (
         <SolutionResult cells={cells} boardId={board.id} collection={collection} onSave={onSave} onView={onView} />
       )}
-      {preview && <DragGhost points={pieces[preview.letter].points} rotated={rotated} preview={preview} theme={settings.theme} wood={settings.wood} board={board} container={fullscreen || expanded ? panel.current : null} />}
+      {preview && <DragGhost points={pieces[preview.letter].points} rotated={rotated} preview={preview} theme={settings.theme} wood={settings.wood} textureOrientation={pieces[preview.letter].textureOrientation} container={fullscreen || expanded ? panel.current : null} />}
       {boardPicker && (
         <FramePicker current={board.id} description="Each frame keeps its most recent game. Choose a frame to resume it."
           onClose={() => setBoardPicker(false)} onChoose={(id) => {

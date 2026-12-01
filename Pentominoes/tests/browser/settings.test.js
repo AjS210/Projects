@@ -192,7 +192,7 @@ test('all piece themes, wood species, previews and drag art persist without chan
   assert.match(await tile('F').locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
 });
 
-test('textured pieces sample board-wide coordinates, including moves and drag previews', async (t) => {
+test('lid textures stay attached to pieces in the tray, board and drag preview', async (t) => {
   const page = await openPhone(t);
   const game = page.getByRole('region', { name: 'Game board', exact: true });
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
@@ -200,36 +200,31 @@ test('textured pieces sample board-wide coordinates, including moves and drag pr
   await page.getByLabel('Wood species').selectOption('cocobolo');
   await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
   const tile = (letter) => game.getByRole('button', { name: new RegExp(`^${letter} piece,`) });
+  const trayPattern = tile('F').locator('pattern');
+  const initial = await trayPattern.getAttribute('patternTransform');
+  assert.equal(Number(await trayPattern.getAttribute('width')), 80);
+  assert.equal(Number(await trayPattern.getAttribute('height')), 48);
   await tile('F').click();
-  await tile('I').click();
-  const checkBoard = async (width, height) => {
-    const pieces = game.locator('.field-piece');
-    assert.ok(await pieces.count() >= 1);
-    for (const piece of await pieces.all()) {
-      const transform = await piece.getAttribute('transform');
-      const [, tx, ty] = transform.match(/translate\(([-\d.]+) ([-\d.]+)\)/);
-      const pattern = piece.locator('pattern');
-      assert.equal(Number(await pattern.getAttribute('x')) + Number(tx), 0);
-      assert.equal(Number(await pattern.getAttribute('y')) + Number(ty), 0);
-      assert.equal(Number(await pattern.getAttribute('width')), width * 8);
-      assert.equal(Number(await pattern.getAttribute('height')), height * 8);
-      assert.equal(await pattern.locator('image').getAttribute('preserveAspectRatio'), 'none');
-    }
-  };
-  await checkBoard(10, 6);
+  const boardPattern = game.locator('.field-piece[data-letter="F"] pattern');
+  assert.equal(await boardPattern.getAttribute('patternTransform'), initial);
   const from = await center(game.locator('[data-piece="F"]').first());
   const to = await center(game.locator('[data-square="45"]'));
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
   const ghost = page.locator('.drag-ghost pattern');
   await ghost.waitFor({ state: 'attached' });
-  assert.equal(Number(await ghost.getAttribute('width')), 80);
-  assert.equal(Number(await ghost.getAttribute('height')), 48);
+  assert.equal(await ghost.getAttribute('patternTransform'), initial);
   await page.mouse.up();
-  await checkBoard(10, 6);
+  assert.equal(await boardPattern.getAttribute('patternTransform'), initial, 'moving does not change the texture');
+  await game.getByRole('button', { name: 'Rotate 90° right (clockwise)' }).click();
+  const rotated = await boardPattern.getAttribute('patternTransform');
+  assert.notEqual(rotated, initial, 'texture rotates with the piece');
+  await page.reload();
+  assert.equal(await boardPattern.getAttribute('patternTransform'), rotated, 'orientation survives reload');
   await game.locator('.frame-select').click();
   await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '3×20 Frame', exact: true }).click();
+  assert.equal(await tile('F').locator('pattern').getAttribute('patternTransform'), initial);
   await tile('F').click();
-  await checkBoard(20, 3);
+  assert.equal(await boardPattern.getAttribute('patternTransform'), initial, 'same piece texture on another frame');
   await page.setViewportSize({ width: 844, height: 390 });
-  await checkBoard(20, 3);
+  assert.equal(await boardPattern.getAttribute('patternTransform'), initial);
 });

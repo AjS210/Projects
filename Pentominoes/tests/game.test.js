@@ -238,3 +238,45 @@ test('frame drafts migrate the old tab draft and retain independent games across
   assert.doesNotThrow(() => writeFrameDrafts(state, blocked, blocked));
   assert.equal(readFrameDrafts(blocked, blocked).active, '6x10');
 });
+
+test('lid textures are piece-bound through turns, flips, movement and drafts', async () => {
+  const { ORIENTATIONS, inferOrientation, textureTransform } = await import('../src/core/pieceTexture.js');
+  const { SAMPLE, COLS } = await import('../src/core/puzzle.js');
+  for (const letter of LETTERS) {
+    const cells = [...SAMPLE].flatMap((l, i) => l === letter ? [[i % COLS, Math.floor(i / COLS)]] : []);
+    const x = Math.min(...cells.map(([a]) => a)), y = Math.min(...cells.map(([, b]) => b));
+    const points = cells.map(([a,b]) => [a-x,b-y]);
+    const ori = inferOrientation(letter, points);
+    assert.deepEqual(textureTransform(letter, points, ori), [1,0,0,1,-x*8 || 0,-y*8 || 0], `${letter} lines up in lid layout`);
+    let game = placePiece(newGame(), letter, [1,1]);
+    const original = textureTransform(letter, game.pieces[letter].points, game.pieces[letter].textureOrientation);
+    game = placePiece(game, letter, [3,2]);
+    assert.deepEqual(textureTransform(letter, game.pieces[letter].points, game.pieces[letter].textureOrientation), original);
+    // Every source-image point follows exactly the same affine operation as the piece.
+    for (const [action, [a,b,c,d]] of Object.entries({ rotate: [0,1,-1,0], rotateCCW: [0,-1,1,0], horizontal: [-1,0,0,1], vertical: [1,0,0,-1] })) {
+      const before = game.pieces[letter];
+      const oldMap = textureTransform(letter, before.points, before.textureOrientation, 1);
+      const centers = before.points.map(([px,py]) => [a*(px+.5)+c*(py+.5), b*(px+.5)+d*(py+.5)]);
+      const dx = .5-Math.min(...centers.map(([px]) => px)), dy = .5-Math.min(...centers.map(([,py]) => py));
+      const after = turnPiece(game, letter, action).pieces[letter];
+      const actual = textureTransform(letter, after.points, after.textureOrientation, 1);
+      const expected = [a*oldMap[0]+c*oldMap[1], b*oldMap[0]+d*oldMap[1], a*oldMap[2]+c*oldMap[3], b*oldMap[2]+d*oldMap[3], a*oldMap[4]+c*oldMap[5]+dx, b*oldMap[4]+d*oldMap[5]+dy].map((n) => n || 0);
+      assert.deepEqual(actual, expected, `${letter}: texture follows ${action}`);
+    }
+    for (let i=0; i<4; i++) game = turnPiece(game, letter, 'rotate');
+    assert.deepEqual(textureTransform(letter, game.pieces[letter].points, game.pieces[letter].textureOrientation), original);
+    game = turnPiece(turnPiece(game, letter, 'horizontal'), letter, 'horizontal');
+    assert.deepEqual(textureTransform(letter, game.pieces[letter].points, game.pieces[letter].textureOrientation), original);
+  }
+  assert.equal(ORIENTATIONS.length, 8);
+  let x = turnPiece(placePiece(newGame(), 'X', [1,1]), 'X', 'rotate');
+  const rotated = textureTransform('X', x.pieces.X.points, x.pieces.X.textureOrientation);
+  assert.notDeepEqual(rotated, textureTransform('X', pointsFor('X')));
+  let data;
+  const store = { setItem: (_, v) => { data = v; }, getItem: () => data };
+  writeGameDraft(x, store);
+  const loaded = readGameDraft(store);
+  assert.deepEqual(loaded, x, 'symmetric rotations persist');
+  x = placePiece(loaded, 'X', [3,3]);
+  assert.deepEqual(textureTransform('X', x.pieces.X.points, x.pieces.X.textureOrientation), rotated);
+});
