@@ -482,3 +482,42 @@ test('animal prints replace stained glass and stay fixed through play', async (t
   await game.getByRole('button', { name: 'Flip horizontal' }).click();
   assert.notEqual(await board.locator('pattern').getAttribute('patternTransform'), rotated);
 });
+
+test('stingray on I and wolf on Z keep their textures through play', async (t) => {
+  const page = await openPhone(t);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await page.getByRole('radio', { name: 'Animal Prints', exact: true }).check();
+  await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+  const game = page.getByRole('region', { name: 'Game board', exact: true });
+  const tile = (letter) => game.getByRole('button', { name: new RegExp(`^${letter} piece,`) });
+  assert.match(await tile('X').locator('pattern image').getAttribute('href'), /animal-cheetah\.jpg\?v=[a-f0-9]{16}$/);
+  for (const [letter, asset] of [['I', 'animal-stingray'], ['Z', 'animal-wolf']]) {
+    const tray = tile(letter).locator('pattern');
+    const src = await tray.locator('image').getAttribute('href');
+    assert.match(src, new RegExp(`/textures/${asset}\\.jpg\\?v=[a-f0-9]{16}$`));
+    assert.equal((await page.request.get(new URL(src, page.url()).href)).status(), 200);
+    const initial = await tray.getAttribute('patternTransform');
+    await tile(letter).click();
+    const board = game.locator(`.field-piece[data-letter="${letter}"]`);
+    assert.equal(await board.locator('pattern image').getAttribute('href'), src);
+    assert.equal(await board.locator('pattern').getAttribute('patternTransform'), initial);
+    const from = await center(game.locator(`[data-piece="${letter}"]`).first());
+    const to = await center(game.locator('[data-square="45"]'));
+    await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
+    const ghost = page.locator('.drag-ghost'); await ghost.waitFor();
+    assert.equal(await ghost.locator('pattern image').getAttribute('href'), src);
+    assert.equal(await ghost.locator('pattern').getAttribute('patternTransform'), initial);
+    await page.mouse.up();
+    await game.getByRole('button', { name: 'Rotate 90° right (clockwise)' }).click();
+    const rotated = await board.locator('pattern').getAttribute('patternTransform');
+    assert.notEqual(rotated, initial);
+    await game.getByRole('button', { name: 'Flip horizontal', exact: true }).click();
+    const flipped = await board.locator('pattern').getAttribute('patternTransform');
+    assert.notEqual(flipped, rotated);
+    await page.reload();
+    assert.equal(await board.locator('pattern').getAttribute('patternTransform'), flipped);
+    assert.equal(await board.locator('pattern image').getAttribute('href'), src);
+    await game.locator(`[data-piece="${letter}"]`).first().click();
+    await game.getByRole('button', { name: /Return to tray/ }).click();
+  }
+});
