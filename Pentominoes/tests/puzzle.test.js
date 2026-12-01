@@ -393,3 +393,19 @@ test('giraffe texture contains denser markings while retaining a gentle contrast
   }
   assert.ok(crossings > 260, 'smaller, more frequent patches than the earlier pattern');
 });
+
+test('red fox provides high-resolution detail without losing its soft warm coloring', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const jpeg = (await import('jpeg-js')).default;
+  const { width, height, data } = jpeg.decode(await readFile(new URL('../public/textures/animal-red-fox.jpg', import.meta.url)), { useTArray: true });
+  assert.ok(width >= 1300 && height >= 800, 'texture has native detail beyond the former crop');
+  let red = 0, green = 0, blue = 0, edges = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = (y * width + x) * 4;
+    red += data[i]; green += data[i + 1]; blue += data[i + 2];
+    if (x) edges += Math.abs(data[i] - data[i - 4]);
+  }
+  const pixels = width * height;
+  assert.ok(red / pixels > 140 && red > green && green > blue, 'fox retains its warm orange tone');
+  assert.ok(edges / (height * (width - 1)) > 7, 'fine fur detail is not merely an enlarged blurry crop');
+});
