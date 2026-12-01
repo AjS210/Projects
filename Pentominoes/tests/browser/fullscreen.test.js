@@ -149,8 +149,8 @@ test('portrait fullscreen keeps upright long frames and their left trays on scre
     assert.ok(Math.abs(board.width / rows - board.height / columns) < 0.1);
     assert.ok(board.x >= 0 && board.x + board.width <= 390 && board.y + board.height <= 844, `${name}: board fits`);
     assert.ok(tiles.every((b) => b.right <= board.x));
-    assert.equal(new Set(tiles.map((b) => b.x)).size, name === '5×12 Frame' ? 2 : 1);
-    assert.equal(new Set(tiles.map((b) => b.y)).size, name === '5×12 Frame' ? 6 : 12);
+    assert.equal(new Set(tiles.map((b) => b.x)).size, 1);
+    assert.equal(new Set(tiles.map((b) => b.y)).size, 12);
     assert.ok(tiles.every((b) => b.top >= 0 && b.bottom <= 844));
   }
 });

@@ -161,6 +161,22 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     return () => media.removeEventListener('change', change);
   }, []);
   const rotated = portrait && ['3x20', '4x15', '5x12'].includes(board.id);
+  // Reserve only the actual chrome above the upright field. This lets the
+  // board use the available height with controls on or off, in either view.
+  useEffect(() => {
+    const root = panel.current;
+    const field = plane.current?.closest('.game-field');
+    if (!rotated || !root || !field) return;
+    const measure = () => {
+      const top = field.getBoundingClientRect().top + (fullscreen || expanded ? root.scrollTop : window.scrollY);
+      root.style.setProperty('--portrait-top', `${Math.max(0, top)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    [root, root.querySelector('.panel-heading'), root.querySelector('.game-transforms'), root.querySelector('.tray-heading'), document.querySelector('.site-header')].filter(Boolean).forEach((el) => observer.observe(el));
+    window.addEventListener('resize', measure);
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); root.style.removeProperty('--portrait-top'); };
+  }, [rotated, board.id, fullscreen, expanded, settings.buttonControls]);
   const COLS = board.width, ROWS = board.height;
   const { pieces, stack: placed } = game;
   const cells = gameCells(game);
