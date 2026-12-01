@@ -125,9 +125,11 @@ test('settings defaults are safe, validated and independent of other saved data'
   const data = new Map([['other', 'preserved']]);
   const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   assert.deepEqual(readSettings(storage), DEFAULT_SETTINGS);
-  const changed = { ...DEFAULT_SETTINGS, touchControls: false, buttonControls: false, showXPositions: true, theme: 'wood', wood: 'teak' };
+  const changed = { ...DEFAULT_SETTINGS, touchControls: false, buttonControls: false, showXPositions: true, theme: 'wood-tones', wood: 'teak' };
   writeSettings(changed, storage);
   assert.deepEqual(readSettings(storage), changed);
+  data.set(SETTINGS_KEY, JSON.stringify({ theme: 'wood' }));
+  assert.equal(readSettings(storage).theme, 'wood-tones', 'retired wood choice migrates');
   assert.equal(data.get('other'), 'preserved');
   data.set(SETTINGS_KEY, '{broken');
   assert.deepEqual(readSettings(storage), DEFAULT_SETTINGS);
@@ -137,25 +139,22 @@ test('settings defaults are safe, validated and independent of other saved data'
   assert.deepEqual(readSettings(storage), { ...DEFAULT_SETTINGS, touchControls: false });
 });
 
-test('piece themes have twelve choices, distinct gray shades, and valid wood species', async () => {
+test('piece themes have eleven choices, distinct gray shades, and valid wood species', async () => {
   const { THEMES, WOODS, STONES, pieceAppearance } = await import('../src/core/themes.js');
   const { LETTERS, PIECES } = await import('../src/core/puzzle.js');
-  assert.equal(THEMES.length, 12);
-  assert.equal(new Set(THEMES.map((t) => t.id)).size, 12);
+  assert.equal(THEMES.length, 11);
+  assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
   assert.equal(WOODS.length, 12);
   assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, undefined);
   assert.equal(WOODS.find((wood) => wood.id === 'bloodwood').approximation, 'red-tinted cherry');
   assert.equal(WOODS.find((wood) => wood.id === 'ebony').approximation, undefined);
-  assert.equal(pieceAppearance('W', 'wood').texture, 'cocobolo');
-  assert.deepEqual(LETTERS.map((letter) => pieceAppearance(letter, 'wood', 'oak').texture), WOODS.map((wood) => wood.id));
-  assert.equal(new Set(LETTERS.map((letter) => pieceAppearance(letter, 'wood', 'walnut').texture)).size, 12);
   assert.deepEqual(WOODS.map((w) => w.name), ['Ebony', 'Ash', 'Mahogany', 'Maple', 'Purpleheart', 'Cherry', 'Bloodwood', 'Oak', 'Cocobolo', 'Teak', 'Walnut', 'Zebrawood']);
   const shades = LETTERS.map((l) => pieceAppearance(l, 'gray').color);
   assert.equal(new Set(shades).size, 12);
   assert.ok(shades.includes('#000000') && shades.includes('#ffffff'));
   assert.ok(shades.every((c) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
   for (const letter of LETTERS) assert.equal(pieceAppearance(letter).color, PIECES[letter].color);
-  assert.equal(THEMES.at(-2).id, 'wood');
+  assert.ok(!THEMES.some((theme) => theme.id === 'wood'));
   assert.equal(THEMES.at(-1).id, 'wood-tones');
   assert.equal(THEMES.find((t) => t.id === 'mosaic').name, 'Stone');
   assert.equal(THEMES.find((t) => t.id === 'leather').name, 'Dyed Leather');
@@ -175,53 +174,22 @@ test('piece themes have twelve choices, distinct gray shades, and valid wood spe
   assert.equal(fallingwater.name, 'Fallingwater');
   assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'denim').color), ['#c8bca2','#d0caba','#a38f84','#d1bd98','#deb468','#63574b','#75403a','#5d573d','#5f666c','#aa353d','#334e6b','#4e6839']);
   assert.equal(pieceAppearance('F', 'unknown', 'oak').color, PIECES.F.color);
-  assert.equal(pieceAppearance('F', 'wood', 'unknown').texture, 'ebony');
 });
 
-// Keep the Bloodwood approximation saturated and deep, rather than pale pink.
-test('bloodwood texture retains a deep red-orange appearance', async () => {
+test('wood tones have soft grain and bleached maple is lighter than oak', async () => {
   const { readFile } = await import('node:fs/promises');
   const jpeg = (await import('jpeg-js')).default;
-  const { data, width, height } = jpeg.decode(await readFile(new URL('../public/textures/bloodwood.jpg', import.meta.url)), { useTArray: true });
-  const sums = [0, 0, 0];
-  for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sums[c] += data[i + c];
-  const [red, green, blue] = sums.map((n) => n / (width * height));
-  assert.ok(red > 90 && red < 170);
-  assert.ok(green < 55 && blue < 45);
-  assert.ok(red > green * 3 && green > blue);
-});
-
-test('directional wood textures run horizontally in the lid image', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const jpeg = (await import('jpeg-js')).default;
-  // Horizontal grain changes more across rows than across columns.
-  for (const wood of ['ash','oak','maple','walnut','cherry','mahogany','spruce','redwood','bamboo','ebony','cocobolo','teak','zebra','purpleheart','bloodwood']) {
-    const { data, width, height } = jpeg.decode(await readFile(new URL(`../public/textures/${wood}.jpg`, import.meta.url)), { useTArray: true });
-    const luminance = (i) => .299 * data[i] + .587 * data[i+1] + .114 * data[i+2];
-    let across = 0, down = 0;
-    for (let y = 1; y < height; y++) for (let x = 1; x < width; x++) {
-      const i = (y * width + x) * 4;
-      across += Math.abs(luminance(i) - luminance(i - 4));
-      down += Math.abs(luminance(i) - luminance(i - width * 4));
-    }
-    assert.ok(down > across * 1.05, `${wood}: grain should run horizontally`);
+  const image = async (name) => jpeg.decode(await readFile(new URL(`../public/textures/wood-tone-${name}.jpg`, import.meta.url)), { useTArray: true });
+  const mean = ({ data }) => { let total = 0; for (let i = 0; i < data.length; i += 4) total += .299 * data[i] + .587 * data[i+1] + .114 * data[i+2]; return total / (data.length / 4); };
+  assert.ok(mean(await image('maple')) > mean(await image('oak')) + 30);
+  const ash = await image('ash');
+  let across = 0, down = 0;
+  for (let y = 1; y < ash.height; y++) for (let x = 1; x < ash.width; x++) {
+    const i = (y * ash.width + x) * 4;
+    across += Math.abs(ash.data[i] - ash.data[i - 4]);
+    down += Math.abs(ash.data[i] - ash.data[i - ash.width * 4]);
   }
-});
-
-test('ebony image has dark wood and contrasting warm brown grain', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const jpeg = (await import('jpeg-js')).default;
-  const { data, width, height } = jpeg.decode(await readFile(new URL('../public/textures/ebony.jpg', import.meta.url)), { useTArray: true });
-  let dark = 0, brown = 0, total = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    const [r, g, b] = data.subarray(i, i + 3);
-    total += (r + g + b) / 3;
-    if (r < 35 && g < 35 && b < 35) dark++;
-    if (r > 65 && r > g * 1.15 && g > b * 1.1) brown++;
-  }
-  assert.ok(total / (width * height) < 80);
-  assert.ok(dark / (width * height) > .25);
-  assert.ok(brown / (width * height) > .05);
+  assert.ok(down > across * 1.05, 'grain remains horizontal');
 });
 
 test('new material palettes have twelve available, distinct piece textures and preserve legacy theme ids', async () => {

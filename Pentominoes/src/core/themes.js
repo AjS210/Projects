@@ -4,8 +4,8 @@ import { LETTERS, PIECES } from './puzzle.js';
 export const THEMES = [
   { id: 'rainbow', name: 'Default Rainbow' },
   { id: 'gray', name: '12 Shades of Gray', colors: ['#000000','#171717','#2e2e2e','#464646','#5d5d5d','#747474','#8b8b8b','#a2a2a2','#b9b9b9','#d1d1d1','#e8e8e8','#ffffff'] },
-  { id: 'ocean', name: 'Ocean Stone', texture: 'granite', colors: ['#173d60','#245f78','#277b87','#30a1a5','#70c4c1','#b3e4dd','#264c7d','#3c7dab','#67aacf','#9bd3e8','#ccdfea','#647d91'] },
-  { id: 'desert', name: 'Desert Clay', texture: 'terracotta', colors: ['#642c28','#994537','#bf5c3c','#dd8252','#eeaf74','#f2d1a3','#886047','#ba8761','#d9ad86','#f1c9a3','#735a50','#c17b69'] },
+  { id: 'ocean', name: 'Ocean Stone', texture: 'ocean-water', colors: ['#173d60','#245f78','#277b87','#30a1a5','#70c4c1','#b3e4dd','#264c7d','#3c7dab','#67aacf','#9bd3e8','#ccdfea','#647d91'] },
+  { id: 'desert', name: 'Desert Clay', texture: 'clay-smooth', colors: ['#647465','#ded1b9','#a79e91','#8d7681','#49413a','#bc995f','#9b6357','#d0ab83','#617888','#b67c61','#858a7b','#805b4d'] },
   { id: 'garden', name: 'Garden Cotton', texture: 'cotton', colors: ['#224e39','#376c45','#588b4d','#88aa62','#b7c786','#e0dfb0','#507c77','#85aca3','#c4d6c3','#a58a9a','#dbb3b6','#e9d4bd'] },
   // Retain the former Denim ID so existing selections use the replacement.
   // Sampled from the supplied PPG swatches: Dusty Trail, Moth Gray, Tanglewood,
@@ -18,7 +18,6 @@ export const THEMES = [
   // Muted dyes over a warm leather photograph, following the rainbow's color families.
   { id: 'leather', name: 'Dyed Leather', texture: 'leather', colors: ['#496a54','#ddcdb4','#9e9990','#756477','#191d1c','#c9984f','#914c51','#d2a878','#35638e','#aa704b','#666b66','#6d4640'] },
   { id: 'paint', name: 'Painted Planks', texture: 'paint', colors: ['#b84d4d','#df7a56','#e7a665','#e5cf86','#91a96c','#57896e','#478d8c','#5e9fb0','#7085a9','#987ca0','#c38f9e','#d8b6a3'] },
-  { id: 'wood', name: 'Wood-grain Pieces' },
   { id: 'wood-tones', name: 'Wood Tones' },
 ];
 
@@ -54,7 +53,7 @@ export const STONES = [
   { texture: 'stone-marble_rock_03', color: '#a9a499' },
 ];
 // Mid-tones used for the shared-grain palette, in the same order as WOODS.
-const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#ca9354','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];
+const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#eee7d8','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];
 
 export const themeById = (id) => THEMES.find((theme) => theme.id === id) ?? THEMES[0];
 export const woodById = (id) => WOODS.find((wood) => wood.id === id) ?? WOODS[0];
@@ -62,10 +61,6 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   const original = PIECES[letter];
   const theme = themeById(themeId);
   if (theme.id === 'rainbow') return { ...original };
-  if (theme.id === 'wood') {
-    const id = WOODS[LETTERS.indexOf(letter)]?.id ?? WOODS[0].id;
-    return { color: '#a77950', ink: ['ebony', 'walnut', 'purpleheart', 'bloodwood'].includes(id) ? '#ffffff' : '#21140c', outline: id === 'ebony' ? '#e8d7b9' : '#24150e', texture: id, wood: true };
-  }
   if (theme.id === 'wood-tones') {
     const index = LETTERS.indexOf(letter);
     const id = WOODS[index]?.id ?? WOODS[0].id;
@@ -75,5 +70,5 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   const color = stone?.color ?? theme.colors[LETTERS.indexOf(letter)];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;
-  return { color, ink: light ? '#171717' : '#ffffff', outline: light ? '#262626' : '#f4f0e7', texture: stone?.texture ?? theme.texture, photo: Boolean(stone) };
+  return { color, ink: light ? '#171717' : '#ffffff', outline: light ? '#262626' : '#f4f0e7', texture: stone?.texture ?? theme.texture, photo: Boolean(stone), textureOpacity: theme.id === 'ocean' ? 0.42 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
 }

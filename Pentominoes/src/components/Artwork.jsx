@@ -19,7 +19,7 @@ export function BrandMark({ size = 38 }) {
 }
 
 export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines = true, theme = 'rainbow', wood = 'oak', textureOrientation }) {
-  const { color, ink, outline = ink, texture, wood: isWood, photo } = pieceAppearance(letter, theme, wood);
+  const { color, ink, outline = ink, texture, wood: isWood, photo, textureOpacity } = pieceAppearance(letter, theme, wood);
   const patternId = `piece-pattern-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const textureWidth = TEXTURE_BOARD.width * unit, textureHeight = TEXTURE_BOARD.height * unit;
   const textureMatrix = texture ? `matrix(${textureTransform(letter, points, textureOrientation, unit).join(' ')})` : undefined;
@@ -38,7 +38,7 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
     <g strokeLinejoin="round" strokeLinecap="round">
       {texture && <defs><pattern id={patternId} width={textureWidth} height={textureHeight} patternUnits="userSpaceOnUse" patternTransform={textureMatrix}>
         <rect width={textureWidth} height={textureHeight} fill={color} />
-        <image href={textureUrl(texture)} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood || photo ? 1 : theme === 'leather' ? 0.38 : 0.36} />
+        <image href={textureUrl(texture)} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood || photo ? 1 : textureOpacity} />
       </pattern></defs>}
       {points.map(([x, y]) => (
         <rect
