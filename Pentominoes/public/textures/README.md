@@ -1,6 +1,6 @@
 # Piece theme textures
 
-Except where noted below, source images are Poly Haven textures released under [CC0](https://polyhaven.com/license), accessed via the CC0 GitHub mirrors below. Active textures are compressed and mostly resized to 768 × 768 for board-wide use; unused legacy textures remain 256 × 256. Attribution is not required, but is supplied here.
+Except where noted below, source images are Poly Haven textures released under [CC0](https://polyhaven.com/license), accessed via the CC0 GitHub mirrors below. Active textures are compressed and mostly resized to 768 × 768 for board-wide use; unused legacy textures remain 256 × 256. Oak, Mahogany (sapele) and Redwood (cedar planks) were additionally rotated 90 degrees so their grain and boards run horizontally in the lid layout. Attribution is not required for CC0 assets, but is supplied here.
 
 | File | Source texture | Source repository |
 | --- | --- | --- |
