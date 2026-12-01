@@ -521,3 +521,35 @@ test('stingray on I and wolf on Z keep their textures through play', async (t) =
     await game.getByRole('button', { name: /Return to tray/ }).click();
   }
 });
+
+test('denser giraffe remains mapped to T in the swatch, tray, board and drag preview', async (t) => {
+  const { createHash } = await import('node:crypto');
+  const { readFile } = await import('node:fs/promises');
+  const expected = createHash('sha256').update(await readFile(new URL('../../public/textures/animal-giraffe.jpg', import.meta.url))).digest('hex').slice(0, 16);
+  const page = await openPhone(t);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  const option = page.getByRole('radio', { name: 'Animal Prints', exact: true });
+  await option.check();
+  const swatch = option.locator('xpath=ancestor::label').locator('.theme-swatches i').nth(5);
+  assert.ok((await swatch.evaluate((el) => getComputedStyle(el).backgroundImage)).includes(`animal-giraffe.jpg?v=${expected}`));
+  await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+  const game = page.getByRole('region', { name: 'Game board', exact: true });
+  const tile = game.getByRole('button', { name: /^T piece,/ });
+  const pattern = tile.locator('pattern');
+  const src = await pattern.locator('image').getAttribute('href');
+  assert.ok(src.endsWith(`/textures/animal-giraffe.jpg?v=${expected}`));
+  const initial = await pattern.getAttribute('patternTransform');
+  await tile.click();
+  const board = game.locator('.field-piece[data-letter="T"]');
+  assert.equal(await board.locator('pattern image').getAttribute('href'), src);
+  assert.equal(await board.locator('pattern').getAttribute('patternTransform'), initial);
+  const from = await center(game.locator('[data-piece="T"]').first());
+  const to = await center(game.locator('[data-square="45"]'));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
+  const ghost = page.locator('.drag-ghost'); await ghost.waitFor();
+  assert.equal(await ghost.locator('pattern image').getAttribute('href'), src);
+  assert.equal(await ghost.locator('pattern').getAttribute('patternTransform'), initial);
+  await page.mouse.up();
+  await game.getByRole('button', { name: 'Rotate 90° right (clockwise)' }).click();
+  assert.notEqual(await board.locator('pattern').getAttribute('patternTransform'), initial);
+});
