@@ -23,16 +23,16 @@ export const THEMES = [
 export const WOODS = [
   { id: 'ebony', name: 'Ebony' },
   { id: 'ash', name: 'Ash' },
-  { id: 'mahogany', name: 'Mahogany', approximation: 'sapele' },
+  { id: 'mahogany', name: 'Mahogany' },
   { id: 'maple', name: 'Maple' },
   { id: 'purpleheart', name: 'Purpleheart' },
   { id: 'cherry', name: 'Cherry' },
   { id: 'bloodwood', name: 'Bloodwood', approximation: 'red-tinted cherry' },
   { id: 'oak', name: 'Oak' },
-  { id: 'cocobolo', name: 'Cocobolo', approximation: 'tinted poplar burl' },
+  { id: 'cocobolo', name: 'Cocobolo' },
   { id: 'teak', name: 'Teak' },
   { id: 'walnut', name: 'Walnut' },
-  { id: 'zebra', name: 'Zebrawood', approximation: 'figured veneer' },
+  { id: 'zebra', name: 'Zebrawood' },
 ];
 
 export const themeById = (id) => THEMES.find((theme) => theme.id === id) ?? THEMES[0];

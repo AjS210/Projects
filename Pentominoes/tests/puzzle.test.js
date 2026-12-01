@@ -143,7 +143,8 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   assert.equal(THEMES.length, 11);
   assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
   assert.equal(WOODS.length, 12);
-  assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, 'tinted poplar burl');
+  assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, undefined);
+  assert.equal(WOODS.find((wood) => wood.id === 'bloodwood').approximation, 'red-tinted cherry');
   assert.equal(WOODS.find((wood) => wood.id === 'ebony').approximation, undefined);
   assert.equal(pieceAppearance('W', 'wood').texture, 'cocobolo');
   assert.deepEqual(LETTERS.map((letter) => pieceAppearance(letter, 'wood', 'oak').texture), WOODS.map((wood) => wood.id));
@@ -183,9 +184,8 @@ test('bloodwood texture retains a deep red-orange appearance', async () => {
 test('directional wood textures run horizontally in the lid image', async () => {
   const { readFile } = await import('node:fs/promises');
   const jpeg = (await import('jpeg-js')).default;
-  // Horizontal grain changes more across rows than across columns. Cocobolo's
-  // burl figure has no single grain direction, so it is intentionally excluded.
-  for (const wood of ['oak','maple','walnut','cherry','mahogany','spruce','redwood','bamboo','ebony','teak','zebra','purpleheart','bloodwood']) {
+  // Horizontal grain changes more across rows than across columns.
+  for (const wood of ['ash','oak','maple','walnut','cherry','mahogany','spruce','redwood','bamboo','ebony','cocobolo','teak','zebra','purpleheart','bloodwood']) {
     const { data, width, height } = jpeg.decode(await readFile(new URL(`../public/textures/${wood}.jpg`, import.meta.url)), { useTArray: true });
     const luminance = (i) => .299 * data[i] + .587 * data[i+1] + .114 * data[i+2];
     let across = 0, down = 0;
