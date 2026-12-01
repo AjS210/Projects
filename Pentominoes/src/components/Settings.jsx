@@ -37,7 +37,7 @@ export function Settings({ settings, onChange }) {
                     </select>
                   </div>
                   {settings.theme === 'wood' && woodById(settings.wood).approximation && <p className="wood-note">{woodById(settings.wood).name} is an approximation using {woodById(settings.wood).approximation} texture.</p>}
-                  <p className="theme-credits">Textures adapted from <a href="https://polyhaven.com/" target="_blank" rel="noreferrer">Poly Haven</a> (CC0) and <a href="https://commons.wikimedia.org/wiki/File:Purpleheart_wood.jpg" target="_blank" rel="noreferrer">Purpleheart wood</a> by Abarmot (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>; cropped and resized).</p>
+                  <p className="theme-credits">Textures adapted from <a href="https://polyhaven.com/" target="_blank" rel="noreferrer">Poly Haven</a> (CC0) and <a href="https://commons.wikimedia.org/wiki/File:Purpleheart_wood.jpg" target="_blank" rel="noreferrer">Purpleheart wood</a> by Abarmot and <a href="https://commons.wikimedia.org/wiki/File:Pappel-Maser_Holz.JPG" target="_blank" rel="noreferrer">poplar burl</a> by Philipp Zinger (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>; cropped and resized, poplar tinted).</p>
                 </div>}
               </div>
             ))}

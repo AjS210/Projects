@@ -169,6 +169,7 @@ test('all piece themes, wood species, previews and drag art persist without chan
     await settingsLink.click();
   }
   await species.selectOption('cocobolo');
+  assert.match(await themes.locator('.wood-note').innerText(), /tinted poplar burl/);
   await page.reload();
   assert.equal(await species.inputValue(), 'cocobolo');
   assert.ok(await themes.getByRole('radio', { name: 'Wood-grain Pieces' }).isChecked());

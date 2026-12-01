@@ -29,7 +29,7 @@ export const WOODS = [
   { id: 'redwood', name: 'Redwood', approximation: 'cedar' },
   { id: 'bamboo', name: 'Bamboo' }, { id: 'ebony', name: 'Ebony', approximation: 'black veneer' },
   { id: 'teak', name: 'Teak' }, { id: 'zebra', name: 'Zebra', approximation: 'figured veneer' },
-  { id: 'cocobolo', name: 'Cocobolo', approximation: 'rosewood' },
+  { id: 'cocobolo', name: 'Cocobolo', approximation: 'tinted poplar burl' },
   { id: 'purpleheart', name: 'Purpleheart' },
   { id: 'bloodwood', name: 'Bloodwood', approximation: 'red-tinted cherry' },
 ];

@@ -15,7 +15,7 @@ Except where noted below, source images are Poly Haven textures released under [
 | `ebony.jpg` | [flamed_black_veneer](https://polyhaven.com/a/flamed_black_veneer) | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/flamed_black_veneer/1k) |
 | `teak.jpg` | [teak_veneer](https://polyhaven.com/a/teak_veneer) | [polyhaven-textures-wood-3](https://github.com/zuujis-cc0/polyhaven-textures-wood-3/tree/main/teak_veneer/1k) |
 | `zebra.jpg` | [romantic_veneer](https://polyhaven.com/a/romantic_veneer) | [polyhaven-textures-wood-3](https://github.com/zuujis-cc0/polyhaven-textures-wood-3/tree/main/romantic_veneer/1k) |
-| `cocobolo.jpg` | [rosewood_veneer1](https://polyhaven.com/a/rosewood_veneer1) | [polyhaven-textures-wood-3](https://github.com/zuujis-cc0/polyhaven-textures-wood-3/tree/main/rosewood_veneer1/1k) |
+| `cocobolo.jpg` | [Pappel-Maser Holz.JPG](https://commons.wikimedia.org/wiki/File:Pappel-Maser_Holz.JPG) by Philipp Zinger, CC BY-SA 3.0; cropped, tinted and resized | Wikimedia Commons (poplar burl, not Cocobolo) |
 | `bloodwood.jpg` | Deep red-orange recoloring of [cherry_veneer](https://polyhaven.com/a/cherry_veneer), an approximation | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/cherry_veneer/1k) |
 | `denim.jpg` | [denim_fabric](https://polyhaven.com/a/denim_fabric) | [polyhaven-textures-textiles-and-leather](https://github.com/zuujis-cc0/polyhaven-textures-textiles-and-leather/tree/main/denim_fabric/1k) |
 | `cotton.jpg` | [cotton_jersey](https://polyhaven.com/a/cotton_jersey) | [polyhaven-textures-textiles-and-leather](https://github.com/zuujis-cc0/polyhaven-textures-textiles-and-leather/tree/main/cotton_jersey/1k) |
@@ -27,6 +27,8 @@ Except where noted below, source images are Poly Haven textures released under [
 | `metal.jpg` | [metal_plate](https://polyhaven.com/a/metal_plate) | [polyhaven-textures-metal](https://github.com/zuujis-cc0/polyhaven-textures-metal/tree/main/metal_plate/1k) |
 | `paint.jpg` | [blue_painted_planks](https://polyhaven.com/a/blue_painted_planks) | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/blue_painted_planks/1k) |
 
-The Oak, Maple, Walnut, Cherry, Bamboo and Teak choices use photographs labeled as those species. Mahogany, Spruce, Redwood, Ebony, Zebra and Cocobolo are visual approximations using sapele, pine, cedar, black veneer, figured veneer and rosewood respectively; the app identifies these substitutions when selected.
+The Oak, Maple, Walnut, Cherry, Bamboo and Teak choices use photographs labeled as those species. Mahogany, Spruce, Redwood, Ebony, Zebra and Cocobolo are visual approximations using sapele, pine, cedar, black veneer, figured veneer and tinted poplar burl respectively; the app identifies these substitutions when selected.
 
 `purpleheart.jpg` is cropped and resized from [Purpleheart wood.jpg](https://commons.wikimedia.org/wiki/File:Purpleheart_wood.jpg) by [Abarmot](https://commons.wikimedia.org/wiki/User:Abarmot), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). It depicts Purpleheart (Peltogyne spp.). Bloodwood is an approximation using cherry grain recolored to match the user-supplied color reference; the reference image itself is not included. It is not a photograph of Bloodwood.
+
+`cocobolo.jpg` is adapted from [Pappel-Maser Holz.JPG](https://commons.wikimedia.org/wiki/File:Pappel-Maser_Holz.JPG) by [Philipp Zinger](https://commons.wikimedia.org/wiki/User:Das_Ohr), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The crop was tinted and resized; it is a poplar burl approximation, not a photograph of Cocobolo.

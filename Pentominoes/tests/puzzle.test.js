@@ -143,6 +143,8 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   assert.equal(THEMES.length, 11);
   assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
   assert.equal(WOODS.length, 14);
+  assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, 'tinted poplar burl');
+  assert.equal(pieceAppearance('F', 'wood', 'cocobolo').texture, 'cocobolo');
   assert.deepEqual(WOODS.map((w) => w.name), ['Oak', 'Maple', 'Walnut', 'Cherry', 'Mahogany', 'Spruce', 'Redwood', 'Bamboo', 'Ebony', 'Teak', 'Zebra', 'Cocobolo', 'Purpleheart', 'Bloodwood']);
   const shades = LETTERS.map((l) => pieceAppearance(l, 'gray').color);
   assert.equal(new Set(shades).size, 12);
