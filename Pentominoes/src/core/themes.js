@@ -19,7 +19,7 @@ export const THEMES = [
   { id: 'wood', name: 'Wood-grain Pieces' },
 ];
 
-// Seven use photographs identified as those species. The rest are honest visual
+// Eight use photographs identified as those species. The rest are honest visual
 // approximations using a related or similarly figured CC0 wood texture.
 export const WOODS = [
   { id: 'oak', name: 'Oak' }, { id: 'maple', name: 'Maple' },
@@ -27,7 +27,7 @@ export const WOODS = [
   { id: 'mahogany', name: 'Mahogany', approximation: 'sapele' },
   { id: 'spruce', name: 'Spruce', approximation: 'pine' },
   { id: 'redwood', name: 'Redwood', approximation: 'cedar' },
-  { id: 'bamboo', name: 'Bamboo' }, { id: 'ebony', name: 'Ebony', approximation: 'black veneer' },
+  { id: 'bamboo', name: 'Bamboo' }, { id: 'ebony', name: 'Ebony', approximation: 'darkened and recolored Macassar ebony' },
   { id: 'teak', name: 'Teak' }, { id: 'zebra', name: 'Zebra', approximation: 'figured veneer' },
   { id: 'cocobolo', name: 'Cocobolo', approximation: 'tinted poplar burl' },
   { id: 'purpleheart', name: 'Purpleheart' },
