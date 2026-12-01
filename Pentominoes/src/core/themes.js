@@ -21,7 +21,7 @@ export const THEMES = [
 
 // One fixed hardwood per letter; approximations are disclosed in wood-details.html.
 export const WOODS = [
-  { id: 'ebony', name: 'Ebony', approximation: 'darkened and recolored Macassar ebony' },
+  { id: 'ebony', name: 'Ebony' },
   { id: 'ash', name: 'Ash' },
   { id: 'mahogany', name: 'Mahogany', approximation: 'sapele' },
   { id: 'maple', name: 'Maple' },
