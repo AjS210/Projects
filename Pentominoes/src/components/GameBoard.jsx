@@ -77,7 +77,7 @@ function TrayPiece({ letter, points }) {
   );
 }
 
-function DragGhost({ points, preview, container }) {
+function DragGhost({ points, preview, container, rotated }) {
   const [w, h] = sizeOf(points);
   return createPortal(
     <div className="game-drag-layer" aria-hidden="true">
@@ -86,12 +86,12 @@ function DragGhost({ points, preview, container }) {
         style={{
           left: preview.left,
           top: preview.top,
-          width: w * preview.unit,
-          height: h * preview.unit,
+          width: (rotated ? h : w) * preview.unit,
+          height: (rotated ? w : h) * preview.unit,
         }}
-        viewBox={`0 0 ${w * UNIT} ${h * UNIT}`}
+        viewBox={`0 0 ${(rotated ? h : w) * UNIT} ${(rotated ? w : h) * UNIT}`}
       >
-        <Blocks letter={preview.letter} points={points} unit={UNIT} gridLines={false} />
+        <g transform={rotated ? `translate(${h * UNIT} 0) rotate(90)` : undefined}><Blocks letter={preview.letter} points={points} unit={UNIT} gridLines={false} /></g>
       </svg>
     </div>,
     container ?? document.body,
@@ -152,6 +152,15 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
     return () => observer.disconnect();
   }, [game.boardId]);
   const board = getBoard(game.boardId);
+  const [portrait, setPortrait] = useState(() => window.matchMedia('(orientation: portrait)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(orientation: portrait)');
+    const change = (event) => setPortrait(event.matches);
+    media.addEventListener('change', change);
+    setPortrait(media.matches);
+    return () => media.removeEventListener('change', change);
+  }, []);
+  const rotated = portrait && ['3x20', '4x15', '5x12'].includes(board.id);
   const COLS = board.width, ROWS = board.height;
   const { pieces, stack: placed } = game;
   const cells = gameCells(game);
@@ -172,7 +181,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
   function applyTap(letter, action) {
     const current = latest.current.game;
     if (!current.pieces[letter]?.at) return;
-    const next = turnPiece(current, letter, action);
+    const next = turnPiece(current, letter, rotated && action === 'vertical' ? 'horizontal' : rotated && action === 'horizontal' ? 'vertical' : action);
     latest.current.game = next;
     latest.current.onChange(next);
     setSelected(letter);
@@ -244,12 +253,12 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
   }
   function turn({ action, result }) {
     if (!latest.current.game.pieces[selected]?.at) return;
-    const next = turnPiece(latest.current.game, selected, action);
+    const next = turnPiece(latest.current.game, selected, rotated && action === 'vertical' ? 'horizontal' : rotated && action === 'horizontal' ? 'vertical' : action);
     latest.current.game = next;
     onChange(next);
     report(`${selected} ${result}.`);
   }
-  const { start, preview, events } = usePieceDrag({ getGame: () => latest.current.game, plane, tray, select, drop, report, onDragStart: flushPending });
+  const { start, preview, events } = usePieceDrag({ rotated, getGame: () => latest.current.game, plane, tray, select, drop, report, onDragStart: flushPending });
   function activateCell(i) {
     if (!aim && cells[i] !== '.' && cells[i] !== '#') select(cells[i]);
     else if (selected) {
@@ -263,12 +272,17 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
   function boardKey(e, i) {
     const x = i % COLS,
       y = Math.floor(i / COLS);
-    const next = {
+    const next = (rotated ? {
+      ArrowLeft: y < ROWS - 1 ? i + COLS : i,
+      ArrowRight: y > 0 ? i - COLS : i,
+      ArrowUp: x > 0 ? i - 1 : i,
+      ArrowDown: x < COLS - 1 ? i + 1 : i,
+    } : {
       ArrowLeft: x > 0 ? i - 1 : i,
       ArrowRight: x < COLS - 1 ? i + 1 : i,
       ArrowUp: y > 0 ? i - COLS : i,
       ArrowDown: y < ROWS - 1 ? i + COLS : i,
-    }[e.key];
+    })[e.key];
     if (next !== undefined) {
       e.preventDefault();
       focusCell(next);
@@ -316,28 +330,28 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
             <span className="ruler-cross" aria-hidden="true">
               +
             </span>
-            <div className="col-ruler" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
-              {Array.from({ length: COLS }, (_, x) => (
-                <span key={x}>{x + 1}</span>
+            <div className="col-ruler" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${rotated ? ROWS : COLS}, 1fr)` }}>
+              {Array.from({ length: rotated ? ROWS : COLS }, (_, x) => (
+                <span key={x}>{rotated ? rowLabel(ROWS - 1 - x) : x + 1}</span>
               ))}
             </div>
-            <div className="row-ruler" aria-hidden="true" style={{ gridTemplateRows: `repeat(${ROWS}, 1fr)` }}>
-              {Array.from({ length: ROWS }, (_, y) => (
-                <span key={y}>{rowLabel(y)}</span>
+            <div className="row-ruler" aria-hidden="true" style={{ gridTemplateRows: `repeat(${rotated ? COLS : ROWS}, 1fr)` }}>
+              {Array.from({ length: rotated ? COLS : ROWS }, (_, y) => (
+                <span key={y}>{rotated ? y + 1 : rowLabel(y)}</span>
               ))}
             </div>
             <div
               ref={plane}
               className="game-plane"
-              style={{ aspectRatio: `${COLS} / ${ROWS}` }}
+              style={{ aspectRatio: rotated ? `${ROWS} / ${COLS}` : `${COLS} / ${ROWS}` }}
               role="group"
-              aria-label={`Playing field: ${ROWS} rows, ${COLS} columns`}
+              aria-label={rotated ? `Playing field: ${COLS} rows, ${ROWS} columns (rotated)` : `Playing field: ${ROWS} rows, ${COLS} columns`}
               aria-describedby="play-hint"
             >
               <svg
                 aria-hidden="true"
                 className="field-art"
-                viewBox={`0 0 ${COLS * UNIT} ${ROWS * UNIT}`}
+                viewBox={`0 0 ${(rotated ? ROWS : COLS) * UNIT} ${(rotated ? COLS : ROWS) * UNIT}`}
               >
                 <defs>
                   <pattern
@@ -351,6 +365,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                   </pattern>
                 </defs>
                 <rect width="100%" height="100%" fill="url(#field-squares)" />
+                <g transform={rotated ? `translate(${ROWS * UNIT} 0) rotate(90)` : undefined}>
                 {board.blocked.map(([x, y]) => <rect key={`${x}-${y}`} x={x * UNIT} y={y * UNIT} width={UNIT} height={UNIT} className="blocked-square" />)}
                 {placed.map((l) => (
                   <g
@@ -363,6 +378,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                     <Blocks letter={l} points={pieces[l].points} unit={UNIT} gridLines={false} />
                   </g>
                 ))}
+                </g>
               </svg>
               {!placed.length && !activeLetter && ROWS > 2 && (
                 <div className="field-prompt" aria-hidden="true">
@@ -372,7 +388,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                   </span>
                 </div>
               )}
-              <div className="field-targets" style={{ gridTemplate: `repeat(${ROWS}, minmax(0, 1fr)) / repeat(${COLS}, minmax(0, 1fr))` }}>
+              <div className="field-targets" style={{ gridTemplate: `repeat(${rotated ? COLS : ROWS}, minmax(0, 1fr)) / repeat(${rotated ? ROWS : COLS}, minmax(0, 1fr))` }}>
                 {Array.from(cells, (l, i) => {
                   const x = i % COLS,
                     y = Math.floor(i / COLS);
@@ -380,6 +396,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                     <button
                       key={i}
                       type="button"
+                      style={rotated ? { gridColumn: ROWS - y, gridRow: x + 1 } : undefined}
                       data-square={i}
                       data-piece={l}
                       aria-label={`${locationName(x, y)}: ${l === '.' ? 'empty' : l === '#' ? 'blocked' : l + ' piece'}${blocked.has(i) && l !== '#' ? ', over blocked square' : ''}`}
@@ -481,7 +498,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
       {complete && (
         <SolutionResult cells={cells} boardId={board.id} collection={collection} onSave={onSave} onView={onView} />
       )}
-      {preview && <DragGhost points={pieces[preview.letter].points} preview={preview} container={fullscreen || expanded ? panel.current : null} />}
+      {preview && <DragGhost points={pieces[preview.letter].points} rotated={rotated} preview={preview} container={fullscreen || expanded ? panel.current : null} />}
       {boardPicker && (
         <FramePicker current={board.id} description="Each frame keeps its most recent game. Choose a frame to resume it."
           onClose={() => setBoardPicker(false)} onChoose={(id) => {

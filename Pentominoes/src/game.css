@@ -658,3 +658,43 @@
 @media (orientation: landscape) and (max-width: 600px) {
   .game-panel[data-board^='8x8'] { --bank-size: clamp(44px, calc((100svh - 150px) / 3), 76px); }
 }
+
+/* Long boards turn upright in portrait; their original grid coordinates and
+   saved drafts remain unchanged. One column of six choices flanks each side. */
+@media (orientation: portrait) {
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) {
+    --portrait-reserve: 280px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(100% - 100px), calc((100dvh - var(--portrait-reserve)) * var(--board-rows) / var(--board-cols) + 24px))) minmax(0, 1fr);
+    grid-template-rows: auto auto auto repeat(6, minmax(0, 1fr));
+    grid-template-areas: 'title title title' 'controls controls controls' 'trayheading trayheading trayheading' 'left field right' 'left field right' 'left field right' 'left field right' 'left field right' 'left field right';
+    gap: 4px;
+    align-items: stretch;
+    padding: 7px;
+  }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) > .panel-heading { grid-area: title; padding: 0; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-content,
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-kit,
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-tray { display: contents; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-field { grid-area: field; min-width: 0; align-self: start; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .turn-caption { display: none; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-transforms { grid-area: controls; margin: 0; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-heading { grid-area: trayheading; min-height: 28px; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece { width: min(100%, 72px, calc(max(24px, 100dvh - var(--portrait-reserve) - 20px) / 6)); height: auto; aspect-ratio: 1; justify-self: center; align-self: center; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(1) { grid-area: 4 / 1; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(2) { grid-area: 5 / 1; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(3) { grid-area: 6 / 1; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(4) { grid-area: 7 / 1; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(5) { grid-area: 8 / 1; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(6) { grid-area: 9 / 1; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(7) { grid-area: 4 / 3; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(8) { grid-area: 5 / 3; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(9) { grid-area: 6 / 3; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(10) { grid-area: 7 / 3; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(11) { grid-area: 8 / 3; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .tray-piece:nth-child(12) { grid-area: 9 / 3; }
+}
+
+@media (orientation: portrait) {
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']):is(.game-fullscreen, .game-expanded) { --portrait-reserve: 175px; }
+}

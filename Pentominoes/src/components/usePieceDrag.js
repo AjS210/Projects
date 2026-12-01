@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { getBoard } from '../core/boards.js';
-import { boardOrigin } from '../core/game.js';
+import { boardOrigin, sizeOf } from '../core/game.js';
 
 const inside = (r, x, y) => x >= r.left && x < r.right && y >= r.top && y < r.bottom;
 
@@ -18,7 +18,7 @@ function overTray(tray, x, y) {
 
 // Native pointer capture works for a finger, pen or mouse, including when the
 // pointer leaves the tile. Keep the committed position intact until pointerup.
-export function usePieceDrag({ getGame, plane, tray, select, drop, report, onDragStart }) {
+export function usePieceDrag({ rotated, getGame, plane, tray, select, drop, report, onDragStart }) {
   const active = useRef(null),
     suppressClick = useRef(false);
   const [preview, setPreview] = useState(null);
@@ -31,10 +31,13 @@ export function usePieceDrag({ getGame, plane, tray, select, drop, report, onDra
     const at = current.pieces[letter].at;
     // Keep the exact point grabbed under the pointer, rather than jumping to
     // the center of the square. Tray cards use their marked square instead.
+    const [, pieceHeight] = sizeOf(current.pieces[letter].points);
+    const unit = r.width / (rotated ? height : width);
     const offset = at && e.currentTarget.hasAttribute('data-square')
-      ? [(e.clientX - r.left) / (r.width / width) - at[0],
-         (e.clientY - r.top) / (r.height / height) - at[1]]
-      : [grip[0] + 0.5, grip[1] + 0.5];
+      ? rotated
+        ? [(e.clientX - r.left) / unit - (height - at[1] - pieceHeight), (e.clientY - r.top) / unit - at[0]]
+        : [(e.clientX - r.left) / unit - at[0], (e.clientY - r.top) / unit - at[1]]
+      : rotated ? [pieceHeight - grip[1] - 0.5, grip[0] + 0.5] : [grip[0] + 0.5, grip[1] + 0.5];
     active.current = {
       id: e.pointerId,
       letter,
@@ -50,12 +53,14 @@ export function usePieceDrag({ getGame, plane, tray, select, drop, report, onDra
     const current = getGame();
     const { width, height } = getBoard(current.boardId);
     const r = plane.current.getBoundingClientRect(),
-      unit = r.width / width;
+      unit = r.width / (rotated ? height : width);
     const onBoard = inside(r, e.clientX, e.clientY);
-    const at = boardOrigin(current.pieces[d.letter].points, [
-      Math.floor((e.clientX - r.left) / unit) - d.grip[0],
-      Math.floor(((e.clientY - r.top) * height) / r.height) - d.grip[1],
-    ], current.boardId);
+    const visualX = Math.floor((e.clientX - r.left) / unit);
+    const visualY = Math.floor((e.clientY - r.top) / unit);
+    const at = boardOrigin(current.pieces[d.letter].points, rotated
+      ? [visualY - d.grip[0], height - 1 - visualX - d.grip[1]]
+      : [visualX - d.grip[0], visualY - d.grip[1]], current.boardId);
+
     return {
       letter: d.letter,
       at,

@@ -136,3 +136,20 @@ test('fullscreen 8×8 landscape keeps enlarged square tray tiles close together'
   assert.ok(boxes[8].top - boxes[6].bottom <= 12 && boxes[10].top - boxes[8].bottom <= 12);
   await game.getByRole('button', { name: 'Exit fullscreen' }).click();
 });
+
+test('portrait fullscreen keeps upright long frames and their side trays on screen', async (t) => {
+  const page = await openPhone(t);
+  const game = panel(page);
+  await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+  for (const [name, columns, rows] of [['3×20 Frame', 20, 3], ['4×15 Frame', 15, 4], ['5×12 Frame', 12, 5]]) {
+    await game.locator('.frame-select').click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+    const board = await game.locator('.game-plane').boundingBox();
+    const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    assert.ok(Math.abs(board.width / rows - board.height / columns) < 0.1);
+    assert.ok(board.x >= 0 && board.x + board.width <= 390 && board.y + board.height <= 844, `${name}: board fits`);
+    assert.ok(tiles.slice(0, 6).every((b) => b.right <= board.x));
+    assert.ok(tiles.slice(6).every((b) => b.left >= board.x + board.width));
+    assert.ok(tiles.every((b) => b.top >= 0 && b.bottom <= 844));
+  }
+});
