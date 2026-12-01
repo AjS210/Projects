@@ -8,7 +8,7 @@ A browser-based notebook for **6 × 10 pentomino solutions**. Play with all twel
 
 ### Play a board
 
-In landscape, the 6×10 field has a three-wide, four-tall tray on the right. The 8×8 fields are centered between two banks of six pieces. The 3×20, 4×15 and 5×12 frames use a single row of twelve pieces below the field. In portrait the tray is below the field. Turning the phone keeps the pieces and selection.
+In landscape, the 6×10 field has a three-wide, four-tall tray on the right. The 8×8 fields are centered between two banks of six pieces. The 3×20, 4×15 and 5×12 frames use a single row of twelve pieces below the field. In portrait, the 3×20, 4×15 and 5×12 fields turn upright with one column of six pieces on either side; other frames keep the tray below the field. Turning the phone keeps the pieces and selection.
 
 - Tap the current frame name on Gameboard or Collection to choose a different frame.
 - Use the square arrow button to start over and the square expand button to open **Fullscreen** in the game card to hide the rest of the page, and **Exit fullscreen** (or your device’s back control) to return. If browser fullscreen is unavailable, the game expands within the page instead; system bars may remain visible.

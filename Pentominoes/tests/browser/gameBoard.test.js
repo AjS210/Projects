@@ -4,7 +4,7 @@ import { openPhone, uploadBoardPhoto } from './site.js';
 import { STORE } from '../../src/core/collection.js';
 import { DRAFT_KEY } from '../../src/core/gameDraft.js';
 import { BLANK, SAMPLE, asTable, variants } from '../../src/core/puzzle.js';
-import { turnPiece, gameCells } from '../../src/core/game.js';
+import { turnPiece, gameCells, handleSquare, placePiece } from '../../src/core/game.js';
 import { boards, sheetJpg } from '../fixtures/sheetPhoto.js';
 
 const turnLeft = 'Rotate 90° left (counterclockwise)';
@@ -505,7 +505,7 @@ test('3×20 frame fits portrait width and uses a single tray row below it in lan
     const boardBox = await plane.boundingBox();
     const frameBox = await frame.boundingBox();
     assert.ok(boardBox.x >= 0 && boardBox.x + boardBox.width <= width + 1, `${width}: entire board is visible`);
-    assert.ok(Math.abs(boardBox.width / 20 - boardBox.height / 3) < 0.1, 'cells remain square');
+    assert.ok(Math.abs(width > height ? boardBox.width / 20 - boardBox.height / 3 : boardBox.width / 3 - boardBox.height / 20) < 0.1, 'cells remain square');
     assert.equal(await frame.evaluate((el) => el.scrollWidth <= el.clientWidth), true, `${width}: frame does not scroll`);
     assert.ok(frameBox.width <= width);
     if (width > height) {
@@ -925,4 +925,111 @@ test('8×8 landscape square buttons fill the vertical gaps without shrinking the
       assert.ok(boxes.slice(0, 6).every((b) => b.right <= frame.x) && boxes.slice(6).every((b) => b.left >= frame.x + frame.width));
     }
   }
+});
+
+test('long boards turn upright in portrait with six choices on each side and retain gameplay', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, cell, action } = tools(page);
+  const draft = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
+  const choose = async (name) => {
+    await game.locator('.frame-select').click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+  };
+  for (const [name, cols, rows] of [['3×20 Frame', 20, 3], ['4×15 Frame', 15, 4], ['5×12 Frame', 12, 5]]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await choose(name);
+    const plane = game.locator('.game-plane');
+    const board = await plane.boundingBox();
+    const panel = await game.boundingBox();
+    assert.ok(Math.abs(board.width / rows - board.height / cols) < 0.1, `${name}: vertical square cells`);
+    assert.ok(board.x >= 0 && board.x + board.width <= 390 && board.y + board.height <= panel.y + panel.height, `${name}: field fits card`);
+    const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    assert.ok(tiles.slice(0, 6).every((b) => b.right <= board.x));
+    assert.ok(tiles.slice(6).every((b) => b.left >= board.x + board.width));
+    assert.equal(new Set(tiles.slice(0, 6).map((b) => b.x)).size, 1);
+    assert.equal(new Set(tiles.slice(0, 6).map((b) => b.y)).size, 6);
+    assert.equal(new Set(tiles.slice(6).map((b) => b.x)).size, 1);
+    assert.equal(new Set(tiles.slice(6).map((b) => b.y)).size, 6);
+    const topLeft = await cell((rows - 1) * cols).boundingBox();
+    const bottomRight = await cell(cols - 1).boundingBox();
+    assert.ok(topLeft.x < bottomRight.x && topLeft.y < bottomRight.y, 'cells map to clockwise-rotated visual positions');
+    const f = await center(tile('F'));
+    const destination = Math.floor(cols / 2) + (rows - 1) * cols;
+    const target = await center(cell(destination));
+    const old = await draft();
+    const [gx, gy] = handleSquare(old.pieces.F.points);
+    await page.mouse.move(f.x, f.y); await page.mouse.down(); await page.mouse.move(target.x, target.y, { steps: 4 });
+    const ghost = page.locator('.drag-ghost');
+    await ghost.waitFor();
+    assert.match(await ghost.locator('g').first().getAttribute('transform'), /rotate\(90\)/);
+    await page.mouse.up();
+    const expected = placePiece(old, 'F', [destination % cols - gx, Math.floor(destination / cols) - gy]);
+    assert.deepEqual((await draft()).pieces.F, expected.pieces.F, `${name}: drag maps to original grid coordinates`);
+    const first = await game.locator('.field-piece[data-letter="F"] rect').first().boundingBox();
+    const firstPoint = expected.pieces.F.points[0];
+    const targetCell = await cell((expected.pieces.F.at[1] + firstPoint[1]) * cols + expected.pieces.F.at[0] + firstPoint[0]).boundingBox();
+    assert.ok(Math.abs(first.x - targetCell.x) < 1 && Math.abs(first.y - targetCell.y) < 1, `${name}: drawn piece matches hit targets`);
+    const preFlip = await draft();
+    await action('Flip horizontal').click();
+    assert.deepEqual(await draft(), turnPiece(preFlip, 'F', 'vertical'), 'button flips horizontally on the rotated screen');
+    await cell(0).focus();
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.locator('[data-square]:focus').getAttribute('data-square'), '1', 'arrow keys follow screen direction');
+    const saved = await draft();
+    await page.setViewportSize({ width: 844, height: 390 });
+    assert.deepEqual(await draft(), saved, 'landscape change preserves piece coordinates');
+    const landscape = await plane.boundingBox();
+    assert.ok(Math.abs(landscape.width / cols - landscape.height / rows) < 0.1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.deepEqual(await draft(), saved, 'return to portrait preserves draft');
+    await page.reload();
+    assert.deepEqual(await draft(), saved, 'rotated presentation does not change persisted draft');
+    await action('Start over').click();
+    await page.getByRole('dialog', { name: 'Start a new game?' }).getByRole('button', { name: 'Start new game' }).click();
+  }
+});
+
+test('portrait rotated long-board touch gestures, drag and both tray banks work in screen coordinates', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, cell, action } = tools(page);
+  await game.locator('.frame-select').tap();
+  await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '5×12 Frame' }).tap();
+  const draft = () => page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
+  const hit = () => game.locator('[data-piece="F"]').first();
+  await tile('F').tap();
+  let before = await draft();
+  await (await hit()).tap();
+  await game.getByText(/F rotated clockwise/).waitFor({ state: 'attached' });
+  assert.deepEqual(await draft(), turnPiece(before, 'F', 'rotate'));
+  before = await draft();
+  await (await hit()).tap(); await (await hit()).tap();
+  await game.getByText(/F flipped top to bottom/).waitFor({ state: 'attached' });
+  assert.deepEqual(await draft(), turnPiece(before, 'F', 'horizontal'), 'vertical flip is relative to portrait screen');
+  before = await draft();
+  await (await hit()).tap(); await (await hit()).tap(); await (await hit()).tap();
+  await game.getByText(/F flipped left to right/).waitFor({ state: 'attached' });
+  assert.deepEqual(await draft(), turnPiece(before, 'F', 'vertical'), 'horizontal flip is relative to portrait screen');
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, points = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  const startCell = await hit();
+  const startIndex = Number(await startCell.getAttribute('data-square'));
+  before = await draft();
+  const grip = [startIndex % 12 - before.pieces.F.at[0], Math.floor(startIndex / 12) - before.pieces.F.at[1]];
+  const source = await center(startCell), destination = await center(cell(45));
+  await send('touchStart', [source]);
+  await send('touchMove', [{ x: source.x + 5, y: source.y + 2 }]);
+  const ghost = page.locator('.drag-ghost');
+  await ghost.waitFor();
+  const first = await ghost.boundingBox();
+  await send('touchMove', [{ x: source.x + 11, y: source.y + 7 }]);
+  const second = await ghost.boundingBox();
+  assert.ok(Math.abs(second.x - first.x - 6) < 0.3 && Math.abs(second.y - first.y - 5) < 0.3, 'ghost follows the touch continuously');
+  await send('touchMove', [destination]); await send('touchEnd');
+  assert.deepEqual((await draft()).pieces.F, placePiece(before, 'F', [45 % 12 - grip[0], Math.floor(45 / 12) - grip[1]]).pieces.F);
+  await send('touchStart', [await center(await hit())]); await send('touchMove', [await center(tile('W'))]); await send('touchEnd');
+  assert.equal((await draft()).pieces.F.at, null, 'right bank accepts a returned piece');
+  await tile('W').tap();
+  await send('touchStart', [await center(game.locator('[data-piece="W"]').first())]); await send('touchMove', [await center(tile('F'))]); await send('touchEnd');
+  assert.equal((await draft()).pieces.W.at, null, 'left bank accepts a returned piece');
+  assert.ok(await action('Flip horizontal').isDisabled());
 });
