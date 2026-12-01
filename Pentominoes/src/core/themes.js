@@ -19,19 +19,20 @@ export const THEMES = [
   { id: 'wood', name: 'Wood-grain Pieces' },
 ];
 
-// Eight use photographs identified as those species. The rest are honest visual
-// approximations using a related or similarly figured CC0 wood texture.
+// One fixed hardwood per letter; approximations are disclosed in wood-details.html.
 export const WOODS = [
-  { id: 'oak', name: 'Oak' }, { id: 'maple', name: 'Maple' },
-  { id: 'walnut', name: 'Walnut' }, { id: 'cherry', name: 'Cherry' },
+  { id: 'ebony', name: 'Ebony', approximation: 'darkened and recolored Macassar ebony' },
+  { id: 'ash', name: 'Ash' },
   { id: 'mahogany', name: 'Mahogany', approximation: 'sapele' },
-  { id: 'spruce', name: 'Spruce', approximation: 'pine' },
-  { id: 'redwood', name: 'Redwood', approximation: 'cedar' },
-  { id: 'bamboo', name: 'Bamboo' }, { id: 'ebony', name: 'Ebony', approximation: 'darkened and recolored Macassar ebony' },
-  { id: 'teak', name: 'Teak' }, { id: 'zebra', name: 'Zebra', approximation: 'figured veneer' },
-  { id: 'cocobolo', name: 'Cocobolo', approximation: 'tinted poplar burl' },
+  { id: 'maple', name: 'Maple' },
   { id: 'purpleheart', name: 'Purpleheart' },
+  { id: 'cherry', name: 'Cherry' },
   { id: 'bloodwood', name: 'Bloodwood', approximation: 'red-tinted cherry' },
+  { id: 'oak', name: 'Oak' },
+  { id: 'cocobolo', name: 'Cocobolo', approximation: 'tinted poplar burl' },
+  { id: 'teak', name: 'Teak' },
+  { id: 'walnut', name: 'Walnut' },
+  { id: 'zebra', name: 'Zebrawood', approximation: 'figured veneer' },
 ];
 
 export const themeById = (id) => THEMES.find((theme) => theme.id === id) ?? THEMES[0];
@@ -40,7 +41,10 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   const original = PIECES[letter];
   const theme = themeById(themeId);
   if (theme.id === 'rainbow') return { ...original };
-  if (theme.id === 'wood') return { color: '#a77950', ink: woodId === 'ebony' || woodId === 'walnut' || woodId === 'purpleheart' || woodId === 'bloodwood' ? '#ffffff' : '#21140c', outline: woodId === 'ebony' ? '#e8d7b9' : '#24150e', texture: woodById(woodId).id, wood: true };
+  if (theme.id === 'wood') {
+    const id = WOODS[LETTERS.indexOf(letter)]?.id ?? WOODS[0].id;
+    return { color: '#a77950', ink: ['ebony', 'walnut', 'purpleheart', 'bloodwood'].includes(id) ? '#ffffff' : '#21140c', outline: id === 'ebony' ? '#e8d7b9' : '#24150e', texture: id, wood: true };
+  }
   const color = theme.colors[LETTERS.indexOf(letter)];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;

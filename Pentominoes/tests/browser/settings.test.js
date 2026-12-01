@@ -97,7 +97,7 @@ test('settings persist, independently control gestures and buttons, and protect 
 });
 
 test('all piece themes, wood species, previews and drag art persist without changing the game', async (t) => {
-  const { THEMES, WOODS } = await import('../../src/core/themes.js');
+  const { THEMES, WOODS, pieceAppearance } = await import('../../src/core/themes.js');
   const page = await openPhone(t);
   const game = page.getByRole('region', { name: 'Game board', exact: true });
   const settingsLink = page.getByRole('link', { name: 'Settings', exact: true });
@@ -110,17 +110,14 @@ test('all piece themes, wood species, previews and drag art persist without chan
   assert.equal(await themes.getByRole('radio').count(), 11);
   assert.ok(await themes.getByRole('radio', { name: 'Default Rainbow' }).isChecked());
   assert.ok((await themes.boundingBox()).y < (await page.getByRole('switch', { name: 'Touch controls' }).boundingBox()).y);
-  const species = themes.getByLabel('Wood species');
-  assert.deepEqual(await species.locator('option').allTextContents(), WOODS.map((w) => w.name));
+  assert.equal(await themes.getByLabel('Wood species').count(), 0);
+  assert.equal(await themes.getByRole('link', { name: 'Wood details & credits' }).count(), 1);
   assert.equal(await themes.getByRole('radio', { name: 'Autumn Iron' }).count(), 0);
   for (const width of [393, 844]) {
     await page.setViewportSize({ width, height: 844 });
     const grid = await themes.locator('.theme-options').boundingBox();
     const wood = await themes.locator('.theme-option-wood').boundingBox();
-    const choice = await themes.locator('.theme-option-wood .theme-choice').boundingBox();
-    const details = await themes.locator('.wood-details').boundingBox();
-    assert.ok(Math.abs(wood.width - grid.width) < 1);
-    assert.ok(details.x >= choice.x + choice.width - 1);
+    assert.ok(wood.width < grid.width * 0.6);
     assert.ok(wood.y > (await themes.locator('.theme-option').nth(9).boundingBox()).y);
   }
   await page.setViewportSize({ width: 393, height: 844 });
@@ -142,10 +139,10 @@ test('all piece themes, wood species, previews and drag art persist without chan
         assert.ok(colors.includes('#000000') && colors.includes('#ffffff'));
       }
     } else {
-      const expected = theme.id === 'wood' ? 'oak' : theme.texture;
-      for (const svg of [traySvg, boardSvg]) {
+      for (const [svg, letter] of [[traySvg, 'I'], [boardSvg, 'F']]) {
+        const expected = theme.id === 'wood' ? pieceAppearance(letter, 'wood').texture : theme.texture;
         const image = svg.locator('pattern image');
-        assert.match(await image.getAttribute('href'), new RegExp(`/textures/${expected}\\.jpg$`));
+        assert.match(await image.getAttribute('href'), new RegExp(`/textures/${expected}\\.jpg\\?v=[a-f0-9]{16}$`));
         assert.equal((await page.request.get(new URL(await image.getAttribute('href'), page.url()).href)).status(), 200);
         if (theme.id === 'wood') {
           assert.equal(await image.getAttribute('opacity'), '1');
@@ -156,40 +153,32 @@ test('all piece themes, wood species, previews and drag art persist without chan
     }
     await settingsLink.click();
   }
-  for (const wood of WOODS) {
-    await species.selectOption(wood.id);
-    assert.ok(await themes.getByRole('radio', { name: 'Wood-grain Pieces' }).isChecked());
-    assert.equal((await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY)).wood, wood.id);
-    if (wood.approximation) assert.match(await themes.locator('.wood-note').innerText(), /approximation/);
-    await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
-    await game.waitFor();
-    const img = game.locator('.field-piece[data-letter="F"] pattern image');
-    assert.match(await img.getAttribute('href'), new RegExp(`/textures/${wood.id}\\.jpg$`));
-    assert.equal((await page.request.get(new URL(await img.getAttribute('href'), page.url()).href)).status(), 200);
-    await settingsLink.click();
-  }
-  await species.selectOption('cocobolo');
-  assert.match(await themes.locator('.wood-note').innerText(), /tinted poplar burl/);
+  await themes.getByRole('radio', { name: 'Wood-grain Pieces' }).check();
   await page.reload();
-  assert.equal(await species.inputValue(), 'cocobolo');
   assert.ok(await themes.getByRole('radio', { name: 'Wood-grain Pieces' }).isChecked());
   await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
   assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY), draft);
+  for (const [index, letter] of [...'FILNPTUVWXYZ'].entries()) {
+    const img = letter === 'F' ? game.locator('.field-piece[data-letter="F"] pattern image') : tile(letter).locator('pattern image');
+    const src = await img.getAttribute('href');
+    assert.match(src, new RegExp(`/textures/${WOODS[index].id}\\.jpg\\?v=[a-f0-9]{16}$`));
+    assert.equal((await page.request.get(new URL(src, page.url()).href)).status(), 200);
+  }
   const from = await center(game.locator('[data-piece="F"]').first());
   const to = await center(game.locator('[data-square="45"]'));
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
   const ghost = page.locator('.drag-ghost');
   await ghost.waitFor();
-  assert.match(await ghost.locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
+  assert.match(await ghost.locator('pattern image').getAttribute('href'), /\/textures\/ebony\.jpg\?v=[a-f0-9]{16}$/);
   assert.equal(await ghost.locator('path').count(), 1);
   assert.equal(await ghost.locator('path.piece-outline').count(), 1);
   await page.mouse.up();
   assert.equal(await game.locator('.field-piece[data-letter="F"]').count(), 1);
   await game.locator('.frame-select').click();
   await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '3×20 Frame', exact: true }).click();
-  assert.match(await tile('F').locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
+  assert.match(await tile('F').locator('pattern image').getAttribute('href'), /\/textures\/ebony\.jpg\?v=[a-f0-9]{16}$/);
   await page.setViewportSize({ width: 844, height: 390 });
-  assert.match(await tile('F').locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
+  assert.match(await tile('F').locator('pattern image').getAttribute('href'), /\/textures\/ebony\.jpg\?v=[a-f0-9]{16}$/);
 });
 
 test('lid textures stay attached to pieces in the tray, board and drag preview', async (t) => {
@@ -197,7 +186,6 @@ test('lid textures stay attached to pieces in the tray, board and drag preview',
   const game = page.getByRole('region', { name: 'Game board', exact: true });
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('radio', { name: 'Wood-grain Pieces' }).check();
-  await page.getByLabel('Wood species').selectOption('cocobolo');
   await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
   const tile = (letter) => game.getByRole('button', { name: new RegExp(`^${letter} piece,`) });
   const trayPattern = tile('F').locator('pattern');
@@ -227,4 +215,42 @@ test('lid textures stay attached to pieces in the tray, board and drag preview',
   assert.equal(await boardPattern.getAttribute('patternTransform'), initial, 'same piece texture on another frame');
   await page.setViewportSize({ width: 844, height: 390 });
   assert.equal(await boardPattern.getAttribute('patternTransform'), initial);
+});
+
+test('ebony uses the updated content fingerprint in swatches, board, tray and drag preview', async (t) => {
+  const { createHash } = await import('node:crypto');
+  const { readFile } = await import('node:fs/promises');
+  const expected = createHash('sha256').update(await readFile(new URL('../../public/textures/ebony.jpg', import.meta.url))).digest('hex').slice(0, 16);
+  const page = await openPhone(t);
+  // Simulate a stale response cached at the old, unversioned URL.
+  let oldRequests = 0;
+  await page.route(/\/textures\/ebony\.jpg$/, async (route) => { oldRequests++; await route.fulfill({ status: 404 }); });
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await page.getByRole('radio', { name: 'Wood-grain Pieces' }).check();
+  const swatch = page.locator('.theme-option-wood .theme-swatches i').first();
+  assert.match(await swatch.evaluate((el) => getComputedStyle(el).backgroundImage), new RegExp(`ebony\\.jpg\\?v=${expected}`));
+  await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+  const game = page.getByRole('region', { name: 'Game board', exact: true });
+  const tile = game.getByRole('button', { name: /^F piece,/ });
+  const src = await tile.locator('pattern image').getAttribute('href');
+  assert.ok(src.endsWith(`/textures/ebony.jpg?v=${expected}`));
+  const response = await page.request.get(new URL(src, page.url()).href);
+  assert.equal(response.status(), 200);
+  assert.equal(createHash('sha256').update(await response.body()).digest('hex').slice(0, 16), expected);
+  await tile.click();
+  assert.equal(await game.locator('.field-piece[data-letter="F"] pattern image').getAttribute('href'), src);
+  await page.evaluate(async (url) => { const image = new Image(); image.src = url; await image.decode(); }, src);
+  const jpeg = (await import('jpeg-js')).default;
+  const { data } = jpeg.decode(await game.locator('.field-art').screenshot({ type: 'jpeg', quality: 95 }), { useTArray: true });
+  let warmPixels = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] > 75 && data[i] - data[i + 2] > 25) warmPixels++;
+  assert.ok(warmPixels > 30, 'the rendered board shows warm blond grain, not the old gray image');
+  const from = await center(game.locator('[data-piece="F"]').first());
+  const to = await center(game.locator('[data-square="45"]'));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
+  const ghost = page.locator('.drag-ghost');
+  await ghost.waitFor();
+  assert.equal(await ghost.locator('pattern image').getAttribute('href'), src);
+  await page.mouse.up();
+  assert.equal(oldRequests, 0, 'no component uses the stale unversioned image');
 });

@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { PIECES, pointsFor } from '../core/puzzle.js';
 import { pieceAppearance } from '../core/themes.js';
+import { textureUrl } from './textureUrl.js';
 import { textureTransform, TEXTURE_BOARD } from '../core/pieceTexture.js';
 
 const markUrl = `${import.meta.env.BASE_URL}brand/mark.svg`;
@@ -37,7 +38,7 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
     <g strokeLinejoin="round" strokeLinecap="round">
       {texture && <defs><pattern id={patternId} width={textureWidth} height={textureHeight} patternUnits="userSpaceOnUse" patternTransform={textureMatrix}>
         <rect width={textureWidth} height={textureHeight} fill={color} />
-        <image href={`${import.meta.env.BASE_URL}textures/${texture}.jpg`} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood ? 1 : 0.36} />
+        <image href={textureUrl(texture)} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood ? 1 : 0.36} />
       </pattern></defs>}
       {points.map(([x, y]) => (
         <rect

@@ -142,11 +142,13 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   const { LETTERS, PIECES } = await import('../src/core/puzzle.js');
   assert.equal(THEMES.length, 11);
   assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
-  assert.equal(WOODS.length, 14);
+  assert.equal(WOODS.length, 12);
   assert.equal(WOODS.find((wood) => wood.id === 'cocobolo').approximation, 'tinted poplar burl');
   assert.equal(WOODS.find((wood) => wood.id === 'ebony').approximation, 'darkened and recolored Macassar ebony');
-  assert.equal(pieceAppearance('F', 'wood', 'cocobolo').texture, 'cocobolo');
-  assert.deepEqual(WOODS.map((w) => w.name), ['Oak', 'Maple', 'Walnut', 'Cherry', 'Mahogany', 'Spruce', 'Redwood', 'Bamboo', 'Ebony', 'Teak', 'Zebra', 'Cocobolo', 'Purpleheart', 'Bloodwood']);
+  assert.equal(pieceAppearance('W', 'wood').texture, 'cocobolo');
+  assert.deepEqual(LETTERS.map((letter) => pieceAppearance(letter, 'wood', 'oak').texture), WOODS.map((wood) => wood.id));
+  assert.equal(new Set(LETTERS.map((letter) => pieceAppearance(letter, 'wood', 'walnut').texture)).size, 12);
+  assert.deepEqual(WOODS.map((w) => w.name), ['Ebony', 'Ash', 'Mahogany', 'Maple', 'Purpleheart', 'Cherry', 'Bloodwood', 'Oak', 'Cocobolo', 'Teak', 'Walnut', 'Zebrawood']);
   const shades = LETTERS.map((l) => pieceAppearance(l, 'gray').color);
   assert.equal(new Set(shades).size, 12);
   assert.ok(shades.includes('#000000') && shades.includes('#ffffff'));
@@ -162,7 +164,7 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   assert.equal(fallingwater.name, 'Fallingwater');
   assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'denim').color), ['#c8bca2','#d0caba','#a38f84','#d1bd98','#deb468','#63574b','#75403a','#5d573d','#5f666c','#aa353d','#334e6b','#4e6839']);
   assert.equal(pieceAppearance('F', 'unknown', 'oak').color, PIECES.F.color);
-  assert.equal(pieceAppearance('F', 'wood', 'unknown').texture, 'oak');
+  assert.equal(pieceAppearance('F', 'wood', 'unknown').texture, 'ebony');
 });
 
 // Keep the Bloodwood approximation saturated and deep, rather than pale pink.
