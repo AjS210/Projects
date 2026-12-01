@@ -336,12 +336,12 @@ test('animal prints use twelve fixed, distinct animal-inspired patterns', async 
     assert.equal(appearance.outline, PIECE_OUTLINE);
     assert.equal(appearance.photo, true);
   }
-  for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python', 'Black panther', 'Blue poison dart frog', 'Red fox', 'Peacock']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
+  for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python', 'Black panther', 'Blue poison dart frog', 'Red fox', 'Peacock', 'Stingray', 'Gray wolf']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
 });
 
 test('new colorful animal patterns remain fixed to their pieces', async () => {
   const { pieceAppearance } = await import('../src/core/themes.js');
-  const assignments = { U: 'animal-blue-frog', V: 'animal-red-fox', W: 'animal-peacock', Y: 'animal-black-panther' };
+  const assignments = { I: 'animal-stingray', X: 'animal-cheetah', Z: 'animal-wolf', U: 'animal-blue-frog', V: 'animal-red-fox', W: 'animal-peacock', Y: 'animal-black-panther' };
   for (const [letter, texture] of Object.entries(assignments)) assert.equal(pieceAppearance(letter, 'animal-prints').texture, texture);
   const { readFile } = await import('node:fs/promises');
   const jpeg = (await import('jpeg-js')).default;
@@ -356,7 +356,7 @@ test('animal patterns have gentler contrast while retaining their markings', asy
   const { ANIMAL_PRINTS } = await import('../src/core/themes.js');
   const jpeg = (await import('jpeg-js')).default;
   // Maximum luminance standard deviations (8-bit scale) for each subtle texture.
-  const limits = { 'animal-alligator': 17.16, 'animal-black-panther': 19.11, 'animal-blue-frog': 22.0, 'animal-cheetah': 43.21, 'animal-red-fox': 35.1, 'animal-giraffe': 30.34, 'animal-ocelot': 45.63, 'animal-peacock': 30.34, 'animal-python': 43.29, 'animal-snow-leopard': 41.57, 'animal-tiger': 45.24, 'animal-zebra': 65.68 };
+  const limits = { 'animal-alligator': 17.16, 'animal-black-panther': 19.11, 'animal-blue-frog': 22.0, 'animal-cheetah': 43.21, 'animal-red-fox': 35.1, 'animal-giraffe': 30.34, 'animal-stingray': 26, 'animal-peacock': 30.34, 'animal-python': 43.29, 'animal-wolf': 26, 'animal-tiger': 45.24, 'animal-zebra': 65.68 };
   for (const print of ANIMAL_PRINTS) {
     const { data } = jpeg.decode(await readFile(new URL(`../public/textures/${print.texture}.jpg`, import.meta.url)), { useTArray: true });
     let sum = 0, squareSum = 0;

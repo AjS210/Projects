@@ -54,7 +54,7 @@ export const STONES = [
 // AI-generated animal-inspired patterns, fixed to each piece in LETTERS order.
 export const ANIMAL_PRINTS = [
   { name: 'Zebra', texture: 'animal-zebra', color: '#d9d0bf' },
-  { name: 'Cheetah', texture: 'animal-cheetah', color: '#d6a260' },
+  { name: 'Stingray', texture: 'animal-stingray', color: '#435b60' },
   { name: 'Alligator', texture: 'animal-alligator', color: '#555a3c' },
   { name: 'Python', texture: 'animal-python', color: '#9d8264' },
   { name: 'Tiger', texture: 'animal-tiger', color: '#cb843d' },
@@ -62,9 +62,9 @@ export const ANIMAL_PRINTS = [
   { name: 'Blue poison dart frog', texture: 'animal-blue-frog', color: '#2360d7' },
   { name: 'Red fox', texture: 'animal-red-fox', color: '#a95f2d' },
   { name: 'Peacock', texture: 'animal-peacock', color: '#16877c' },
-  { name: 'Ocelot', texture: 'animal-ocelot', color: '#ae916e' },
+  { name: 'Cheetah', texture: 'animal-cheetah', color: '#d6a260' },
   { name: 'Black panther', texture: 'animal-black-panther', color: '#2c2d32' },
-  { name: 'Snow leopard', texture: 'animal-snow-leopard', color: '#b7b7b7' },
+  { name: 'Gray wolf', texture: 'animal-wolf', color: '#3f3e41' },
 ];
 // Mid-tones used for the shared-grain palette, in the same order as WOODS.
 const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#eee7d8','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];
