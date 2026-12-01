@@ -713,3 +713,44 @@
   .game-panel:not([data-board='3x20']):not([data-board='4x15']):not([data-board='5x12']) > .result-row { grid-row: -1; }
   .game-panel[data-board^='8x8']:has(> .result-row) { grid-template-rows: auto auto repeat(3, minmax(calc((100dvh - 100px) / 3), 1fr)); }
 }
+
+/* Keep the return action close to its label rather than at the far edge. */
+.game-panel .tray-heading { justify-content: flex-start; gap: 10px; }
+
+@media (orientation: portrait) {
+  /* Center within the space remaining to the right of the single-column tray. */
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) .game-field { justify-self: center; }
+}
+
+@media (orientation: landscape) {
+  /* The long-frame header has free space on its left. Moving the tray label
+     there frees its former row for a taller playing field. */
+  .game-panel:not(.game-expanded) { position: relative; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12'], [data-board='6x10']) .tray-heading {
+    position: absolute; top: 8px; left: 8px; z-index: 1;
+    width: max-content; min-height: 30px; border: 0;
+  }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']) { --long-reserve: 200px; }
+  .game-panel:is([data-board='3x20'], [data-board='4x15'], [data-board='5x12']).buttons-off { --long-reserve: 140px; }
+  /* The classic frame occupies the left side: reserve a line above it for
+     the heading, so neither its text nor the return action overlays cells. */
+  .game-panel[data-board='6x10'] { --field-limit: calc((100svh - 66px) * var(--board-cols) / var(--board-rows) + 20px); }
+  .game-panel[data-board='6x10'] .game-field { padding-top: 34px; }
+  /* Square frames have independent side banks; put the heading above the
+     left bank and controls above it, leaving the central board untouched. */
+  .game-panel[data-board^='8x8'] {
+    grid-template-areas: 'controls controls field title title' 'trayheading trayheading field . .' 'left1 left2 field right1 right2' 'left1 left2 field right1 right2' 'left1 left2 field right1 right2';
+  }
+}
+@media (orientation: landscape) and (max-width: 600px) {
+  /* On narrow screens share the title row instead of adding another row. */
+  .game-panel[data-board^='8x8'] {
+    grid-template-rows: auto auto repeat(3, minmax(0, 1fr));
+    grid-template-areas: 'title title title title title' 'controls controls controls controls controls' 'left1 left2 field right1 right2' 'left1 left2 field right1 right2' 'left1 left2 field right1 right2';
+  }
+  .game-panel[data-board^='8x8'] .tray-heading { grid-area: 1 / 1 / 2 / 4; z-index: 1; width: max-content; justify-self: start; }
+  .game-panel[data-board^='8x8'] .game-field { width: min(100%, calc(100svh - 110px)); }
+}
+@media (orientation: landscape) {
+  .game-panel[data-board='6x10']:has(> .result-row) { grid-template-rows: auto minmax(calc(100dvh - 60px), 1fr); }
+}

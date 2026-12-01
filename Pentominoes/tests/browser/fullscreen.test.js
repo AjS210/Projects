@@ -154,3 +154,32 @@ test('portrait fullscreen keeps upright long frames and their left trays on scre
     assert.ok(tiles.every((b) => b.top >= 0 && b.bottom <= 844));
   }
 });
+
+test('fullscreen tray action stays beside its label on the left without covering the board', async (t) => {
+  const page = await openPhone(t);
+  const game = panel(page);
+  for (const viewport of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { width: 480, height: 320 }]) {
+    await page.setViewportSize(viewport);
+    await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+    await game.getByRole('button', { name: 'Exit fullscreen' }).waitFor();
+    for (const name of ['3×20 Frame', '4×15 Frame', '5×12 Frame', '6×10 Frame', '8×8 · Center']) {
+      await game.locator('.frame-select').click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      const title = await game.locator('.tray-heading h3').boundingBox();
+      const button = await game.getByRole('button', { name: 'Return to tray' }).boundingBox();
+      const field = await game.locator('.game-frame').boundingBox();
+      const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+      assert.ok(button.x >= title.x + title.width && button.x - title.x - title.width <= 12, `${name} button beside label`);
+      assert.ok(title.x < viewport.width / 2 && button.x + button.width <= viewport.width, `${name} on left`);
+      assert.ok(!overlaps(button, field), `${name} button clears field`);
+      if (viewport.width < viewport.height && name !== '6×10 Frame' && !name.startsWith('8×8')) {
+        const tile = await game.locator('.tray-piece').first().boundingBox();
+        assert.ok(Math.abs(field.x + field.width / 2 - (tile.x + tile.width + 4 + viewport.width - 8) / 2) < 2, `${name} centered in remaining width`);
+      }
+      await game.getByRole('button', { name: /^F piece,/ }).click();
+      await game.getByRole('button', { name: 'Return to tray' }).click();
+      assert.equal(await game.locator('.field-piece[data-letter="F"]').count(), 0);
+    }
+    await game.getByRole('button', { name: 'Exit fullscreen' }).click();
+  }
+});

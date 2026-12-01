@@ -352,11 +352,11 @@ test('rotating a phone puts the 3 × 4 tray beside the field without restarting 
       `${width}: four rows, even with short browser chrome`,
     );
     assert.equal(new Set(tiles.map((t) => t.x)).size, 3, `${width}: three columns`);
-    if (width === 854) assert.ok(board.width >= 540, 'more room than the previous 456px field');
+    if (width === 854) assert.ok(board.width >= 480, 'field remains large with a separate tray heading');
     if (width === 915 && height === 300)
       assert.ok(
-        board.width >= 440,
-        'short landscape no longer sacrifices the field to a six-wide tray',
+        board.width >= 380,
+        'short landscape still leaves room for the field below the left-hand tray heading',
       );
     const targets = await game
       .locator('.tray-piece, .game-transforms button')
@@ -501,6 +501,7 @@ test('3×20 frame fits portrait width and uses a single tray row below it in lan
   for (const [width, height] of [[320, 700], [390, 844], [480, 320], [568, 320], [844, 390], [1024, 510], [1360, 850]]) {
     await page.setViewportSize({ width, height });
     const plane = game.locator('.game-plane');
+    await page.waitForFunction((rotated) => document.querySelector('.game-plane')?.getAttribute('aria-label').includes('(rotated)') === rotated, width < height);
     const frame = game.locator('.game-frame-scroll');
     const boardBox = await plane.boundingBox();
     const frameBox = await frame.boundingBox();
@@ -976,6 +977,7 @@ test('long boards turn upright in portrait with all choices on the left and reta
     assert.equal(await page.locator('[data-square]:focus').getAttribute('data-square'), '1', 'arrow keys follow screen direction');
     const saved = await draft();
     await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForFunction(() => !document.querySelector('.game-plane')?.getAttribute('aria-label').includes('(rotated)'));
     assert.deepEqual(await draft(), saved, 'landscape change preserves piece coordinates');
     const landscape = await plane.boundingBox();
     assert.ok(Math.abs(landscape.width / cols - landscape.height / rows) < 0.1);
@@ -1060,4 +1062,46 @@ test('left portrait trays fit multiple phone sizes and accept drops in the gap b
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(gap.x, gap.y); await page.mouse.up();
   const draft = await page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), DRAFT_KEY);
   assert.equal(draft.pieces.F.at, null, 'gap between sixth and seventh buttons belongs to tray');
+});
+
+test('piece tray return action is beside the left-hand label on every frame and orientation', async (t) => {
+  const page = await openPhone(t);
+  const { game } = tools(page);
+  const names = ['3×20 Frame', '4×15 Frame', '5×12 Frame', '6×10 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal'];
+  for (const viewport of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { width: 480, height: 320 }]) {
+    await page.setViewportSize(viewport);
+    for (const name of names) {
+      await game.locator('.frame-select').click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      const heading = await game.locator('.tray-heading h3').boundingBox();
+      const button = await game.getByRole('button', { name: 'Return to tray' }).boundingBox();
+      const field = await game.locator('.game-frame').boundingBox();
+      const selector = await game.locator('.frame-select').boundingBox();
+      assert.ok(button.x >= heading.x + heading.width && button.x - (heading.x + heading.width) <= 12, `${name}: return beside label`);
+      assert.ok(Math.abs((button.y + button.height / 2) - (heading.y + heading.height / 2)) < 4, `${name}: label and return aligned`);
+      assert.ok(heading.x < viewport.width / 2 && button.x + button.width <= viewport.width, `${name}: heading on left and button visible`);
+      const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+      assert.ok(!overlaps(button, field) && !overlaps(button, selector), `${name}: button does not cover field or selector`);
+      if (viewport.width < viewport.height && ['3×20 Frame', '4×15 Frame', '5×12 Frame'].includes(name)) {
+        const tile = await game.locator('.tray-piece').first().boundingBox();
+        const panel = await game.boundingBox();
+        const left = tile.x + tile.width + 4, right = panel.x + panel.width - 8;
+        assert.ok(Math.abs((field.x + field.width / 2) - (left + right) / 2) < 2, `${name}: field centered between tray and right edge`);
+      }
+    }
+  }
+});
+
+test('long landscape fields use the height freed by moving the tray heading', async (t) => {
+  const page = await openPhone(t);
+  await page.setViewportSize({ width: 915, height: 412 });
+  const { game } = tools(page);
+  for (const name of ['3×20 Frame', '4×15 Frame', '5×12 Frame']) {
+    await game.locator('.frame-select').click();
+    await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+    const field = await game.locator('.game-plane').boundingBox();
+    const tray = await game.locator('.game-tray').boundingBox();
+    assert.ok(field.height >= 100, `${name}: enlarged field (${field.height}px)`);
+    assert.ok(field.y + field.height <= tray.y && tray.y + tray.height <= 413, `${name}: board and tray fit`);
+  }
 });
