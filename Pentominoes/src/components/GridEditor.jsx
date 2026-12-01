@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Dialog, Notice } from './Dialog.jsx';
 import { Board } from './Board.jsx';
+import { PIECE_OUTLINE } from '../core/themes.js';
 import { BLANK, LETTERS, PIECES, parseGrids, validateBoard } from '../core/puzzle.js';
 
 export function GridEditor({ cells, onClose, onApply }) {
@@ -60,7 +61,7 @@ export function GridEditor({ cells, onClose, onApply }) {
             aria-label={`Paint with ${l}`}
             aria-pressed={brush === l}
             className={`brush ${brush === l ? 'selected' : ''}`}
-            style={{ '--piece-fill': PIECES[l].color, '--piece-ink': PIECES[l].ink, '--piece-outline': PIECES[l].outline ?? PIECES[l].ink }}
+            style={{ '--piece-fill': PIECES[l].color, '--piece-ink': PIECES[l].ink, '--piece-outline': PIECE_OUTLINE }}
             onClick={() => setBrush(l)}
           >
             {l}

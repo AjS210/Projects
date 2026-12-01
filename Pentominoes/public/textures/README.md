@@ -24,11 +24,6 @@ Except where noted below, source images are Poly Haven textures released under [
 
 The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/a/oak_veneer_03) grain, converted to grayscale and recolored to approximate the twelve species, with softened grain and a bleached maple tone; they are not photographs of those species. `leather-neutral.jpg` is the CC0 brown leather image listed above converted to grayscale. The Dyed Leather theme instead blends the original warm brown leather texture with a muted, rainbow-inspired dye palette.
 
-The following stone photographs were cropped and resized:
+`pastel-wood-*.jpg` uses the same softened oak grain as Wood Tones, recolored in twelve pastel shades.
 
-- `stone-quartz.jpg`: [Quartz-chalcedony geode](https://commons.wikimedia.org/wiki/File:Quartz-chalcedony_geode_(probably_Indiana,_USA)_1.jpg) by James St. John, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
-- `stone-quartzite.jpg`: [Sample of Quartzite](https://commons.wikimedia.org/wiki/File:Sample_of_Quartzite.JPG) by Manishwiki15, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
-- `stone-granite.jpg`: [Granite (cut & polished surface)](https://commons.wikimedia.org/wiki/File:Granite_(cut_%26_polished_surface).jpg) by James St. John, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
-- Remaining `stone-*.jpg` files are resized from the same-named [Poly Haven CC0](https://polyhaven.com/license) texture assets: `marble_rock_01`, `marble_rock_02`, `marble_rock_03`, `marble_cliff_01`, `marble_cliff_03`, `grey_cartago_01`, and `granite_tile_04` in [polyhaven-textures-stone-2](https://github.com/zuujis-cc0/polyhaven-textures-stone-2), plus `dark_rock` and `dark_rock_02` in [polyhaven-textures-stone](https://github.com/zuujis-cc0/polyhaven-textures-stone). Stone names are source descriptions, not verified geological classifications.
-
-`ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures, resized for use in Ocean Stone and Desert Clay respectively; the clay image is also darkened.
+`veined-stone-*.jpg` are recolorings of one AI-generated veined-stone texture, in colors inspired by different stones; they are not photographs of those stones. `moss-garden.jpg`, `ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures, resized for use in their respective themes; the clay image is also darkened.
