@@ -59,11 +59,11 @@ export const ANIMAL_PRINTS = [
   { name: 'Python', texture: 'animal-python', color: '#9d8264' },
   { name: 'Tiger', texture: 'animal-tiger', color: '#cb843d' },
   { name: 'Giraffe', texture: 'animal-giraffe', color: '#b36e39' },
-  { name: 'Leopard', texture: 'animal-leopard', color: '#c6985b' },
-  { name: 'Jaguar', texture: 'animal-jaguar', color: '#ce9652' },
-  { name: 'Dalmatian', texture: 'animal-dalmatian', color: '#ddd9d0' },
+  { name: 'Blue poison dart frog', texture: 'animal-blue-frog', color: '#2360d7' },
+  { name: 'Coral snake', texture: 'animal-coral-snake', color: '#b62420' },
+  { name: 'Peacock', texture: 'animal-peacock', color: '#16877c' },
   { name: 'Ocelot', texture: 'animal-ocelot', color: '#ae916e' },
-  { name: 'White tiger', texture: 'animal-white-tiger', color: '#b9b9b9' },
+  { name: 'Black panther', texture: 'animal-black-panther', color: '#2c2d32' },
   { name: 'Snow leopard', texture: 'animal-snow-leopard', color: '#b7b7b7' },
 ];
 // Mid-tones used for the shared-grain palette, in the same order as WOODS.

@@ -336,23 +336,17 @@ test('animal prints use twelve fixed, distinct animal-inspired patterns', async 
     assert.equal(appearance.outline, PIECE_OUTLINE);
     assert.equal(appearance.photo, true);
   }
-  for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
+  for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python', 'Black panther', 'Blue poison dart frog', 'Coral snake', 'Peacock']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
 });
 
-test('white tiger and snow leopard have independent pattern layouts', async () => {
+test('new colorful animal patterns remain fixed to their pieces', async () => {
+  const { pieceAppearance } = await import('../src/core/themes.js');
+  const assignments = { U: 'animal-blue-frog', V: 'animal-coral-snake', W: 'animal-peacock', Y: 'animal-black-panther' };
+  for (const [letter, texture] of Object.entries(assignments)) assert.equal(pieceAppearance(letter, 'animal-prints').texture, texture);
   const { readFile } = await import('node:fs/promises');
   const jpeg = (await import('jpeg-js')).default;
-  const image = async (name) => jpeg.decode(await readFile(new URL(`../public/textures/animal-${name}.jpg`, import.meta.url)), { useTArray: true });
-  for (const [base, replacement] of [['tiger', 'white-tiger'], ['leopard', 'snow-leopard']]) {
-    const a = await image(base), b = await image(replacement);
-    assert.equal(a.width, b.width); assert.equal(a.height, b.height);
-    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, n = 0;
-    for (let i = 0; i < a.data.length; i += 40) {
-      const luminance = (d) => .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
-      const x = luminance(a.data), y = luminance(b.data);
-      sx += x; sy += y; sxx += x*x; syy += y*y; sxy += x*y; n++;
-    }
-    const correlation = (sxy - sx*sy/n) / Math.sqrt((sxx - sx*sx/n) * (syy - sy*sy/n));
-    assert.ok(Math.abs(correlation) < .5, `${replacement} is not a recolored copy of ${base}`);
-  }
+  const { data } = jpeg.decode(await readFile(new URL('../public/textures/animal-black-panther.jpg', import.meta.url)), { useTArray: true });
+  let total = 0;
+  for (let i = 0; i < data.length; i += 4) total += .299 * data[i] + .587 * data[i+1] + .114 * data[i+2];
+  assert.ok(total / (data.length / 4) < 65, 'panther remains visibly black');
 });
