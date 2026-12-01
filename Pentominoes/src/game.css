@@ -493,18 +493,18 @@
   .game-panel[data-board='4x15'] .game-frame-scroll { width: min(100%, calc((100svh - 100px) * 15 / 4 + 30px)); margin-inline: auto; }
 }
 @media (orientation: landscape) {
-  .game-panel:not([data-board='3x20']):not([data-board='4x15']):not([data-board='5x12']):not([data-board^='8x8']) .game-kit {
+  .game-panel[data-board='6x10'] .game-kit {
     height: max(215px, calc(var(--field-height) - 48px));
     min-height: 0;
   }
-  .game-panel:not([data-board='3x20']):not([data-board='4x15']):not([data-board='5x12']):not([data-board^='8x8']) .game-tray {
+  .game-panel[data-board='6x10'] .game-tray {
     min-height: 0;
     grid-template-rows: repeat(3, minmax(44px, 1fr));
   }
-  .game-panel:not([data-board='3x20']):not([data-board='4x15']):not([data-board='5x12']):not([data-board^='8x8']) .tray-piece {
+  .game-panel[data-board='6x10'] .tray-piece {
     min-height: 44px;
   }
-  .game-panel:not([data-board='3x20']):not([data-board='4x15']):not([data-board='5x12']):not([data-board^='8x8']) .tray-piece > svg:not(.tray-check) {
+  .game-panel[data-board='6x10'] .tray-piece > svg:not(.tray-check) {
     position: absolute;
     inset: 0;
   }
@@ -530,7 +530,9 @@
 @media (orientation: landscape) {
   .game-panel[data-board='6x10'] .game-kit { height: max(260px, calc(var(--field-height) - 48px)); }
   .game-panel[data-board='6x10'] .game-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); justify-items: center; }
-  .game-panel[data-board='6x10'] .tray-piece { aspect-ratio: 1; width: min(100%, max(44px, calc((var(--field-height) - 125px) / 4))); height: auto; min-height: 0; }
+  .game-panel[data-board='6x10'] { --tray-controls: 47px; }
+  .game-panel[data-board='6x10'].buttons-off { --tray-controls: 0px; }
+  .game-panel[data-board='6x10'] .tray-piece { aspect-ratio: 1; width: min(100%, max(44px, calc((max(260px, var(--field-height) - 48px) - var(--tray-controls) - 12px) / 4))); height: auto; min-height: 0; }
   .game-panel[data-board='5x12'] .game-frame-scroll { width: min(100%, calc((100svh - 100px) * 12 / 5 + 30px)); margin-inline: auto; }
   /* Two six-piece banks flank a centered square field. */
   .game-panel[data-board^='8x8'] {
@@ -563,7 +565,7 @@
 }
 @media (orientation: landscape) {
   .game-panel[data-board='6x10'] .turn-caption { display: none; }
-  .game-panel[data-board='6x10']:not([data-board='3x20']):not([data-board='4x15']):not([data-board='5x12']):not([data-board^='8x8']) .game-kit { min-height: 260px; height: max(260px, calc(var(--field-height) - 48px)); }
+  .game-panel[data-board='6x10'] .game-kit { min-height: 260px; height: max(260px, calc(var(--field-height) - 48px)); }
   .game-panel[data-board='6x10'] .game-tray { grid-template-rows: repeat(4, minmax(44px, 1fr)); }
 }
 
@@ -753,4 +755,19 @@
 }
 @media (orientation: landscape) {
   .game-panel[data-board='6x10']:has(> .result-row) { grid-template-rows: auto minmax(calc(100dvh - 60px), 1fr); }
+}
+
+/* Keep the picker immediately beside the two actions in portrait, too. */
+@media (orientation: portrait) {
+  .game-heading-actions { justify-content: flex-end; }
+  .game-panel .section-title { flex: 0 1 auto; }
+  .game-panel .frame-select { margin-left: 0; }
+  /* Classic and square frames get a full-width, four-column, three-row tray. */
+  .game-panel:is([data-board='6x10'], [data-board^='8x8']) .game-tray {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+  }
+  .game-panel:is([data-board='6x10'], [data-board^='8x8']) .tray-piece {
+    width: 100%; height: auto; aspect-ratio: 1;
+  }
 }

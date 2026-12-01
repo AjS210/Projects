@@ -1105,3 +1105,46 @@ test('long landscape fields use the height freed by moving the tray heading', as
     assert.ok(field.y + field.height <= tray.y && tray.y + tray.height <= 413, `${name}: board and tray fit`);
   }
 });
+
+test('portrait classic and square frames have a screen-wide four by three square tray', async (t) => {
+  const page = await openPhone(t);
+  const { game, tile, cell } = tools(page);
+  const frames = ['6×10 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal'];
+  for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 412, height: 915 }]) {
+    await page.setViewportSize(viewport);
+    for (const name of frames) {
+      await game.locator('.frame-select').click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      const tray = await game.locator('.game-tray').boundingBox();
+      const boxes = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      assert.equal(new Set(boxes.map((b) => b.x)).size, 4, `${name}: four columns`);
+      assert.equal(new Set(boxes.map((b) => b.y)).size, 3, `${name}: three rows`);
+      assert.ok(boxes.every((b) => Math.abs(b.width - b.height) < 0.1 && b.left >= 0 && b.right <= viewport.width));
+      assert.ok(boxes[0].width >= (tray.width - 16) / 4 - 0.1 && tray.width >= viewport.width - 70, `${name}: cards fill tray width`);
+    }
+  }
+  await tile('F').click(); await cell(0).click();
+  const from = await center(game.locator('[data-piece="F"]').first()), to = await center(tile('F'));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 4 }); await page.mouse.up();
+  assert.equal(await game.locator('.field-piece[data-letter="F"]').count(), 0, 'pieces can return to the resized tray');
+});
+
+test('portrait frame picker stays next to reset without a gamepad icon', async (t) => {
+  const page = await openPhone(t);
+  const { game } = tools(page);
+  const names = ['6×10 Frame', '5×12 Frame', '4×15 Frame', '3×20 Frame', '8×8 · Center', '8×8 · Inner corners', '8×8 · Outer corners', '8×8 · Four corners', '8×8 · Diagonal'];
+  for (const width of [320, 390, 412]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const name of names) {
+      const picker = game.locator('.frame-select');
+      await picker.click();
+      await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name, exact: true }).click();
+      const selector = await picker.boundingBox(), arrow = await picker.locator('svg').boundingBox();
+      const reset = await game.getByRole('button', { name: 'Start over' }).boundingBox();
+      const full = await game.getByRole('button', { name: 'Enter fullscreen' }).boundingBox();
+      assert.ok(selector.x >= 0 && reset.x - (arrow.x + arrow.width) >= 0 && reset.x - (arrow.x + arrow.width) <= 22, `${name}: visible arrow beside reset`);
+      assert.ok(reset.x - (selector.x + selector.width) <= 8 && full.x - (reset.x + reset.width) <= 8 && full.x + full.width <= width);
+      assert.equal(await game.locator('.panel-heading .heading-icon').count(), 0);
+    }
+  }
+});

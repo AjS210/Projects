@@ -183,3 +183,27 @@ test('fullscreen tray action stays beside its label on the left without covering
     await game.getByRole('button', { name: 'Exit fullscreen' }).click();
   }
 });
+
+test('6×10 landscape square pieces fill their four-row rail without overflowing it', async (t) => {
+  const page = await openPhone(t);
+  const game = panel(page);
+  for (const viewport of [{ width: 480, height: 320 }, { width: 844, height: 390 }, { width: 915, height: 412 }, { width: 1200, height: 700 }]) {
+    await page.setViewportSize(viewport);
+    for (const enabled of [true, false]) {
+      await page.evaluate((value) => localStorage.setItem('pentolog.settings.v1', JSON.stringify({ buttonControls: value })), enabled);
+      await page.reload();
+      await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+      await game.getByRole('button', { name: 'Exit fullscreen' }).waitFor();
+      await page.waitForFunction(() => parseFloat(document.querySelector('.game-panel').style.getPropertyValue('--field-height')) > 0);
+      const kit = await game.locator('.game-kit').boundingBox();
+      const tray = await game.locator('.game-tray').boundingBox();
+      const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+      assert.equal(new Set(tiles.map((r) => r.x)).size, 3);
+      assert.equal(new Set(tiles.map((r) => r.y)).size, 4);
+      assert.ok(tiles.every((r) => Math.abs(r.width - r.height) < 0.2 && r.left >= kit.x - 1 && r.right <= kit.x + kit.width + 1 && r.bottom <= kit.y + kit.height + 1), `${viewport.width}: square tiles fit kit`);
+      assert.ok(tiles[0].width >= Math.min((tray.height - 12) / 4, (tray.width - 8) / 3) - 1, `${viewport.width}: cards fill available rail`);
+      if (viewport.width >= 844) assert.ok(tiles.at(-1).bottom <= viewport.height + 1, `${viewport.width}: tray fits viewport`);
+      await game.getByRole('button', { name: 'Exit fullscreen' }).click();
+    }
+  }
+});

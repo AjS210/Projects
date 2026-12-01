@@ -6,7 +6,6 @@ import {
   ChevronDown,
   FlipHorizontal2,
   FlipVertical2,
-  Gamepad2,
   Hand,
   Maximize2,
   Minimize2,
@@ -328,9 +327,6 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
         <div className="game-heading-row">
         <div className="game-heading-actions">
         <div className="section-title">
-          <span className="heading-icon">
-            <Gamepad2 size={18} />
-          </span>
           <h2 id="game-title"><button className="frame-select" type="button" aria-label={`Choose gameboard frame: ${board.name}`} aria-haspopup="dialog" onClick={() => setBoardPicker(true)}><span className="frame-name"><span>{board.id.startsWith('8x8') ? '8×8 Frame' : board.name}</span>{board.id.startsWith('8x8') && <small>{board.name.split(' · ')[1]}</small>}</span><ChevronDown size={16} aria-hidden="true" /></button></h2>
         </div>
         <button className="btn btn-light game-icon-button" type="button" aria-label="Start over" title="Start over" disabled={!selected && !placed.length} onClick={() => setReset(true)}><RotateCcw size={16} aria-hidden="true" /></button>
