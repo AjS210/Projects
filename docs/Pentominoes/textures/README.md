@@ -20,10 +20,12 @@ Except where noted below, source images are Poly Haven textures released under [
 
 
 
-## Stone, Wood Tones and Dyed Leather
+## Stone Tiles, Hardwoods and Dyed Leather
 
 The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/a/oak_veneer_03) grain, converted to grayscale and recolored to approximate the twelve species, with softened grain and a bleached maple tone; they are not photographs of those species. `leather-neutral.jpg` is the CC0 brown leather image listed above converted to grayscale. The Dyed Leather theme instead blends the original warm brown leather texture with a muted, rainbow-inspired dye palette.
 
-`pastel-wood-*.jpg` uses the same softened oak grain as Wood Tones, recolored in twelve pastel shades.
+`pastel-wood-*.jpg` uses the same softened oak grain as Hardwoods, recolored in twelve pastel shades.
+
+`metal-shine.jpg` adds directional highlights to the CC0 `metal.jpg` diamond plate.
 
 `veined-stone-*.jpg` are recolorings of one AI-generated veined-stone texture, in colors inspired by different stones; they are not photographs of those stones. `moss-garden.jpg`, `ocean-water.jpg` and `clay-smooth.jpg` are AI-generated textures, resized for use in their respective themes; the clay image is also darkened.

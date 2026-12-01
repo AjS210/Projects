@@ -156,7 +156,7 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   for (const letter of LETTERS) assert.equal(pieceAppearance(letter).color, PIECES[letter].color);
   assert.ok(!THEMES.some((theme) => theme.id === 'wood'));
   assert.equal(THEMES.at(-1).id, 'wood-tones');
-  assert.equal(THEMES.find((t) => t.id === 'mosaic').name, 'Stone');
+  assert.equal(THEMES.find((t) => t.id === 'mosaic').name, 'Stone Tiles');
   assert.equal(THEMES.find((t) => t.id === 'leather').name, 'Dyed Leather');
   assert.equal(new Set(LETTERS.map((l) => pieceAppearance(l, 'leather').color)).size, 12);
   assert.ok(LETTERS.every((l) => pieceAppearance(l, 'leather').color !== PIECES[l].color));
@@ -265,4 +265,34 @@ test('all themes use dark outlines and replacements preserve their saved IDs', a
   }
   assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'paint').texture), LETTERS.map((l) => `pastel-wood-${l.toLowerCase()}`));
   assert.ok(LETTERS.every((l) => pieceAppearance(l, 'paint').wood));
+});
+
+test('renamed palettes retain their IDs, refined textures, and subtle saturation changes', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const jpeg = (await import('jpeg-js')).default;
+  const { THEMES, STONES, pieceAppearance } = await import('../src/core/themes.js');
+  assert.equal(THEMES.find((t) => t.id === 'wood-tones').name, 'Hardwoods');
+  assert.equal(THEMES.find((t) => t.id === 'mosaic').name, 'Stone Tiles');
+  assert.equal(pieceAppearance('F', 'metal').texture, 'metal-shine');
+  assert.equal(pieceAppearance('F', 'garden').texture, 'moss-garden');
+  const readImage = async (name) => jpeg.decode(await readFile(new URL(`../public/textures/${name}.jpg`, import.meta.url)), { useTArray: true });
+  const moss = await readImage('moss-garden');
+  assert.ok(moss.width >= 768 && moss.height >= 576);
+  const original = await readImage('metal'), shiny = await readImage('metal-shine');
+  assert.equal(shiny.width, original.width); assert.equal(shiny.height, original.height);
+  let increases = 0;
+  for (let i = 0; i < original.data.length; i += 4) if (shiny.data[i] - original.data[i] > 10) increases++;
+  assert.ok(increases > 1000 && increases < original.width * original.height * 0.3, 'selective highlights on metal');
+  function saturation({ data }) {
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const max = Math.max(data[i], data[i+1], data[i+2]) / 255, min = Math.min(data[i], data[i+1], data[i+2]) / 255;
+      const denominator = 1 - Math.abs(max + min - 1);
+      sum += denominator ? (max - min) / denominator : 0;
+    }
+    return sum / (data.length / 4);
+  }
+  assert.ok(await saturation(await readImage('veined-stone-n')) > 0.28, 'rose quartz is richer');
+  assert.ok(await saturation(await readImage('pastel-wood-f')) < 0.50, 'pastel grain is less saturated');
+  assert.equal(new Set(STONES.map((s) => s.color)).size, 12);
 });

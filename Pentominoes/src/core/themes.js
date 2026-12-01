@@ -13,13 +13,13 @@ export const THEMES = [
   // Pony Tail, Lion's Mane, Monkey Madness, Cherokee Red, Grapevine, Lava Gray,
   // Red Gumball, Blue Lava and Mountain Forest. Screen colors are approximate.
   { id: 'denim', name: 'Fallingwater', colors: ['#c8bca2','#d0caba','#a38f84','#d1bd98','#deb468','#63574b','#75403a','#5d573d','#5f666c','#aa353d','#334e6b','#4e6839'] },
-  { id: 'metal', name: 'Metallic Alloy', texture: 'metal', colors: ['#403d40','#625b55','#81746a','#a39483','#c4b7a4','#e3d8c8','#596772','#798e98','#a6b7bc','#c8d7d7','#ad8f60','#d4bb80'] },
+  { id: 'metal', name: 'Metallic Alloy', texture: 'metal-shine', colors: ['#403d40','#625b55','#81746a','#a39483','#c4b7a4','#e3d8c8','#596772','#798e98','#a6b7bc','#c8d7d7','#ad8f60','#d4bb80'] },
   // Retain IDs so existing saved choices automatically use the replacements.
-  { id: 'mosaic', name: 'Stone' },
+  { id: 'mosaic', name: 'Stone Tiles' },
   // Muted dyes over a warm leather photograph, following the rainbow's color families.
   { id: 'leather', name: 'Dyed Leather', texture: 'leather', colors: ['#496a54','#ddcdb4','#9e9990','#756477','#191d1c','#c9984f','#914c51','#d2a878','#35638e','#aa704b','#666b66','#6d4640'] },
-  { id: 'paint', name: 'Pastel Woods', colors: ['#d69b9a','#e4b295','#e6c494','#dfd09e','#bdce9a','#98c3a7','#93c5be','#a2c7d2','#a9b8d5','#c1acd0','#d3adc0','#d9c2ad'] },
-  { id: 'wood-tones', name: 'Wood Tones' },
+  { id: 'paint', name: 'Pastel Woods', colors: ['#d29e9e','#dfb39a','#e1c399','#dbcea2','#bccb9d','#9bc0a8','#96c2bc','#a5c5cf','#acb9d2','#c1aece','#d1afc0','#d6c2b0'] },
+  { id: 'wood-tones', name: 'Hardwoods' },
 ];
 
 // One fixed hardwood per letter; approximations are disclosed in wood-details.html.
@@ -40,12 +40,12 @@ export const WOODS = [
 
 // Stone-inspired colors share one stylized veined surface, not photographs of each stone.
 export const STONES = [
-  { name: 'Marble', color: '#d6d4d0' }, { name: 'Slate', color: '#999da1' },
-  { name: 'Limestone', color: '#d1c8b9' }, { name: 'Rose quartz', color: '#bc9e9c' },
-  { name: 'Basalt', color: '#555d60' }, { name: 'Sandstone', color: '#bba587' },
-  { name: 'Granite', color: '#9e8876' }, { name: 'Quartzite', color: '#b6b3a7' },
-  { name: 'Soapstone', color: '#6c8174' }, { name: 'Travertine', color: '#ae9d85' },
-  { name: 'Dolomite', color: '#8c7d73' }, { name: 'Jade', color: '#b8c1be' },
+  { name: 'Marble', color: '#d7d4cf' }, { name: 'Slate', color: '#989da2' },
+  { name: 'Limestone', color: '#d4c9b6' }, { name: 'Rose quartz', color: '#c09b98' },
+  { name: 'Basalt', color: '#545e61' }, { name: 'Sandstone', color: '#c1a681' },
+  { name: 'Granite', color: '#a28872' }, { name: 'Quartzite', color: '#b8b4a5' },
+  { name: 'Soapstone', color: '#6a8373' }, { name: 'Travertine', color: '#b39e80' },
+  { name: 'Dolomite', color: '#8f7c70' }, { name: 'Jade', color: '#b7c2be' },
 ];
 // Mid-tones used for the shared-grain palette, in the same order as WOODS.
 const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#eee7d8','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];
@@ -66,5 +66,5 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   const color = stone?.color ?? theme.colors[LETTERS.indexOf(letter)];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;
-  return { color, ink: light ? '#171717' : '#ffffff', outline: PIECE_OUTLINE, texture: stone ? `veined-stone-${letter.toLowerCase()}` : theme.id === 'paint' ? `pastel-wood-${letter.toLowerCase()}` : theme.texture, photo: Boolean(stone), wood: theme.id === 'paint', textureOpacity: theme.id === 'ocean' ? 0.42 : theme.id === 'garden' ? 0.30 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
+  return { color, ink: light ? '#171717' : '#ffffff', outline: PIECE_OUTLINE, texture: stone ? `veined-stone-${letter.toLowerCase()}` : theme.id === 'paint' ? `pastel-wood-${letter.toLowerCase()}` : theme.texture, photo: Boolean(stone), wood: theme.id === 'paint', textureOpacity: theme.id === 'ocean' ? 0.42 : theme.id === 'garden' ? 0.42 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
 }
