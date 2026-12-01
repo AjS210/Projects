@@ -4,6 +4,7 @@ Except where noted below, source images are Poly Haven textures released under [
 
 | File | Source texture | Source repository |
 | --- | --- | --- |
+| `ash.jpg` | [ash_veneer](https://polyhaven.com/a/ash_veneer) | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/ash_veneer/1k) |
 | `oak.jpg` | [oak_veneer_01](https://polyhaven.com/a/oak_veneer_01) | [polyhaven-textures-wood-2](https://github.com/zuujis-cc0/polyhaven-textures-wood-2/tree/main/oak_veneer_01/1k) |
 | `maple.jpg` | [white_maple_veneer](https://polyhaven.com/a/white_maple_veneer) | [polyhaven-textures-wood-3](https://github.com/zuujis-cc0/polyhaven-textures-wood-3/tree/main/white_maple_veneer/1k) |
 | `walnut.jpg` | [american_walnut_veneer](https://polyhaven.com/a/american_walnut_veneer) | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/american_walnut_veneer/1k) |
@@ -27,7 +28,7 @@ Except where noted below, source images are Poly Haven textures released under [
 | `metal.jpg` | [metal_plate](https://polyhaven.com/a/metal_plate) | [polyhaven-textures-metal](https://github.com/zuujis-cc0/polyhaven-textures-metal/tree/main/metal_plate/1k) |
 | `paint.jpg` | [blue_painted_planks](https://polyhaven.com/a/blue_painted_planks) | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/blue_painted_planks/1k) |
 
-The Oak, Maple, Walnut, Cherry, Bamboo and Teak choices use photographs labeled as those species. Mahogany, Spruce, Redwood, Ebony, Zebra and Cocobolo are visual approximations using sapele, pine, cedar, darkened and recolored Macassar ebony, figured veneer and tinted poplar burl respectively; the app identifies these substitutions when selected.
+The Oak, Maple, Walnut, Cherry, Bamboo and Teak choices use photographs labeled as those species. Mahogany, Spruce, Redwood, Ebony, Zebra and Cocobolo are visual approximations using sapele, pine, cedar, darkened and recolored Macassar ebony, figured veneer and tinted poplar burl respectively; the app identifies these substitutions in Wood details & credits.
 
 `purpleheart.jpg` is cropped and resized from [Purpleheart wood.jpg](https://commons.wikimedia.org/wiki/File:Purpleheart_wood.jpg) by [Abarmot](https://commons.wikimedia.org/wiki/User:Abarmot), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). It depicts Purpleheart (Peltogyne spp.). Bloodwood is an approximation using cherry grain recolored to match the user-supplied color reference; the reference image itself is not included. It is not a photograph of Bloodwood.
 
