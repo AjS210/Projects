@@ -32,4 +32,4 @@ The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/
 
 `sea-glass-*.jpg` use an AI-generated glass surface recolored in twelve shades; its edge treatment is drawn by the app.
 
-`animal-*.jpg` are AI-generated animal-inspired textures cropped and resized for pieces, not photographs of real animal hides. Each pattern, including the black panther, poison dart frog, coral snake and peacock, is individually generated; the black panther texture was lightened slightly to preserve detail.
+`animal-*.jpg` are AI-generated animal-inspired textures cropped and resized for pieces, not photographs of real animal hides. Each pattern, including the black panther, poison dart frog, coral snake and peacock, is individually generated; the black panther texture was lightened slightly to preserve detail, and all patterns are blended toward their own average colors for gentler contrast.
