@@ -107,11 +107,23 @@ test('all piece themes, wood species, previews and drag art persist without chan
   await settingsLink.click();
   const themes = page.getByRole('group', { name: 'Themes' });
   await themes.waitFor();
-  assert.equal(await themes.getByRole('radio').count(), 12);
-  assert.ok(await themes.getByRole('radio', { name: 'Default Rainbow Pieces' }).isChecked());
+  assert.equal(await themes.getByRole('radio').count(), 11);
+  assert.ok(await themes.getByRole('radio', { name: 'Default Rainbow' }).isChecked());
   assert.ok((await themes.boundingBox()).y < (await page.getByRole('switch', { name: 'Touch controls' }).boundingBox()).y);
   const species = themes.getByLabel('Wood species');
   assert.deepEqual(await species.locator('option').allTextContents(), WOODS.map((w) => w.name));
+  assert.equal(await themes.getByRole('radio', { name: 'Autumn Iron' }).count(), 0);
+  for (const width of [393, 844]) {
+    await page.setViewportSize({ width, height: 844 });
+    const grid = await themes.locator('.theme-options').boundingBox();
+    const wood = await themes.locator('.theme-option-wood').boundingBox();
+    const choice = await themes.locator('.theme-option-wood .theme-choice').boundingBox();
+    const details = await themes.locator('.wood-details').boundingBox();
+    assert.ok(Math.abs(wood.width - grid.width) < 1);
+    assert.ok(details.x >= choice.x + choice.width - 1);
+    assert.ok(wood.y > (await themes.locator('.theme-option').nth(9).boundingBox()).y);
+  }
+  await page.setViewportSize({ width: 393, height: 844 });
   for (const theme of THEMES) {
     await themes.getByRole('radio', { name: theme.name, exact: true }).check();
     const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY);
@@ -156,6 +168,7 @@ test('all piece themes, wood species, previews and drag art persist without chan
     assert.equal((await page.request.get(new URL(await img.getAttribute('href'), page.url()).href)).status(), 200);
     await settingsLink.click();
   }
+  await species.selectOption('cocobolo');
   await page.reload();
   assert.equal(await species.inputValue(), 'cocobolo');
   assert.ok(await themes.getByRole('radio', { name: 'Wood-grain Pieces' }).isChecked());
