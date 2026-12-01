@@ -64,7 +64,7 @@ export const ANIMAL_PRINTS = [
   { name: 'Dalmatian', texture: 'animal-dalmatian', color: '#ddd9d0' },
   { name: 'Ocelot', texture: 'animal-ocelot', color: '#ae916e' },
   { name: 'White tiger', texture: 'animal-white-tiger', color: '#b9b9b9' },
-  { name: 'Snow leopard inspired', texture: 'animal-snow-leopard', color: '#b7b7b7' },
+  { name: 'Snow leopard', texture: 'animal-snow-leopard', color: '#b7b7b7' },
 ];
 // Mid-tones used for the shared-grain palette, in the same order as WOODS.
 const WOOD_TONE_COLORS = ['#412617','#c37835','#bc6733','#eee7d8','#753c86','#be783e','#9b2816','#e2cbb4','#93513b','#ad6e2e','#654633','#a46630'];

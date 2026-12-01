@@ -338,3 +338,21 @@ test('animal prints use twelve fixed, distinct animal-inspired patterns', async 
   }
   for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
 });
+
+test('white tiger and snow leopard have independent pattern layouts', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const jpeg = (await import('jpeg-js')).default;
+  const image = async (name) => jpeg.decode(await readFile(new URL(`../public/textures/animal-${name}.jpg`, import.meta.url)), { useTArray: true });
+  for (const [base, replacement] of [['tiger', 'white-tiger'], ['leopard', 'snow-leopard']]) {
+    const a = await image(base), b = await image(replacement);
+    assert.equal(a.width, b.width); assert.equal(a.height, b.height);
+    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, n = 0;
+    for (let i = 0; i < a.data.length; i += 40) {
+      const luminance = (d) => .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
+      const x = luminance(a.data), y = luminance(b.data);
+      sx += x; sy += y; sxx += x*x; syy += y*y; sxy += x*y; n++;
+    }
+    const correlation = (sxy - sx*sy/n) / Math.sqrt((sxx - sx*sx/n) * (syy - sy*sy/n));
+    assert.ok(Math.abs(correlation) < .5, `${replacement} is not a recolored copy of ${base}`);
+  }
+});
