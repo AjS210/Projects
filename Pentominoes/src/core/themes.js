@@ -19,8 +19,8 @@ export const THEMES = [
   // Muted dyes over a warm leather photograph, following the rainbow's color families.
   { id: 'leather', name: 'Dyed Leather', texture: 'leather', colors: ['#496a54','#ddcdb4','#9e9990','#756477','#191d1c','#c9984f','#914c51','#d2a878','#35638e','#aa704b','#666b66','#6d4640'] },
   { id: 'paint', name: 'Pastel Woods', colors: ['#d29e9e','#dfb39a','#e1c399','#dbcea2','#bccb9d','#9bc0a8','#96c2bc','#a5c5cf','#acb9d2','#c1aece','#d1afc0','#d6c2b0'] },
-  // Arcade combines luminous arcade colors with a dark digital grid; glass colors are pre-tinted.
-  { id: 'arcade', name: 'Retro Arcade', texture: 'arcade-grid', colors: ['#22e2a0','#25ddf2','#ff9143','#b65aff','#f63eaa','#ffda39','#f34e57','#ffb349','#397cff','#ee5ad5','#66f140','#957aff'] },
+  // Arcade uses luminous block colors; glass colors are pre-tinted.
+  { id: 'arcade', name: 'Retro Arcade', colors: ['#22e2a0','#25ddf2','#ff9143','#b65aff','#f63eaa','#ffda39','#f34e57','#ffb349','#397cff','#ee5ad5','#66f140','#957aff'] },
   { id: 'sea-glass', name: 'Sea Glass', colors: ['#27a989','#75d1c2','#358fbc','#a787c5','#165e91','#e2ad4d','#c27175','#93cfa5','#3671b4','#cd8f65','#6ea4a1','#c895b1'] },
   { id: 'stained-glass', name: 'Stained Glass', colors: ['#238b65','#f1c458','#a3b8d2','#9a53aa','#333c6e','#e78f32','#c24453','#d8a662','#2864bd','#d57845','#54876a','#b95188'] },
   { id: 'wood-tones', name: 'Hardwoods' },
@@ -70,5 +70,5 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   const color = stone?.color ?? theme.colors[LETTERS.indexOf(letter)];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;
-  return { color, ink: light ? '#171717' : '#ffffff', outline: PIECE_OUTLINE, texture: stone ? `veined-stone-${letter.toLowerCase()}` : theme.id === 'paint' ? `pastel-wood-${letter.toLowerCase()}` : ['sea-glass', 'stained-glass'].includes(theme.id) ? `${theme.id}-${letter.toLowerCase()}` : theme.texture, photo: Boolean(stone) || ['sea-glass', 'stained-glass'].includes(theme.id), wood: theme.id === 'paint', textureOpacity: theme.id === 'arcade' ? 0.42 : theme.id === 'ocean' ? 0.42 : theme.id === 'garden' ? 0.42 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
+  return { color, ink: light ? '#171717' : '#ffffff', outline: PIECE_OUTLINE, texture: stone ? `veined-stone-${letter.toLowerCase()}` : theme.id === 'paint' ? `pastel-wood-${letter.toLowerCase()}` : ['sea-glass', 'stained-glass'].includes(theme.id) ? `${theme.id}-${letter.toLowerCase()}` : theme.texture, photo: Boolean(stone) || ['sea-glass', 'stained-glass'].includes(theme.id), wood: theme.id === 'paint', textureOpacity: theme.id === 'ocean' ? 0.42 : theme.id === 'garden' ? 0.42 : ['leather', 'desert'].includes(theme.id) ? 0.38 : 0.36 };
 }

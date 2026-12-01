@@ -168,7 +168,7 @@ test('piece themes have fourteen choices, distinct gray shades, and valid wood s
   assert.ok(!THEMES.some((t) => t.id === 'rust'));
   for (const theme of THEMES.filter((t) => !['rainbow', 'gray', 'wood', 'mosaic', 'wood-tones'].includes(t.id))) {
     assert.equal(new Set(LETTERS.map((l) => pieceAppearance(l, theme.id).color)).size, 12, theme.name);
-    if (theme.id !== 'denim') assert.ok(LETTERS.every((l) => pieceAppearance(l, theme.id).texture));
+    if (!['denim', 'arcade'].includes(theme.id)) assert.ok(LETTERS.every((l) => pieceAppearance(l, theme.id).texture));
   }
   const fallingwater = THEMES.find((t) => t.id === 'denim');
   assert.equal(fallingwater.name, 'Fallingwater');
@@ -313,10 +313,10 @@ test('arcade and glass themes have distinct colors, assets and persist independe
     assert.equal(new Set(appearances.map((piece) => piece.color)).size, 12);
     assert.ok(appearances.every((piece) => piece.outline === PIECE_OUTLINE));
     assert.equal(readSettings({ getItem: (key) => key === SETTINGS_KEY ? JSON.stringify({ theme: id }) : null }).theme, id);
-    for (const texture of new Set(appearances.map((a) => a.texture))) {
+    for (const texture of new Set(appearances.map((a) => a.texture).filter(Boolean))) {
       const { width, height } = jpeg.decode(await readFile(new URL(`../public/textures/${texture}.jpg`, import.meta.url)), { useTArray: true });
       assert.ok(width >= 768 && height >= 576);
     }
-    assert.equal(new Set(appearances.map((a) => a.texture)).size, id === 'arcade' ? 1 : 12);
+    assert.equal(new Set(appearances.map((a) => a.texture).filter(Boolean)).size, id === 'arcade' ? 0 : 12);
   }
 });

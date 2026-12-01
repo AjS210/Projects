@@ -22,7 +22,8 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
   const { color, ink, outline = ink, texture, wood: isWood, photo, textureOpacity } = pieceAppearance(letter, theme, wood);
   const patternId = `piece-pattern-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const clipId = `${patternId}-clip`;
-  const edgeStyle = ['sea-glass', 'stained-glass', 'arcade'].includes(theme);
+  const edgeStyle = ['sea-glass', 'stained-glass'].includes(theme);
+  const shadowId = `${patternId}-shadow`;
   const textureWidth = TEXTURE_BOARD.width * unit, textureHeight = TEXTURE_BOARD.height * unit;
   const textureMatrix = texture ? `matrix(${textureTransform(letter, points, textureOrientation, unit).join(' ')})` : undefined;
   const seen = new Set(points.map(([x, y]) => `${x},${y}`));
@@ -38,7 +39,7 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
   }
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
-      {edgeStyle && <defs><clipPath id={clipId}>{points.map(([x, y]) => <rect key={`${x},${y}`} x={x * unit} y={y * unit} width={unit} height={unit} />)}</clipPath></defs>}
+      {edgeStyle && <defs><clipPath id={clipId}>{points.map(([x, y]) => <rect key={`${x},${y}`} x={x * unit} y={y * unit} width={unit} height={unit} />)}</clipPath>{theme === 'sea-glass' && <filter id={shadowId} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={unit * .09} /></filter>}</defs>}
       {texture && <defs><pattern id={patternId} width={textureWidth} height={textureHeight} patternUnits="userSpaceOnUse" patternTransform={textureMatrix}>
         <rect width={textureWidth} height={textureHeight} fill={color} />
         <image href={textureUrl(texture)} width={textureWidth} height={textureHeight} preserveAspectRatio="none" opacity={isWood || photo ? 1 : textureOpacity} />
@@ -56,18 +57,20 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
           strokeWidth=".55"
         />
       ))}
-      {theme === 'sea-glass' && <g clipPath={`url(#${clipId})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path className="sea-glass-edge" d={outer} stroke="#102c37" strokeOpacity=".45" strokeWidth={unit * .42} />
-        <path d={outer} stroke="#e9ffff" strokeOpacity=".64" strokeWidth={unit * .18} />
+      {theme === 'sea-glass' && <g clipPath={`url(#${clipId})`} fill="none">
+        <path className="sea-glass-edge" d={outer} stroke="#102c37" strokeOpacity=".8" strokeWidth={unit * .26} filter={`url(#${shadowId})`} />
       </g>}
-      {theme === 'stained-glass' && <g clipPath={`url(#${clipId})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path className="copper-edge" d={outer} stroke="#6f3e25" strokeWidth={unit * .46} />
-        <path d={outer} stroke="#d5a16c" strokeOpacity=".85" strokeWidth={unit * .20} />
+      {theme === 'stained-glass' && <g clipPath={`url(#${clipId})`} fill="none">
+        <path className="solder-edge" d={outer} stroke="#b9bcc0" strokeWidth={unit * .28} />
       </g>}
-      {theme === 'arcade' && <g clipPath={`url(#${clipId})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path className="arcade-edge" d={outer} stroke={color} strokeWidth={unit * .48} strokeOpacity=".72" />
-        <path d={outer} stroke="#c6ffff" strokeWidth={unit * .14} strokeOpacity=".85" />
-        {points.map(([x,y]) => <rect key={`${x},${y}`} x={(x + .12) * unit} y={(y + .12) * unit} width={unit * .76} height={unit * .76} stroke={color} strokeOpacity=".6" strokeWidth={unit * .075} />)}
+      {theme === 'arcade' && <g className="arcade-blocks" stroke="none">
+        {points.map(([x, y]) => {
+          const X = x * unit, Y = y * unit, u = unit, b = unit * .18;
+          return <g key={`${x},${y}`}>
+            <path d={`M${X} ${Y+u}V${Y}h${u}l${-b} ${b}H${X+b}v${u-2*b}Z`} fill="#fff" fillOpacity=".28" />
+            <path d={`M${X} ${Y+u}h${u}V${Y}l${-b} ${b}v${u-2*b}H${X+b}Z`} fill="#081020" fillOpacity=".36" />
+          </g>;
+        })}
       </g>}
       <path
         className="piece-outline"
