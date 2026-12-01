@@ -15,7 +15,8 @@ export const THEMES = [
   { id: 'metal', name: 'Metallic Alloy', texture: 'metal', colors: ['#403d40','#625b55','#81746a','#a39483','#c4b7a4','#e3d8c8','#596772','#798e98','#a6b7bc','#c8d7d7','#ad8f60','#d4bb80'] },
   // Retain IDs so existing saved choices automatically use the replacements.
   { id: 'mosaic', name: 'Stone' },
-  { id: 'leather', name: 'Dyed Leather', texture: 'leather-neutral', colors: LETTERS.map((letter) => PIECES[letter].color) },
+  // Muted dyes over a warm leather photograph, following the rainbow's color families.
+  { id: 'leather', name: 'Dyed Leather', texture: 'leather', colors: ['#496a54','#ddcdb4','#9e9990','#756477','#191d1c','#c9984f','#914c51','#d2a878','#35638e','#aa704b','#666b66','#6d4640'] },
   { id: 'paint', name: 'Painted Planks', texture: 'paint', colors: ['#b84d4d','#df7a56','#e7a665','#e5cf86','#91a96c','#57896e','#478d8c','#5e9fb0','#7085a9','#987ca0','#c38f9e','#d8b6a3'] },
   { id: 'wood', name: 'Wood-grain Pieces' },
   { id: 'wood-tones', name: 'Wood Tones' },

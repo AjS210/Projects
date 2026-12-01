@@ -254,3 +254,36 @@ test('ebony uses the updated content fingerprint in swatches, board, tray and dr
   await page.mouse.up();
   assert.equal(oldRequests, 0, 'no component uses the stale unversioned image');
 });
+
+test('dyed leather uses muted colors over the warm leather in swatches, board, and drag preview', async (t) => {
+  const { pieceAppearance } = await import('../../src/core/themes.js');
+  const page = await openPhone(t);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  const themes = page.getByRole('group', { name: 'Themes' });
+  await themes.getByRole('radio', { name: 'Dyed Leather' }).check();
+  const swatch = themes.getByRole('radio', { name: 'Dyed Leather' }).locator('..').locator('.theme-swatches i').first();
+  assert.match(await swatch.evaluate((el) => getComputedStyle(el).backgroundImage), /textures\/leather\.jpg\?v=/);
+  await page.reload();
+  assert.ok(await themes.getByRole('radio', { name: 'Dyed Leather' }).isChecked());
+  await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+  const game = page.getByRole('region', { name: 'Game board', exact: true });
+  const tile = game.getByRole('button', { name: /^F piece,/ });
+  const image = tile.locator('pattern image');
+  const src = await image.getAttribute('href');
+  assert.match(src, /\/textures\/leather\.jpg\?v=[a-f0-9]{16}$/);
+  assert.equal(await image.getAttribute('opacity'), '0.38');
+  assert.equal(await tile.locator('pattern rect').getAttribute('fill'), pieceAppearance('F', 'leather').color);
+  const matrix = await tile.locator('pattern').getAttribute('patternTransform');
+  await tile.click();
+  const piece = game.locator('.field-piece[data-letter="F"]');
+  assert.equal(await piece.locator('pattern image').getAttribute('href'), src);
+  assert.equal(await piece.locator('pattern').getAttribute('patternTransform'), matrix);
+  const from = await center(game.locator('[data-piece="F"]').first());
+  const to = await center(game.locator('[data-square="45"]'));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
+  const ghost = page.locator('.drag-ghost pattern');
+  await ghost.waitFor({ state: 'attached' });
+  assert.equal(await ghost.locator('image').getAttribute('href'), src);
+  assert.equal(await ghost.getAttribute('patternTransform'), matrix);
+  await page.mouse.up();
+});

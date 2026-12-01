@@ -159,7 +159,8 @@ test('piece themes have twelve choices, distinct gray shades, and valid wood spe
   assert.equal(THEMES.at(-1).id, 'wood-tones');
   assert.equal(THEMES.find((t) => t.id === 'mosaic').name, 'Stone');
   assert.equal(THEMES.find((t) => t.id === 'leather').name, 'Dyed Leather');
-  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'leather').color), LETTERS.map((l) => PIECES[l].color));
+  assert.equal(new Set(LETTERS.map((l) => pieceAppearance(l, 'leather').color)).size, 12);
+  assert.ok(LETTERS.every((l) => pieceAppearance(l, 'leather').color !== PIECES[l].color));
   assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'wood-tones').texture), WOODS.map((w) => `wood-tone-${w.id}`));
   assert.ok(LETTERS.every((l) => pieceAppearance(l, 'wood-tones').wood));
   assert.equal(new Set(STONES.map((stone) => stone.texture)).size, 12);
@@ -242,8 +243,10 @@ test('new material palettes have twelve available, distinct piece textures and p
   }
   for (const letter of LETTERS) {
     const leather = pieceAppearance(letter, 'leather');
-    assert.equal(leather.texture, 'leather-neutral');
-    assert.equal(leather.color, PIECES[letter].color);
+    assert.equal(leather.texture, 'leather');
+    assert.notEqual(leather.color, PIECES[letter].color);
+    const channels = leather.color.match(/[a-f0-9]{2}/g).map((channel) => parseInt(channel, 16));
+    assert.ok(Math.max(...channels) - Math.min(...channels) < 130, `${letter}: leather dye stays muted`);
   }
   const { readSettings, SETTINGS_KEY } = await import('../src/core/settings.js');
   for (const theme of ['mosaic', 'leather', 'wood-tones']) {
