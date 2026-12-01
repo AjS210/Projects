@@ -22,7 +22,7 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
   const { color, ink, outline = ink, texture, wood: isWood, photo, textureOpacity } = pieceAppearance(letter, theme, wood);
   const patternId = `piece-pattern-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const clipId = `${patternId}-clip`;
-  const edgeStyle = ['sea-glass', 'stained-glass'].includes(theme);
+  const edgeStyle = theme === 'sea-glass';
   const shadowId = `${patternId}-shadow`;
   const textureWidth = TEXTURE_BOARD.width * unit, textureHeight = TEXTURE_BOARD.height * unit;
   const textureMatrix = texture ? `matrix(${textureTransform(letter, points, textureOrientation, unit).join(' ')})` : undefined;
@@ -59,9 +59,6 @@ export function Blocks({ letter, points = pointsFor(letter), unit = 8, gridLines
       ))}
       {theme === 'sea-glass' && <g clipPath={`url(#${clipId})`} fill="none">
         <path className="sea-glass-edge" d={outer} stroke="#102c37" strokeOpacity=".8" strokeWidth={unit * .26} filter={`url(#${shadowId})`} />
-      </g>}
-      {theme === 'stained-glass' && <g clipPath={`url(#${clipId})`} fill="none">
-        <path className="solder-edge" d={outer} stroke="#b9bcc0" strokeWidth={unit * .28} />
       </g>}
       {theme === 'arcade' && <g className="arcade-blocks" stroke="none">
         {points.map(([x, y]) => {

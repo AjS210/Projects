@@ -130,6 +130,8 @@ test('settings defaults are safe, validated and independent of other saved data'
   assert.deepEqual(readSettings(storage), changed);
   data.set(SETTINGS_KEY, JSON.stringify({ theme: 'wood' }));
   assert.equal(readSettings(storage).theme, 'wood-tones', 'retired wood choice migrates');
+  data.set(SETTINGS_KEY, JSON.stringify({ theme: 'stained-glass', touchControls: false }));
+  assert.deepEqual(readSettings(storage), { ...DEFAULT_SETTINGS, touchControls: false, theme: 'animal-prints' }, 'retired stained glass migrates without losing preferences');
   assert.equal(data.get('other'), 'preserved');
   data.set(SETTINGS_KEY, '{broken');
   assert.deepEqual(readSettings(storage), DEFAULT_SETTINGS);
@@ -301,13 +303,13 @@ test('renamed palettes retain their IDs, refined textures, and subtle saturation
   assert.equal(new Set(STONES.map((s) => s.color)).size, 12);
 });
 
-test('arcade and glass themes have distinct colors, assets and persist independently', async () => {
+test('arcade, sea glass and animal themes have distinct colors, assets and persist independently', async () => {
   const { readFile } = await import('node:fs/promises');
   const { LETTERS } = await import('../src/core/puzzle.js');
   const { pieceAppearance, THEMES, PIECE_OUTLINE } = await import('../src/core/themes.js');
   const { readSettings, SETTINGS_KEY } = await import('../src/core/settings.js');
   const jpeg = (await import('jpeg-js')).default;
-  for (const [id, name] of [['arcade','Retro Arcade'], ['sea-glass','Sea Glass'], ['stained-glass','Stained Glass']]) {
+  for (const [id, name] of [['arcade','Retro Arcade'], ['sea-glass','Sea Glass'], ['animal-prints','Animal Prints']]) {
     assert.equal(THEMES.find((theme) => theme.id === id).name, name);
     const appearances = LETTERS.map((letter) => pieceAppearance(letter, id));
     assert.equal(new Set(appearances.map((piece) => piece.color)).size, 12);
@@ -319,4 +321,20 @@ test('arcade and glass themes have distinct colors, assets and persist independe
     }
     assert.equal(new Set(appearances.map((a) => a.texture).filter(Boolean)).size, id === 'arcade' ? 0 : 12);
   }
+});
+
+
+test('animal prints use twelve fixed, distinct animal-inspired patterns', async () => {
+  const { LETTERS } = await import('../src/core/puzzle.js');
+  const { ANIMAL_PRINTS, THEMES, PIECE_OUTLINE, pieceAppearance } = await import('../src/core/themes.js');
+  assert.ok(!THEMES.some((theme) => theme.id === 'stained-glass'));
+  assert.equal(ANIMAL_PRINTS.length, 12);
+  assert.equal(new Set(ANIMAL_PRINTS.map((print) => print.texture)).size, 12);
+  for (const [index, letter] of LETTERS.entries()) {
+    const appearance = pieceAppearance(letter, 'animal-prints');
+    assert.equal(appearance.texture, ANIMAL_PRINTS[index].texture);
+    assert.equal(appearance.outline, PIECE_OUTLINE);
+    assert.equal(appearance.photo, true);
+  }
+  for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
 });

@@ -9,7 +9,7 @@ export function readSettings(storage) {
     return {
       ...Object.fromEntries(['touchControls', 'buttonControls', 'showXPositions'].map((key) =>
         [key, typeof value?.[key] === 'boolean' ? value[key] : DEFAULT_SETTINGS[key]])),
-      theme: value?.theme === 'wood' ? 'wood-tones' : THEMES.some((t) => t.id === value?.theme) ? value.theme : DEFAULT_SETTINGS.theme,
+      theme: value?.theme === 'wood' ? 'wood-tones' : value?.theme === 'stained-glass' ? 'animal-prints' : THEMES.some((t) => t.id === value?.theme) ? value.theme : DEFAULT_SETTINGS.theme,
       wood: WOODS.some((w) => w.id === value?.wood) ? value.wood : DEFAULT_SETTINGS.wood,
     };
   } catch {

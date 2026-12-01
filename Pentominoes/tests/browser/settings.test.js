@@ -383,7 +383,7 @@ test('revised materials use current texture fingerprints in swatches and preserv
 
 test('arcade and glass edge treatments and lid textures persist through play', async (t) => {
   const page = await openPhone(t);
-  for (const [name, id, edge] of [['Retro Arcade', 'arcade', 'arcade-blocks'], ['Sea Glass', 'sea-glass', 'sea-glass-edge'], ['Stained Glass', 'stained-glass', 'solder-edge']]) {
+  for (const [name, id, edge] of [['Retro Arcade', 'arcade', 'arcade-blocks'], ['Sea Glass', 'sea-glass', 'sea-glass-edge']]) {
     await page.getByRole('link', { name: 'Settings', exact: true }).click();
     await page.getByRole('radio', { name, exact: true }).check();
     await page.reload();
@@ -395,16 +395,13 @@ test('arcade and glass edge treatments and lid textures persist through play', a
     const trayPattern = tile.locator('pattern');
     const initial = id === 'arcade' ? null : await trayPattern.getAttribute('patternTransform');
     const src = id === 'arcade' ? null : await trayPattern.locator('image').getAttribute('href');
+    await tile.locator(`.${edge}`).waitFor({ state: 'attached' });
     assert.equal(await tile.locator(`.${edge}`).count(), 1);
     if (id === 'sea-glass') {
       assert.equal(await tile.locator('.sea-glass-edge').getAttribute('stroke'), '#102c37');
       assert.match(await tile.locator('.sea-glass-edge').getAttribute('filter'), /^url\(#/);
       assert.equal(await tile.locator('feGaussianBlur').count(), 1);
       assert.equal(await tile.locator('.sea-glass-edge').locator('..').locator('path').count(), 1);
-    }
-    if (id === 'stained-glass') {
-      assert.equal(await tile.locator('.solder-edge').getAttribute('stroke'), '#b9bcc0');
-      assert.equal(await tile.locator('.solder-edge').locator('..').locator('path').count(), 1);
     }
     if (id === 'arcade') {
       assert.equal(await tile.locator('.arcade-blocks > g').count(), 5);
@@ -435,4 +432,53 @@ test('arcade and glass edge treatments and lid textures persist through play', a
     await game.locator('[data-piece="F"]').first().click();
     await game.getByRole('button', { name: /Return to tray/ }).click();
   }
+});
+
+test('animal prints replace stained glass and stay fixed through play', async (t) => {
+  const { ANIMAL_PRINTS } = await import('../../src/core/themes.js');
+  const { createHash } = await import('node:crypto');
+  const { readFile } = await import('node:fs/promises');
+  const page = await openPhone(t);
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ theme: 'stained-glass', touchControls: false })), SETTINGS_KEY);
+  await page.reload();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  const themes = page.getByRole('group', { name: 'Themes' });
+  assert.equal(await themes.getByRole('radio', { name: 'Stained Glass' }).count(), 0);
+  assert.ok(await themes.getByRole('radio', { name: 'Animal Prints' }).isChecked());
+  assert.equal(await page.getByRole('switch', { name: 'Touch controls' }).isChecked(), false);
+  const swatches = themes.getByRole('radio', { name: 'Animal Prints' }).locator('xpath=ancestor::label').locator('.theme-swatches i');
+  assert.equal(await swatches.count(), 12);
+  for (const [index, print] of ANIMAL_PRINTS.entries()) {
+    const hash = createHash('sha256').update(await readFile(new URL(`../../public/textures/${print.texture}.jpg`, import.meta.url))).digest('hex').slice(0, 16);
+    assert.ok((await swatches.nth(index).evaluate((el) => getComputedStyle(el).backgroundImage)).includes(`${print.texture}.jpg?v=${hash}`));
+  }
+  await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+  const game = page.getByRole('region', { name: 'Game board', exact: true });
+  const tile = (letter) => game.getByRole('button', { name: new RegExp(`^${letter} piece,`) });
+  for (const [index, letter] of [...'FILNPTUVWXYZ'].entries()) {
+    const image = tile(letter).locator('pattern image');
+    assert.match(await image.getAttribute('href'), new RegExp(`/textures/${ANIMAL_PRINTS[index].texture}\\.jpg\\?v=[a-f0-9]{16}$`));
+    assert.equal(await image.getAttribute('opacity'), '1');
+    assert.equal(await tile(letter).locator('.piece-outline').getAttribute('stroke'), '#0b0b0b');
+  }
+  const initial = await tile('F').locator('pattern').getAttribute('patternTransform');
+  const src = await tile('F').locator('pattern image').getAttribute('href');
+  await tile('F').click();
+  const board = game.locator('.field-piece[data-letter="F"]');
+  assert.equal(await board.locator('pattern').getAttribute('patternTransform'), initial);
+  assert.equal(await board.locator('pattern image').getAttribute('href'), src);
+  const from = await center(game.locator('[data-piece="F"]').first()), to = await center(game.locator('[data-square="45"]'));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
+  const ghost = page.locator('.drag-ghost'); await ghost.waitFor();
+  assert.equal(await ghost.locator('pattern image').getAttribute('href'), src);
+  assert.equal(await ghost.locator('pattern').getAttribute('patternTransform'), initial);
+  await page.mouse.up();
+  await game.getByRole('button', { name: 'Rotate 90° right (clockwise)' }).click();
+  const rotated = await board.locator('pattern').getAttribute('patternTransform');
+  assert.notEqual(rotated, initial);
+  await page.reload();
+  assert.equal(await board.locator('pattern').getAttribute('patternTransform'), rotated);
+  await game.locator('[data-piece="F"]').first().click();
+  await game.getByRole('button', { name: 'Flip horizontal' }).click();
+  assert.notEqual(await board.locator('pattern').getAttribute('patternTransform'), rotated);
 });
