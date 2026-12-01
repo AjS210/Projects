@@ -945,8 +945,8 @@ test('long boards turn upright in portrait with all choices on the left and reta
     assert.ok(board.x >= 0 && board.x + board.width <= 390 && board.y + board.height <= panel.y + panel.height, `${name}: field fits card`);
     const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
     assert.ok(tiles.every((b) => b.right <= board.x), `${name}: all tiles to the left`);
-    assert.equal(new Set(tiles.map((b) => b.x)).size, name === '5×12 Frame' ? 2 : 1);
-    assert.equal(new Set(tiles.map((b) => b.y)).size, name === '5×12 Frame' ? 6 : 12);
+    assert.equal(new Set(tiles.map((b) => b.x)).size, 1);
+    assert.equal(new Set(tiles.map((b) => b.y)).size, 12);
     assert.ok(tiles.every((b) => Math.abs(b.width - b.height) < 0.1 && b.bottom <= 844));
     assert.ok(board.y + board.height <= 844, `${name}: board fits screen`);
     const topLeft = await cell((rows - 1) * cols).boundingBox();
@@ -988,7 +988,7 @@ test('long boards turn upright in portrait with all choices on the left and reta
   }
 });
 
-test('portrait rotated long-board touch gestures, drag and both tray columns work in screen coordinates', async (t) => {
+test('portrait rotated long-board touch gestures and tray returns work in screen coordinates', async (t) => {
   const page = await openPhone(t);
   const { game, tile, cell, action } = tools(page);
   await game.locator('.frame-select').tap();
@@ -1026,10 +1026,10 @@ test('portrait rotated long-board touch gestures, drag and both tray columns wor
   await send('touchMove', [destination]); await send('touchEnd');
   assert.deepEqual((await draft()).pieces.F, placePiece(before, 'F', [45 % 12 - grip[0], Math.floor(45 / 12) - grip[1]]).pieces.F);
   await send('touchStart', [await center(await hit())]); await send('touchMove', [await center(tile('W'))]); await send('touchEnd');
-  assert.equal((await draft()).pieces.F.at, null, 'second tray column accepts a returned piece');
+  assert.equal((await draft()).pieces.F.at, null, 'lower tray accepts a returned piece');
   await tile('W').tap();
   await send('touchStart', [await center(game.locator('[data-piece="W"]').first())]); await send('touchMove', [await center(tile('F'))]); await send('touchEnd');
-  assert.equal((await draft()).pieces.W.at, null, 'first tray column accepts a returned piece');
+  assert.equal((await draft()).pieces.W.at, null, 'upper tray accepts a returned piece');
   assert.ok(await action('Flip horizontal').isDisabled());
 });
 
@@ -1046,8 +1046,8 @@ test('left portrait trays fit multiple phone sizes and accept drops in the gap b
       const tiles = await game.locator('.tray-piece').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
       assert.ok(board.x + board.width <= width && board.y + board.height <= height, `${width}×${height} ${name}: field fits`);
       assert.ok(tiles.every((r) => r.left >= 0 && r.right <= board.x && r.bottom <= height), `${width}×${height} ${name}: tiles fit`);
-      assert.equal(new Set(tiles.map((r) => r.left)).size, name === '5×12 Frame' ? 2 : 1);
-      assert.equal(new Set(tiles.map((r) => r.top)).size, name === '5×12 Frame' ? 6 : 12);
+      assert.equal(new Set(tiles.map((r) => r.left)).size, 1);
+      assert.equal(new Set(tiles.map((r) => r.top)).size, 12);
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });

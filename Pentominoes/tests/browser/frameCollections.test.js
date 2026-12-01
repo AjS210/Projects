@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { openPhone } from './site.js';
 import { DRAFT_KEY } from '../../src/core/gameDraft.js';
 import { STORE } from '../../src/core/collection.js';
-import { LETTERS } from '../../src/core/puzzle.js';
+import { LETTERS, pointsFor } from '../../src/core/puzzle.js';
+import { handleSquare, gameCells } from '../../src/core/game.js';
+import { SETTINGS_KEY } from '../../src/core/settings.js';
 
 function solvedDraft(boardId, file, width) {
   const line = readFileSync(new URL(`../../reference/isomer-design/${file}.txt`, import.meta.url), 'utf8').split('\n')[0];
@@ -80,5 +82,103 @@ test('collection frame selector has breathing room and no introductory hero or e
     assert.equal(await collection.getByRole('button', { name: 'Change Frame' }).count(), 0);
     await button.click();
     await page.getByRole('dialog', { name: 'Choose a collection frame' }).getByRole('button', { name: 'Cancel' }).click();
+  }
+});
+
+test('solved portrait long boards keep their size and show readable results below the field', async (t) => {
+  const page = await openPhone(t);
+  const game = page.getByRole('region', { name: 'Game board' });
+  const frames = [['3x20', 20], ['4x15', 15], ['5x12', 12]];
+  for (const buttons of [true, false]) {
+    for (const [id, width] of frames) {
+      const solved = solvedDraft(id, id, width);
+      const cells = gameCells(solved);
+      const normalized = (points) => points.map(([x, y]) => `${x},${y}`).sort().join(';');
+      const letter = LETTERS.find((l) => normalized(pointsFor(l)) === normalized(solved.pieces[l].points));
+      assert.ok(letter, `${id} has a piece in its tray orientation`);
+      await page.evaluate(({ key, settings, draftKey, draft, store, record }) => {
+        localStorage.setItem(key, JSON.stringify(settings));
+        sessionStorage.setItem(draftKey, JSON.stringify(draft));
+        localStorage.setItem(store, JSON.stringify({ version: 1, solutions: [record] }));
+      }, { key: SETTINGS_KEY, settings: { buttonControls: buttons }, draftKey: DRAFT_KEY, draft: solved, store: STORE,
+        record: { boardId: id, cells, id: 'saved', name: 'Solution #1', createdAt: '2026-01-01T00:00:00Z' } });
+      await page.reload();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      for (const full of [false, true]) {
+        if (full) {
+          await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+          await game.getByRole('button', { name: 'Exit fullscreen' }).waitFor();
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await game.evaluate((root) => { root.scrollTop = 0; });
+        await page.waitForFunction(() => {
+          const root = document.querySelector('.game-panel');
+          const field = root.querySelector('.game-field');
+          const expected = field.getBoundingClientRect().top + (root.matches('.game-fullscreen, .game-expanded') ? root.scrollTop : window.scrollY);
+          return Math.abs(parseFloat(root.style.getPropertyValue('--portrait-top')) - expected) < 1;
+        });
+        const result = game.locator('.result-row');
+        await result.getByText(/Already saved/).waitFor();
+        const geometry = () => game.evaluate((root) => {
+          const frame = root.querySelector('.game-frame').getBoundingClientRect();
+          const plane = root.querySelector('.game-plane').getBoundingClientRect();
+          const panel = root.getBoundingClientRect();
+          const result = root.querySelector('.result-row')?.getBoundingClientRect();
+          const tiles = [...root.querySelectorAll('.tray-piece')].map((el) => el.getBoundingClientRect());
+          return { boardTop: plane.top - panel.top + root.scrollTop, boardWidth: plane.width, boardHeight: plane.height,
+            fieldBottom: frame.bottom - panel.top + root.scrollTop, resultTop: result?.top - panel.top + root.scrollTop, resultWidth: result?.width, resultHeight: result?.height,
+            lastBottom: tiles.at(-1).bottom - panel.top + root.scrollTop, tileWidth: tiles[0].width, tileLefts: tiles.map((r) => r.left), tileTops: tiles.map((r) => r.top),
+            viewportBottom: frame.bottom, availableWidth: root.querySelector('.game-field').getBoundingClientRect().width };
+        });
+        const withResult = await geometry();
+        assert.ok(withResult.resultTop >= Math.max(withResult.fieldBottom, withResult.lastBottom), `${id} result below board and tray`);
+        assert.ok(withResult.resultWidth > 250 && withResult.resultHeight < 160, `${id} result is readable`);
+        assert.equal(new Set(withResult.tileLefts).size, 1); assert.equal(new Set(withResult.tileTops).size, 12);
+        assert.ok(withResult.viewportBottom <= 844, `${id} field fits screen`);
+        if (id !== '5x12' || !full || buttons) assert.ok(844 - withResult.viewportBottom < 25, `${id} uses height: ${844 - withResult.viewportBottom}px left`);
+        await game.getByRole('button', { name: new RegExp(`^${letter} piece,`) }).click();
+        await game.getByRole('button', { name: 'Return to tray' }).click();
+        assert.equal(await result.count(), 0);
+        const withoutResult = await geometry();
+        assert.ok(Math.abs(withResult.boardTop - withoutResult.boardTop) < 1 && Math.abs(withResult.boardHeight - withoutResult.boardHeight) < 1, `${id} board stays put when result disappears`);
+        await game.getByRole('button', { name: new RegExp(`^${letter} piece,`) }).click();
+        const [gx, gy] = handleSquare(solved.pieces[letter].points);
+        const [x, y] = solved.pieces[letter].at;
+        await game.locator(`[data-square="${(y + gy) * width + x + gx}"]`).click();
+        await result.getByText(/Already saved/).waitFor();
+        const restored = await geometry();
+        assert.ok(Math.abs(restored.boardTop - withoutResult.boardTop) < 1 && Math.abs(restored.boardHeight - withoutResult.boardHeight) < 1, `${id} board stays put when result appears`);
+        if (full) await game.getByRole('button', { name: 'Exit fullscreen' }).click();
+      }
+    }
+  }
+});
+
+test('landscape completed frames keep result below the playing field without moving it', async (t) => {
+  const page = await openPhone(t);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const game = page.getByRole('region', { name: 'Game board' });
+  for (const [id, file, width] of [['3x20', '3x20', 20], ['4x15', '4x15', 15], ['5x12', '5x12', 12], ['6x10', 'solutions', 10], ['8x8-center', '8x8a', 8]]) {
+    const solved = solvedDraft(id, file, width);
+    const record = { boardId: id, cells: gameCells(solved), id: 'saved', name: 'Solution #1', createdAt: '2026-01-01T00:00:00Z' };
+    await page.evaluate(({ draft, record, draftKey, store }) => {
+      sessionStorage.setItem(draftKey, JSON.stringify(draft));
+      localStorage.setItem(store, JSON.stringify({ version: 1, solutions: [record] }));
+    }, { draft: solved, record, draftKey: DRAFT_KEY, store: STORE });
+    await page.reload();
+    await game.getByRole('button', { name: 'Enter fullscreen' }).click();
+    await game.getByRole('button', { name: 'Exit fullscreen' }).waitFor();
+    const measure = () => game.evaluate((root) => {
+      const panel = root.getBoundingClientRect(), field = root.querySelector('.game-frame').getBoundingClientRect(), result = root.querySelector('.result-row')?.getBoundingClientRect();
+      return { top: field.top - panel.top + root.scrollTop, height: field.height, bottom: field.bottom - panel.top + root.scrollTop, resultTop: result?.top - panel.top + root.scrollTop, resultWidth: result?.width };
+    });
+    await game.getByText(/Already saved/).waitFor();
+    const before = await measure();
+    assert.ok(before.resultTop >= before.bottom - 1 && before.resultWidth > 250, `${id}: result below field`);
+    await game.getByRole('button', { name: /^Z piece,/ }).click();
+    await game.getByRole('button', { name: 'Return to tray' }).click();
+    const after = await measure();
+    assert.ok(Math.abs(before.top - after.top) < 1 && Math.abs(before.height - after.height) < 1, `${id}: result does not shift field`);
+    await game.getByRole('button', { name: 'Exit fullscreen' }).click();
   }
 });
