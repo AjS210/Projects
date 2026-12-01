@@ -19,7 +19,7 @@ export const THEMES = [
   { id: 'wood', name: 'Wood-grain Pieces' },
 ];
 
-// Seven are exact Poly Haven species photographs. The rest are honest visual
+// Seven use photographs identified as those species. The rest are honest visual
 // approximations using a related or similarly figured CC0 wood texture.
 export const WOODS = [
   { id: 'oak', name: 'Oak' }, { id: 'maple', name: 'Maple' },
@@ -40,7 +40,7 @@ export function pieceAppearance(letter, themeId = 'rainbow', woodId = 'oak') {
   const original = PIECES[letter];
   const theme = themeById(themeId);
   if (theme.id === 'rainbow') return { ...original };
-  if (theme.id === 'wood') return { color: '#a77950', ink: woodId === 'ebony' || woodId === 'walnut' || woodId === 'purpleheart' ? '#ffffff' : '#21140c', outline: woodId === 'ebony' ? '#e8d7b9' : '#24150e', texture: woodById(woodId).id, wood: true };
+  if (theme.id === 'wood') return { color: '#a77950', ink: woodId === 'ebony' || woodId === 'walnut' || woodId === 'purpleheart' || woodId === 'bloodwood' ? '#ffffff' : '#21140c', outline: woodId === 'ebony' ? '#e8d7b9' : '#24150e', texture: woodById(woodId).id, wood: true };
   const color = theme.colors[LETTERS.indexOf(letter)];
   const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
   const light = (r * 299 + g * 587 + b * 114) / 1000 > 145;
