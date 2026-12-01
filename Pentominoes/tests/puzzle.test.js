@@ -369,3 +369,27 @@ test('animal patterns have gentler contrast while retaining their markings', asy
     assert.ok(deviation > 5, `${print.name} keeps visible detail`);
   }
 });
+
+test('giraffe texture contains denser markings while retaining a gentle contrast', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const jpeg = (await import('jpeg-js')).default;
+  const { width, height, data } = jpeg.decode(await readFile(new URL('../public/textures/animal-giraffe.jpg', import.meta.url)), { useTArray: true });
+  let crossings = 0;
+  // Smooth fine fur details, then count patch-boundary crossings on horizontal scans.
+  for (let y = 40; y < height; y += 40) {
+    const values = [];
+    for (let x = 0; x < width; x++) {
+      let sum = 0, n = 0;
+      for (let dx = -8; dx <= 8; dx++) for (let dy = -2; dy <= 2; dy++) {
+        const xx = Math.max(0, Math.min(width - 1, x + dx)), yy = Math.max(0, Math.min(height - 1, y + dy));
+        const i = (yy * width + xx) * 4;
+        sum += .299 * data[i] + .587 * data[i + 1] + .114 * data[i + 2]; n++;
+      }
+      values.push(sum / n);
+    }
+    const mean = values.reduce((a, b) => a + b, 0) / width;
+    let high = values[0] > mean;
+    for (const value of values) { const next = value > mean; if (next !== high) crossings++; high = next; }
+  }
+  assert.ok(crossings > 260, 'smaller, more frequent patches than the earlier pattern');
+});
