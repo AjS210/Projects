@@ -221,3 +221,29 @@ test('new material palettes have twelve available, distinct piece textures and p
     assert.equal(readSettings({ getItem: (key) => key === SETTINGS_KEY ? JSON.stringify({ theme }) : null }).theme, theme);
   }
 });
+
+test('Desert Clay uses richer muted colors and a darker smooth clay overlay', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { LETTERS } = await import('../src/core/puzzle.js');
+  const { pieceAppearance } = await import('../src/core/themes.js');
+  const previous = ['#647465','#ded1b9','#a79e91','#8d7681','#49413a','#bc995f','#9b6357','#d0ab83','#617888','#b67c61','#858a7b','#805b4d'];
+  const saturation = (hex) => {
+    const rgb = hex.match(/[a-f0-9]{2}/g).map((v) => parseInt(v, 16) / 255);
+    const max = Math.max(...rgb), min = Math.min(...rgb);
+    return (max - min) / (1 - Math.abs(max + min - 1));
+  };
+  for (const [index, letter] of LETTERS.entries()) {
+    const clay = pieceAppearance(letter, 'desert');
+    assert.ok(saturation(clay.color) > saturation(previous[index]), `${letter} has richer color`);
+    assert.ok(saturation(clay.color) < 0.6, `${letter} stays muted`);
+    assert.equal(clay.texture, 'clay-smooth');
+    assert.equal(clay.textureOpacity, 0.38);
+  }
+  const jpeg = (await import('jpeg-js')).default;
+  const { data } = jpeg.decode(await readFile(new URL('../public/textures/clay-smooth.jpg', import.meta.url)), { useTArray: true });
+  let red = 0, green = 0, blue = 0;
+  for (let i = 0; i < data.length; i += 4) { red += data[i]; green += data[i + 1]; blue += data[i + 2]; }
+  const pixels = data.length / 4;
+  assert.ok(red / pixels > 160 && red / pixels < 190, 'clay overlay is darker, but still earthy');
+  assert.ok(red > green && green > blue);
+});
