@@ -280,9 +280,13 @@ test('renamed palettes retain their IDs, refined textures, and subtle saturation
   assert.ok(moss.width >= 768 && moss.height >= 576);
   const original = await readImage('metal'), shiny = await readImage('metal-shine');
   assert.equal(shiny.width, original.width); assert.equal(shiny.height, original.height);
-  let increases = 0;
-  for (let i = 0; i < original.data.length; i += 4) if (shiny.data[i] - original.data[i] > 10) increases++;
-  assert.ok(increases > 1000 && increases < original.width * original.height * 0.3, 'selective highlights on metal');
+  let increases = 0, totalIncrease = 0, peakIncrease = 0;
+  for (let i = 0; i < original.data.length; i += 4) {
+    const change = shiny.data[i] - original.data[i];
+    if (change > 10) { increases++; totalIncrease += change; peakIncrease = Math.max(peakIncrease, change); }
+  }
+  assert.ok(increases > 20000 && increases < original.width * original.height * 0.3, 'selective highlights on metal');
+  assert.ok(totalIncrease / increases > 21 && peakIncrease > 55, 'highlights are visibly brighter');
   function saturation({ data }) {
     let sum = 0;
     for (let i = 0; i < data.length; i += 4) {
