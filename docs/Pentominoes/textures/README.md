@@ -33,3 +33,14 @@ The active hardwood images depict their named woods except Bloodwood, which is a
 `purpleheart.jpg` is cropped and resized from [Purpleheart wood.jpg](https://commons.wikimedia.org/wiki/File:Purpleheart_wood.jpg) by [Abarmot](https://commons.wikimedia.org/wiki/User:Abarmot), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). It depicts Purpleheart (Peltogyne spp.). Bloodwood is an approximation using cherry grain recolored to match the user-supplied color reference; the reference image itself is not included. It is not a photograph of Bloodwood.
 
 `ebony.jpg` is resized from [Macassar01.jpg](https://commons.wikimedia.org/wiki/File:Macassar01.jpg) by [Böhringer Friedrich](https://commons.wikimedia.org/wiki/User:B%C3%B6hringer), licensed [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). It depicts Macassar ebony.
+
+## Stone, Wood Tones and Dyed Leather
+
+The `wood-tone-*.jpg` files share the CC0 [oak_veneer_03](https://polyhaven.com/a/oak_veneer_03) grain, converted to grayscale and recolored to approximate the twelve species; they are not photographs of those species. `leather-neutral.jpg` is the CC0 brown leather image listed above converted to grayscale; the app colors it using the Default Rainbow palette.
+
+The following stone photographs were cropped and resized:
+
+- `stone-quartz.jpg`: [Quartz-chalcedony geode](https://commons.wikimedia.org/wiki/File:Quartz-chalcedony_geode_(probably_Indiana,_USA)_1.jpg) by James St. John, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- `stone-quartzite.jpg`: [Sample of Quartzite](https://commons.wikimedia.org/wiki/File:Sample_of_Quartzite.JPG) by Manishwiki15, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- `stone-granite.jpg`: [Granite (cut & polished surface)](https://commons.wikimedia.org/wiki/File:Granite_(cut_%26_polished_surface).jpg) by James St. John, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- Remaining `stone-*.jpg` files are resized from the same-named [Poly Haven CC0](https://polyhaven.com/license) texture assets: `marble_rock_01`, `marble_rock_02`, `marble_rock_03`, `marble_cliff_01`, `marble_cliff_03`, `grey_cartago_01`, and `granite_tile_04` in [polyhaven-textures-stone-2](https://github.com/zuujis-cc0/polyhaven-textures-stone-2), plus `dark_rock` and `dark_rock_02` in [polyhaven-textures-stone](https://github.com/zuujis-cc0/polyhaven-textures-stone). Stone names are source descriptions, not verified geological classifications.

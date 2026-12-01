@@ -26,7 +26,7 @@ export function Settings({ settings, onChange }) {
                   <span className="theme-label"><strong>{theme.name}</strong>
                     <span className="theme-swatches" aria-hidden="true">{LETTERS.map((letter) => {
                       const appearance = pieceAppearance(letter, theme.id, settings.wood);
-                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${theme.id === 'wood' ? 'transparent, transparent' : `${appearance.color}aa, ${appearance.color}aa`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
+                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${appearance.wood || appearance.photo ? 'transparent, transparent' : `${appearance.color}${theme.id === 'leather' ? 'c7' : 'aa'}, ${appearance.color}${theme.id === 'leather' ? 'c7' : 'aa'}`}), url('${textureUrl(appearance.texture)}')` : undefined }} />;
                     })}</span>
                   </span>
                 </label>
@@ -34,7 +34,7 @@ export function Settings({ settings, onChange }) {
               </div>
             ))}
           </div>
-          <p className="wood-info"><a href={`${import.meta.env.BASE_URL}wood-details.html`} target="_blank" rel="noreferrer">Wood details &amp; credits</a></p>
+          <p className="wood-info"><a href={`${import.meta.env.BASE_URL}wood-details.html`} target="_blank" rel="noreferrer">Texture details &amp; credits</a></p>
         </fieldset>
         {options.map(({ key, title, description }) => (
           <label className="setting-row" key={key}>
