@@ -60,7 +60,7 @@ export const ANIMAL_PRINTS = [
   { name: 'Tiger', texture: 'animal-tiger', color: '#cb843d' },
   { name: 'Giraffe', texture: 'animal-giraffe', color: '#b36e39' },
   { name: 'Blue poison dart frog', texture: 'animal-blue-frog', color: '#2360d7' },
-  { name: 'Coral snake', texture: 'animal-coral-snake', color: '#b62420' },
+  { name: 'Red fox', texture: 'animal-red-fox', color: '#a95f2d' },
   { name: 'Peacock', texture: 'animal-peacock', color: '#16877c' },
   { name: 'Ocelot', texture: 'animal-ocelot', color: '#ae916e' },
   { name: 'Black panther', texture: 'animal-black-panther', color: '#2c2d32' },

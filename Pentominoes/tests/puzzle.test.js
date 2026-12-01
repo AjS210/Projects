@@ -336,12 +336,12 @@ test('animal prints use twelve fixed, distinct animal-inspired patterns', async 
     assert.equal(appearance.outline, PIECE_OUTLINE);
     assert.equal(appearance.photo, true);
   }
-  for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python', 'Black panther', 'Blue poison dart frog', 'Coral snake', 'Peacock']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
+  for (const name of ['Zebra', 'Cheetah', 'Alligator', 'Python', 'Black panther', 'Blue poison dart frog', 'Red fox', 'Peacock']) assert.ok(ANIMAL_PRINTS.some((item) => item.name === name));
 });
 
 test('new colorful animal patterns remain fixed to their pieces', async () => {
   const { pieceAppearance } = await import('../src/core/themes.js');
-  const assignments = { U: 'animal-blue-frog', V: 'animal-coral-snake', W: 'animal-peacock', Y: 'animal-black-panther' };
+  const assignments = { U: 'animal-blue-frog', V: 'animal-red-fox', W: 'animal-peacock', Y: 'animal-black-panther' };
   for (const [letter, texture] of Object.entries(assignments)) assert.equal(pieceAppearance(letter, 'animal-prints').texture, texture);
   const { readFile } = await import('node:fs/promises');
   const jpeg = (await import('jpeg-js')).default;
@@ -355,8 +355,8 @@ test('animal patterns have gentler contrast while retaining their markings', asy
   const { readFile } = await import('node:fs/promises');
   const { ANIMAL_PRINTS } = await import('../src/core/themes.js');
   const jpeg = (await import('jpeg-js')).default;
-  // Luminance standard deviations of the previous high-contrast assets (8-bit scale).
-  const previous = { 'animal-alligator': 22, 'animal-black-panther': 24.5, 'animal-blue-frog': 28.2, 'animal-cheetah': 55.4, 'animal-coral-snake': 57.9, 'animal-giraffe': 38.9, 'animal-ocelot': 58.5, 'animal-peacock': 38.9, 'animal-python': 55.5, 'animal-snow-leopard': 53.3, 'animal-tiger': 58, 'animal-zebra': 84.2 };
+  // Maximum luminance standard deviations (8-bit scale) for each subtle texture.
+  const limits = { 'animal-alligator': 17.16, 'animal-black-panther': 19.11, 'animal-blue-frog': 22.0, 'animal-cheetah': 43.21, 'animal-red-fox': 35.1, 'animal-giraffe': 30.34, 'animal-ocelot': 45.63, 'animal-peacock': 30.34, 'animal-python': 43.29, 'animal-snow-leopard': 41.57, 'animal-tiger': 45.24, 'animal-zebra': 65.68 };
   for (const print of ANIMAL_PRINTS) {
     const { data } = jpeg.decode(await readFile(new URL(`../public/textures/${print.texture}.jpg`, import.meta.url)), { useTArray: true });
     let sum = 0, squareSum = 0;
@@ -365,7 +365,7 @@ test('animal patterns have gentler contrast while retaining their markings', asy
       sum += y; squareSum += y * y;
     }
     const n = data.length / 4, deviation = Math.sqrt(squareSum / n - (sum / n) ** 2);
-    assert.ok(deviation < previous[print.texture] * .78, `${print.name} has softer contrast`);
+    assert.ok(deviation < limits[print.texture], `${print.name} has softer contrast`);
     assert.ok(deviation > 5, `${print.name} keeps visible detail`);
   }
 });
