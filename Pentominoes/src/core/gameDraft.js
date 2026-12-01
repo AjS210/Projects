@@ -1,6 +1,7 @@
 import { COLS, LETTERS, identify } from './puzzle.js';
 import { boardOrigin, newGame } from './game.js';
 import { BOARDS, DEFAULT_BOARD } from './boards.js';
+import { orientationMatches } from './pieceTexture.js';
 
 // Keep the legacy tab-local draft for migration and the active tab's reloads.
 // Per-frame drafts are stored separately from the saved solution collection.
@@ -15,7 +16,7 @@ function validateDraft(draft) {
     // Older drafts only had the letter map; their pieces never overlapped.
     const pieces = draft.pieces ?? draft;
     for (const l of LETTERS) {
-      const { points, at } = pieces[l];
+      const { points, at, textureOrientation } = pieces[l];
       if (
         !Array.isArray(points) ||
         points.length !== 5 ||
@@ -23,11 +24,12 @@ function validateDraft(draft) {
         !points.some(([x]) => x === 0) ||
         !points.some(([, y]) => y === 0) ||
         identify(points.map(([x, y]) => y * COLS + x)) !== l ||
+        (textureOrientation !== undefined && !orientationMatches(l, points, textureOrientation)) ||
         (at !== null && (!pair(at) || !boardOrigin(points, at, game.boardId).every((n, i) => n === at[i])))
       )
         return null;
       if (at) {
-        game.pieces[l] = { points, at };
+        game.pieces[l] = { points, at, ...(textureOrientation === undefined ? {} : { textureOrientation }) };
         game.stack.push(l);
       }
     }
