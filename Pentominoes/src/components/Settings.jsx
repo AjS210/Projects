@@ -19,7 +19,7 @@ export function Settings({ settings, onChange }) {
           <p>Choose a look for your gameboard pieces. Your games and collection stay the same.</p>
           <div className="theme-options">
             {THEMES.map((theme) => (
-              <div className={`theme-option ${settings.theme === theme.id ? 'is-selected' : ''}`} key={theme.id}>
+              <div className={`theme-option ${theme.id === 'wood' ? 'theme-option-wood' : ''} ${settings.theme === theme.id ? 'is-selected' : ''}`} key={theme.id}>
                 <label className="theme-choice">
                   <input type="radio" name="piece-theme" value={theme.id} checked={settings.theme === theme.id} onChange={() => onChange('theme', theme.id)} />
                   <span className="theme-label"><strong>{theme.name}</strong>
@@ -29,17 +29,19 @@ export function Settings({ settings, onChange }) {
                     })}</span>
                   </span>
                 </label>
-                {theme.id === 'wood' && <div className="wood-select">
-                  <label htmlFor="wood-species">Wood species</label>
-                  <select id="wood-species" value={settings.wood} onChange={(e) => onChange('wood', e.target.value, { theme: 'wood' })}>
-                    {WOODS.map((wood) => <option value={wood.id} key={wood.id}>{wood.name}</option>)}
-                  </select>
+                {theme.id === 'wood' && <div className="wood-details">
+                  <div className="wood-select">
+                    <label htmlFor="wood-species">Wood species</label>
+                    <select id="wood-species" value={settings.wood} onChange={(e) => onChange('wood', e.target.value, { theme: 'wood' })}>
+                      {WOODS.map((wood) => <option value={wood.id} key={wood.id}>{wood.name}</option>)}
+                    </select>
+                  </div>
+                  {settings.theme === 'wood' && woodById(settings.wood).approximation && <p className="wood-note">{woodById(settings.wood).name} is an approximation using {woodById(settings.wood).approximation} texture.</p>}
+                  <p className="theme-credits">Textures adapted from <a href="https://polyhaven.com/" target="_blank" rel="noreferrer">Poly Haven</a> (CC0) and <a href="https://commons.wikimedia.org/wiki/File:Purpleheart_wood.jpg" target="_blank" rel="noreferrer">Purpleheart wood</a> by Abarmot (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>; cropped and resized).</p>
                 </div>}
               </div>
             ))}
           </div>
-          {settings.theme === 'wood' && woodById(settings.wood).approximation && <p className="wood-note">{woodById(settings.wood).name} is an approximation using {woodById(settings.wood).approximation} texture.</p>}
-          <p className="theme-credits">Textures adapted from <a href="https://polyhaven.com/" target="_blank" rel="noreferrer">Poly Haven</a> (CC0).</p>
         </fieldset>
         {options.map(({ key, title, description }) => (
           <label className="setting-row" key={key}>

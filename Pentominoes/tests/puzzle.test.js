@@ -137,19 +137,21 @@ test('settings defaults are safe, validated and independent of other saved data'
   assert.deepEqual(readSettings(storage), { ...DEFAULT_SETTINGS, touchControls: false });
 });
 
-test('piece themes have twelve choices, distinct gray shades, and valid wood species', async () => {
+test('piece themes have eleven choices, distinct gray shades, and valid wood species', async () => {
   const { THEMES, WOODS, pieceAppearance } = await import('../src/core/themes.js');
   const { LETTERS, PIECES } = await import('../src/core/puzzle.js');
-  assert.equal(THEMES.length, 12);
-  assert.equal(new Set(THEMES.map((t) => t.id)).size, 12);
-  assert.equal(WOODS.length, 12);
-  assert.deepEqual(WOODS.map((w) => w.name), ['Oak', 'Maple', 'Walnut', 'Cherry', 'Mahogany', 'Spruce', 'Redwood', 'Bamboo', 'Ebony', 'Teak', 'Zebra', 'Cocobolo']);
+  assert.equal(THEMES.length, 11);
+  assert.equal(new Set(THEMES.map((t) => t.id)).size, 11);
+  assert.equal(WOODS.length, 14);
+  assert.deepEqual(WOODS.map((w) => w.name), ['Oak', 'Maple', 'Walnut', 'Cherry', 'Mahogany', 'Spruce', 'Redwood', 'Bamboo', 'Ebony', 'Teak', 'Zebra', 'Cocobolo', 'Purpleheart', 'Bloodwood']);
   const shades = LETTERS.map((l) => pieceAppearance(l, 'gray').color);
   assert.equal(new Set(shades).size, 12);
   assert.ok(shades.includes('#000000') && shades.includes('#ffffff'));
   assert.ok(shades.every((c) => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7)));
   for (const letter of LETTERS) assert.equal(pieceAppearance(letter).color, PIECES[letter].color);
-  for (const theme of THEMES.slice(3)) {
+  assert.equal(THEMES.at(-1).id, 'wood');
+  assert.ok(!THEMES.some((t) => t.id === 'rust'));
+  for (const theme of THEMES.filter((t) => !['rainbow', 'gray', 'wood'].includes(t.id))) {
     assert.equal(new Set(LETTERS.map((l) => pieceAppearance(l, theme.id).color)).size, 12, theme.name);
     if (theme.id !== 'denim') assert.ok(LETTERS.every((l) => pieceAppearance(l, theme.id).texture));
   }

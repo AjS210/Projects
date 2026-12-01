@@ -1,6 +1,6 @@
 # Piece theme textures
 
-All source images are Poly Haven textures released under [CC0](https://polyhaven.com/license), accessed via the CC0 GitHub mirrors below. They have been resized to 256 × 256 and compressed for use in PentoLog. Attribution is not required, but is supplied here.
+Except where noted below, source images are Poly Haven textures released under [CC0](https://polyhaven.com/license), accessed via the CC0 GitHub mirrors below. They have been resized to 256 × 256 and compressed for use in PentoLog. Attribution is not required, but is supplied here.
 
 | File | Source texture | Source repository |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ All source images are Poly Haven textures released under [CC0](https://polyhaven
 | `teak.jpg` | [teak_veneer](https://polyhaven.com/a/teak_veneer) | [polyhaven-textures-wood-3](https://github.com/zuujis-cc0/polyhaven-textures-wood-3/tree/main/teak_veneer/1k) |
 | `zebra.jpg` | [romantic_veneer](https://polyhaven.com/a/romantic_veneer) | [polyhaven-textures-wood-3](https://github.com/zuujis-cc0/polyhaven-textures-wood-3/tree/main/romantic_veneer/1k) |
 | `cocobolo.jpg` | [rosewood_veneer1](https://polyhaven.com/a/rosewood_veneer1) | [polyhaven-textures-wood-3](https://github.com/zuujis-cc0/polyhaven-textures-wood-3/tree/main/rosewood_veneer1/1k) |
+| `bloodwood.jpg` | Red-tinted, desaturated crop of [cherry_veneer](https://polyhaven.com/a/cherry_veneer), an approximation | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/cherry_veneer/1k) |
 | `denim.jpg` | [denim_fabric](https://polyhaven.com/a/denim_fabric) | [polyhaven-textures-textiles-and-leather](https://github.com/zuujis-cc0/polyhaven-textures-textiles-and-leather/tree/main/denim_fabric/1k) |
 | `cotton.jpg` | [cotton_jersey](https://polyhaven.com/a/cotton_jersey) | [polyhaven-textures-textiles-and-leather](https://github.com/zuujis-cc0/polyhaven-textures-textiles-and-leather/tree/main/cotton_jersey/1k) |
 | `leather.jpg` | [brown_leather](https://polyhaven.com/a/brown_leather) | [polyhaven-textures-textiles-and-leather](https://github.com/zuujis-cc0/polyhaven-textures-textiles-and-leather/tree/main/brown_leather/1k) |
@@ -27,3 +28,5 @@ All source images are Poly Haven textures released under [CC0](https://polyhaven
 | `paint.jpg` | [blue_painted_planks](https://polyhaven.com/a/blue_painted_planks) | [polyhaven-textures-wood](https://github.com/zuujis-cc0/polyhaven-textures-wood/tree/main/blue_painted_planks/1k) |
 
 The Oak, Maple, Walnut, Cherry, Bamboo and Teak choices use photographs labeled as those species. Mahogany, Spruce, Redwood, Ebony, Zebra and Cocobolo are visual approximations using sapele, pine, cedar, black veneer, figured veneer and rosewood respectively; the app identifies these substitutions when selected.
+
+`purpleheart.jpg` is cropped and resized from [Purpleheart wood.jpg](https://commons.wikimedia.org/wiki/File:Purpleheart_wood.jpg) by [Abarmot](https://commons.wikimedia.org/wiki/User:Abarmot), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). It depicts Purpleheart (Peltogyne spp.). Bloodwood is an approximation using red-tinted cherry, not a photograph of Bloodwood.
