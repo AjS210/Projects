@@ -161,3 +161,16 @@ test('piece themes have eleven choices, distinct gray shades, and valid wood spe
   assert.equal(pieceAppearance('F', 'unknown', 'oak').color, PIECES.F.color);
   assert.equal(pieceAppearance('F', 'wood', 'unknown').texture, 'oak');
 });
+
+// Keep the Bloodwood approximation saturated and deep, rather than pale pink.
+test('bloodwood texture retains a deep red-orange appearance', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const jpeg = (await import('jpeg-js')).default;
+  const { data, width, height } = jpeg.decode(await readFile(new URL('../public/textures/bloodwood.jpg', import.meta.url)), { useTArray: true });
+  const sums = [0, 0, 0];
+  for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sums[c] += data[i + c];
+  const [red, green, blue] = sums.map((n) => n / (width * height));
+  assert.ok(red > 90 && red < 170);
+  assert.ok(green < 55 && blue < 45);
+  assert.ok(red > green * 3 && green > blue);
+});
