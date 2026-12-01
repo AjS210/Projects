@@ -1,5 +1,7 @@
 import React from 'react';
 import { Settings2 } from 'lucide-react';
+import { THEMES, WOODS, pieceAppearance, woodById } from '../core/themes.js';
+import { LETTERS } from '../core/puzzle.js';
 
 export function Settings({ settings, onChange }) {
   const options = [
@@ -12,6 +14,33 @@ export function Settings({ settings, onChange }) {
       <div className="panel-heading"><div className="section-title"><span className="heading-icon"><Settings2 size={18} /></span><h1 id="settings-title">Settings</h1></div></div>
       <p className="settings-intro">Preferences are saved on this device.</p>
       <div className="settings-list">
+        <fieldset className="theme-card">
+          <legend>Themes</legend>
+          <p>Choose a look for your gameboard pieces. Your games and collection stay the same.</p>
+          <div className="theme-options">
+            {THEMES.map((theme) => (
+              <div className={`theme-option ${settings.theme === theme.id ? 'is-selected' : ''}`} key={theme.id}>
+                <label className="theme-choice">
+                  <input type="radio" name="piece-theme" value={theme.id} checked={settings.theme === theme.id} onChange={() => onChange('theme', theme.id)} />
+                  <span className="theme-label"><strong>{theme.name}</strong>
+                    <span className="theme-swatches" aria-hidden="true">{LETTERS.map((letter) => {
+                      const appearance = pieceAppearance(letter, theme.id, settings.wood);
+                      return <i key={letter} style={{ backgroundColor: appearance.color, backgroundImage: appearance.texture ? `linear-gradient(${theme.id === 'wood' ? 'transparent, transparent' : `${appearance.color}aa, ${appearance.color}aa`}), url('${import.meta.env.BASE_URL}textures/${appearance.texture}.jpg')` : undefined }} />;
+                    })}</span>
+                  </span>
+                </label>
+                {theme.id === 'wood' && <div className="wood-select">
+                  <label htmlFor="wood-species">Wood species</label>
+                  <select id="wood-species" value={settings.wood} onChange={(e) => onChange('wood', e.target.value, { theme: 'wood' })}>
+                    {WOODS.map((wood) => <option value={wood.id} key={wood.id}>{wood.name}</option>)}
+                  </select>
+                </div>}
+              </div>
+            ))}
+          </div>
+          {settings.theme === 'wood' && woodById(settings.wood).approximation && <p className="wood-note">{woodById(settings.wood).name} is an approximation using {woodById(settings.wood).approximation} texture.</p>}
+          <p className="theme-credits">Textures adapted from <a href="https://polyhaven.com/" target="_blank" rel="noreferrer">Poly Haven</a> (CC0).</p>
+        </fieldset>
         {options.map(({ key, title, description }) => (
           <label className="setting-row" key={key}>
             <span><strong>{title}</strong><small>{description}</small></span>

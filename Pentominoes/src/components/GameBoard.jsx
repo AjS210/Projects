@@ -13,7 +13,8 @@ import {
   RotateCw,
   Undo2,
 } from 'lucide-react';
-import { LETTERS, PIECES, pointsFor } from '../core/puzzle.js';
+import { LETTERS, pointsFor } from '../core/puzzle.js';
+import { pieceAppearance } from '../core/themes.js';
 import { getBoard } from '../core/boards.js';
 import { FramePicker } from './FramePicker.jsx';
 import {
@@ -66,17 +67,17 @@ const transforms = [
 ];
 const rowLabel = (y) => String.fromCharCode(65 + y);
 const locationName = (x, y) => `${rowLabel(y)}${x + 1}`;
-function TrayPiece({ letter, points }) {
+function TrayPiece({ letter, points, theme, wood }) {
   const [x, y] = handleSquare(points);
   return (
     <>
-      <Blocks letter={letter} points={points} unit={UNIT} />
-      <circle cx={(x + 0.5) * UNIT} cy={(y + 0.5) * UNIT} r="1.1" fill={PIECES[letter].ink} />
+      <Blocks letter={letter} points={points} unit={UNIT} theme={theme} wood={wood} />
+      <circle cx={(x + 0.5) * UNIT} cy={(y + 0.5) * UNIT} r="1.1" fill={pieceAppearance(letter, theme, wood).ink} />
     </>
   );
 }
 
-function DragGhost({ points, preview, container, rotated }) {
+function DragGhost({ points, preview, container, rotated, theme, wood }) {
   const [w, h] = sizeOf(points);
   return createPortal(
     <div className="game-drag-layer" aria-hidden="true">
@@ -90,7 +91,7 @@ function DragGhost({ points, preview, container, rotated }) {
         }}
         viewBox={`0 0 ${(rotated ? h : w) * UNIT} ${(rotated ? w : h) * UNIT}`}
       >
-        <g transform={rotated ? `translate(${h * UNIT} 0) rotate(90)` : undefined}><Blocks letter={preview.letter} points={points} unit={UNIT} gridLines={false} /></g>
+        <g transform={rotated ? `translate(${h * UNIT} 0) rotate(90)` : undefined}><Blocks letter={preview.letter} points={points} unit={UNIT} gridLines={false} theme={theme} wood={wood} /></g>
       </svg>
     </div>,
     container ?? document.body,
@@ -387,7 +388,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                     opacity={preview?.letter === l ? 0 : 1}
                     transform={`translate(${pieces[l].at[0] * UNIT} ${pieces[l].at[1] * UNIT})`}
                   >
-                    <Blocks letter={l} points={pieces[l].points} unit={UNIT} gridLines={false} />
+                    <Blocks letter={l} points={pieces[l].points} unit={UNIT} gridLines={false} theme={settings.theme} wood={settings.wood} />
                   </g>
                 ))}
                 </g>
@@ -497,7 +498,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
                   {at && <Check size={12} className="tray-check" />}
                   <svg aria-hidden="true" viewBox="0 0 44 44">
                     <g transform={`translate(${(44 - w * UNIT) / 2} ${(44 - h * UNIT) / 2})`}>
-                      <TrayPiece letter={l} points={points} />
+                      <TrayPiece letter={l} points={points} theme={settings.theme} wood={settings.wood} />
                     </g>
                   </svg>
                 </button>
@@ -510,7 +511,7 @@ export function GameBoard({ game, onChange, onSwitchFrame, collection, onSave, o
       {complete && (
         <SolutionResult cells={cells} boardId={board.id} collection={collection} onSave={onSave} onView={onView} />
       )}
-      {preview && <DragGhost points={pieces[preview.letter].points} rotated={rotated} preview={preview} container={fullscreen || expanded ? panel.current : null} />}
+      {preview && <DragGhost points={pieces[preview.letter].points} rotated={rotated} preview={preview} theme={settings.theme} wood={settings.wood} container={fullscreen || expanded ? panel.current : null} />}
       {boardPicker && (
         <FramePicker current={board.id} description="Each frame keeps its most recent game. Choose a frame to resume it."
           onClose={() => setBoardPicker(false)} onChoose={(id) => {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPhone } from './site.js';
 import { DRAFT_KEY } from '../../src/core/gameDraft.js';
-import { SETTINGS_KEY } from '../../src/core/settings.js';
+import { DEFAULT_SETTINGS, SETTINGS_KEY } from '../../src/core/settings.js';
 import { turnPiece } from '../../src/core/game.js';
 
 const center = async (loc) => { const r = await loc.boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
@@ -67,7 +67,7 @@ test('settings persist, independently control gestures and buttons, and protect 
   assert.deepEqual(await draft(), turnPiece(before, 'F', 'rotate'), 'gestures still work when buttons hidden');
   await settingsLink.tap();
   await touch.uncheck();
-  assert.deepEqual(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY), { touchControls: false, buttonControls: false, showXPositions: false });
+  assert.deepEqual(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY), { ...DEFAULT_SETTINGS, touchControls: false, buttonControls: false, showXPositions: false });
   await page.getByRole('link', { name: 'Collection', exact: true }).tap();
   await page.getByText('X-piece groups', { exact: true }).tap();
   assert.equal(await page.locator('.x-group-options .x-position').count(), 0);
@@ -94,4 +94,79 @@ test('settings persist, independently control gestures and buttons, and protect 
   await settingsLink.tap(); await xpositions.uncheck();
   await page.reload();
   assert.ok(!(await xpositions.isChecked()));
+});
+
+test('all piece themes, wood species, previews and drag art persist without changing the game', async (t) => {
+  const { THEMES, WOODS } = await import('../../src/core/themes.js');
+  const page = await openPhone(t);
+  const game = page.getByRole('region', { name: 'Game board', exact: true });
+  const settingsLink = page.getByRole('link', { name: 'Settings', exact: true });
+  const tile = (letter) => game.getByRole('button', { name: new RegExp(`^${letter} piece,`) });
+  await tile('F').click();
+  const draft = await page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY);
+  await settingsLink.click();
+  const themes = page.getByRole('group', { name: 'Themes' });
+  await themes.waitFor();
+  assert.equal(await themes.getByRole('radio').count(), 12);
+  assert.ok(await themes.getByRole('radio', { name: 'Default Rainbow Pieces' }).isChecked());
+  assert.ok((await themes.boundingBox()).y < (await page.getByRole('switch', { name: 'Touch controls' }).boundingBox()).y);
+  const species = themes.getByLabel('Wood species');
+  assert.deepEqual(await species.locator('option').allTextContents(), WOODS.map((w) => w.name));
+  for (const theme of THEMES) {
+    await themes.getByRole('radio', { name: theme.name, exact: true }).check();
+    const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY);
+    assert.equal(stored?.theme ?? 'rainbow', theme.id);
+    await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+    await game.waitFor();
+    assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY), draft, `${theme.name}: draft unchanged`);
+    const traySvg = tile('I').locator('svg');
+    const boardSvg = game.locator('.field-piece[data-letter="F"]');
+    if (theme.id === 'rainbow' || theme.id === 'gray') {
+      assert.equal(await traySvg.locator('pattern').count(), 0);
+      assert.equal(await boardSvg.locator('pattern').count(), 0);
+      if (theme.id === 'gray') {
+        const colors = await game.locator('.tray-piece > svg:not(.tray-check)').evaluateAll((els) => els.map((el) => el.querySelector('rect').getAttribute('fill')));
+        assert.equal(new Set(colors).size, 12);
+        assert.ok(colors.includes('#000000') && colors.includes('#ffffff'));
+      }
+    } else {
+      const expected = theme.id === 'wood' ? 'oak' : theme.texture;
+      for (const svg of [traySvg, boardSvg]) {
+        const image = svg.locator('pattern image');
+        assert.match(await image.getAttribute('href'), new RegExp(`/textures/${expected}\\.jpg$`));
+        assert.equal((await page.request.get(new URL(await image.getAttribute('href'), page.url()).href)).status(), 200);
+      }
+    }
+    await settingsLink.click();
+  }
+  for (const wood of WOODS) {
+    await species.selectOption(wood.id);
+    assert.ok(await themes.getByRole('radio', { name: 'Wood-grain Pieces' }).isChecked());
+    assert.equal((await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETTINGS_KEY)).wood, wood.id);
+    if (wood.approximation) assert.match(await themes.locator('.wood-note').innerText(), /approximation/);
+    await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+    await game.waitFor();
+    const img = game.locator('.field-piece[data-letter="F"] pattern image');
+    assert.match(await img.getAttribute('href'), new RegExp(`/textures/${wood.id}\\.jpg$`));
+    assert.equal((await page.request.get(new URL(await img.getAttribute('href'), page.url()).href)).status(), 200);
+    await settingsLink.click();
+  }
+  await page.reload();
+  assert.equal(await species.inputValue(), 'cocobolo');
+  assert.ok(await themes.getByRole('radio', { name: 'Wood-grain Pieces' }).isChecked());
+  await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+  assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY), draft);
+  const from = await center(game.locator('[data-piece="F"]').first());
+  const to = await center(game.locator('[data-square="45"]'));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 3 });
+  const ghost = page.locator('.drag-ghost');
+  await ghost.waitFor();
+  assert.match(await ghost.locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
+  await page.mouse.up();
+  assert.equal(await game.locator('.field-piece[data-letter="F"]').count(), 1);
+  await game.locator('.frame-select').click();
+  await page.getByRole('dialog', { name: 'Choose a gameboard' }).getByRole('button', { name: '3×20 Frame', exact: true }).click();
+  assert.match(await tile('F').locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
+  await page.setViewportSize({ width: 844, height: 390 });
+  assert.match(await tile('F').locator('pattern image').getAttribute('href'), /\/textures\/cocobolo\.jpg$/);
 });

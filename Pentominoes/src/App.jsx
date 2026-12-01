@@ -309,8 +309,8 @@ export default function App() {
             onScan={() => go('workspace')}
           />
         ) : (
-          <Settings settings={settings} onChange={(key, value) => {
-            const next = { ...settings, [key]: value };
+          <Settings settings={settings} onChange={(key, value, extra = {}) => {
+            const next = { ...settings, ...extra, [key]: value };
             setSettings(next);
             writeSettings(next);
           }} />
