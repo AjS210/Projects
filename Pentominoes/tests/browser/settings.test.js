@@ -158,9 +158,9 @@ test('all piece themes, wood species, previews and drag art persist without chan
     }
     await settingsLink.click();
   }
-  await themes.getByRole('radio', { name: 'Wood Tones' }).check();
+  await themes.getByRole('radio', { name: 'Hardwoods' }).check();
   await page.reload();
-  assert.ok(await themes.getByRole('radio', { name: 'Wood Tones' }).isChecked());
+  assert.ok(await themes.getByRole('radio', { name: 'Hardwoods' }).isChecked());
   await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
   assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), DRAFT_KEY), draft);
   for (const [index, letter] of [...'FILNPTUVWXYZ'].entries()) {
@@ -190,7 +190,7 @@ test('lid textures stay attached to pieces in the tray, board and drag preview',
   const page = await openPhone(t);
   const game = page.getByRole('region', { name: 'Game board', exact: true });
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
-  await page.getByRole('radio', { name: 'Wood Tones' }).check();
+  await page.getByRole('radio', { name: 'Hardwoods' }).check();
   await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
   const tile = (letter) => game.getByRole('button', { name: new RegExp(`^${letter} piece,`) });
   const trayPattern = tile('F').locator('pattern');
@@ -231,7 +231,7 @@ test('ebony uses the updated content fingerprint in swatches, board, tray and dr
   let oldRequests = 0;
   await page.route(/\/textures\/wood-tone-ebony\.jpg$/, async (route) => { oldRequests++; await route.fulfill({ status: 404 }); });
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
-  await page.getByRole('radio', { name: 'Wood Tones' }).check();
+  await page.getByRole('radio', { name: 'Hardwoods' }).check();
   const swatch = page.locator('.theme-option-wood .theme-swatches i').first();
   assert.match(await swatch.evaluate((el) => getComputedStyle(el).backgroundImage), new RegExp(`wood-tone-ebony\\.jpg\\?v=${expected}`));
   await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
@@ -298,7 +298,7 @@ test('retired wood selection migrates and refreshed clay and ocean textures pers
   await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ theme: 'wood' })), SETTINGS_KEY);
   await page.reload();
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
-  assert.ok(await page.getByRole('radio', { name: 'Wood Tones' }).isChecked());
+  assert.ok(await page.getByRole('radio', { name: 'Hardwoods' }).isChecked());
   const game = page.getByRole('region', { name: 'Game board', exact: true });
   for (const [name, asset, opacity] of [['Desert Clay', 'clay-smooth', '0.38'], ['Ocean Stone', 'ocean-water', '0.42']]) {
     await page.getByRole('radio', { name, exact: true }).check();
@@ -330,7 +330,7 @@ test('retired wood selection migrates and refreshed clay and ocean textures pers
 
 test('replacement themes retain saved choices, fixed textures, and dark outlines through drag and rotation', async (t) => {
   const page = await openPhone(t);
-  for (const [id, name, texture] of [['garden', 'Mossy Garden', 'moss-garden'], ['mosaic', 'Stone', 'veined-stone-f'], ['paint', 'Pastel Woods', 'pastel-wood-f']]) {
+  for (const [id, name, texture] of [['garden', 'Mossy Garden', 'moss-garden'], ['metal', 'Metallic Alloy', 'metal-shine'], ['mosaic', 'Stone Tiles', 'veined-stone-f'], ['paint', 'Pastel Woods', 'pastel-wood-f']]) {
     await page.evaluate(([key, id]) => localStorage.setItem(key, JSON.stringify({ theme: id })), [SETTINGS_KEY, id]);
     await page.reload();
     await page.getByRole('link', { name: 'Settings', exact: true }).click();
@@ -359,5 +359,24 @@ test('replacement themes retain saved choices, fixed textures, and dark outlines
     await game.getByRole('button', { name: 'Rotate 90° right (clockwise)' }).click();
     assert.notEqual(await board.locator('pattern').getAttribute('patternTransform'), initial);
     await game.getByRole('button', { name: /Return to tray/ }).click();
+  }
+});
+
+test('revised materials use current texture fingerprints in swatches and preserve saved theme IDs', async (t) => {
+  const { createHash } = await import('node:crypto');
+  const { readFile } = await import('node:fs/promises');
+  const page = await openPhone(t);
+  for (const [id, name, asset] of [['garden', 'Mossy Garden', 'moss-garden'], ['metal', 'Metallic Alloy', 'metal-shine'], ['mosaic', 'Stone Tiles', 'veined-stone-f'], ['paint', 'Pastel Woods', 'pastel-wood-f'], ['wood-tones', 'Hardwoods', 'wood-tone-ebony']]) {
+    await page.evaluate(([key, id]) => localStorage.setItem(key, JSON.stringify({ theme: id })), [SETTINGS_KEY, id]);
+    await page.reload();
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    const radio = page.getByRole('radio', { name, exact: true });
+    assert.ok(await radio.isChecked());
+    const hash = createHash('sha256').update(await readFile(new URL(`../../public/textures/${asset}.jpg`, import.meta.url))).digest('hex').slice(0, 16);
+    const background = await radio.locator('xpath=ancestor::label').locator('.theme-swatches i').first().evaluate((el) => getComputedStyle(el).backgroundImage);
+    assert.ok(background.includes(`${asset}.jpg?v=${hash}`), `${name} swatch uses current image`);
+    await page.getByRole('link', { name: 'Gameboard', exact: true }).click();
+    const tray = page.getByRole('region', { name: 'Game board', exact: true }).getByRole('button', { name: /^F piece,/ });
+    assert.ok((await tray.locator('pattern image').getAttribute('href')).endsWith(`${asset}.jpg?v=${hash}`));
   }
 });
