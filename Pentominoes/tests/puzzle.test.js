@@ -151,8 +151,11 @@ test('piece themes have twelve choices, distinct gray shades, and valid wood spe
   for (const letter of LETTERS) assert.equal(pieceAppearance(letter).color, PIECES[letter].color);
   for (const theme of THEMES.slice(3)) {
     assert.equal(new Set(LETTERS.map((l) => pieceAppearance(l, theme.id).color)).size, 12, theme.name);
-    assert.ok(LETTERS.every((l) => pieceAppearance(l, theme.id).texture));
+    if (theme.id !== 'denim') assert.ok(LETTERS.every((l) => pieceAppearance(l, theme.id).texture));
   }
+  const fallingwater = THEMES.find((t) => t.id === 'denim');
+  assert.equal(fallingwater.name, 'Fallingwater');
+  assert.deepEqual(LETTERS.map((l) => pieceAppearance(l, 'denim').color), ['#c8bca2','#d0caba','#a38f84','#d1bd98','#deb468','#63574b','#75403a','#5d573d','#5f666c','#aa353d','#334e6b','#4e6839']);
   assert.equal(pieceAppearance('F', 'unknown', 'oak').color, PIECES.F.color);
   assert.equal(pieceAppearance('F', 'wood', 'unknown').texture, 'oak');
 });
