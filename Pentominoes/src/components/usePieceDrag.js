@@ -4,12 +4,14 @@ import { boardOrigin, sizeOf } from '../core/game.js';
 
 const inside = (r, x, y) => x >= r.left && x < r.right && y >= r.top && y < r.bottom;
 
-// Split landscape trays use display: contents. Treat each six-card bank as
-// a drop region, including its gaps, without accepting the board between them.
+// Trays laid out with display: contents have no box of their own. Treat each
+// six-card group as a drop region, including gaps without covering the board.
 function overTray(tray, x, y) {
   if (getComputedStyle(tray).display !== 'contents') return inside(tray.getBoundingClientRect(), x, y);
   const cards = [...tray.querySelectorAll('.tray-piece')];
-  return [cards.slice(0, 6), cards.slice(6)].some((bank) => {
+  const plane = tray.closest('.game-panel')?.querySelector('.game-plane')?.getBoundingClientRect();
+  const allOnLeft = plane && cards.every((card) => card.getBoundingClientRect().right <= plane.left);
+  return (allOnLeft ? [cards] : [cards.slice(0, 6), cards.slice(6)]).some((bank) => {
     if (!bank.length) return false;
     const rects = bank.map((card) => card.getBoundingClientRect());
     return inside({ left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)), top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)) }, x, y);
