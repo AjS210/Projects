@@ -41,7 +41,7 @@ function readSavedState() {
     if (saved && typeof saved.rawList === 'string') {
       return {
         rawList: saved.rawList,
-        blockCount: Math.min(16, Math.max(6, Number(saved.blockCount) || 9)),
+        blockCount: Math.min(20, Math.max(6, Number(saved.blockCount) || 9)),
         title: typeof saved.title === 'string' ? saved.title : 'Custom mix',
         kind: typeof saved.kind === 'string' ? saved.kind : 'YOUR LIST',
       };
@@ -138,7 +138,7 @@ function PaletteCanvas({ blocks, columns, title, kind, totalMatches, blockCount,
   return (
     <section className="panel palette-panel" aria-labelledby="palette-heading">
       <div className="palette-panel__topline">
-        <span className="section-index"><span>01</span> YOUR PALETTE</span>
+        <span className="section-index"><span>02</span> YOUR PALETTE</span>
         <span className="palette-kind"><span className="pulse-dot" />{kind}</span>
       </div>
       <div className="palette-panel__heading-row">
@@ -200,12 +200,12 @@ function PaletteCanvas({ blocks, columns, title, kind, totalMatches, blockCount,
 }
 
 function PaletteSize({ value, onChange, matchCount, visibleCount }) {
-  const progress = ((value - 6) / 10) * 100;
+  const progress = ((value - 6) / 14) * 100;
   return (
     <section className="panel size-panel" aria-labelledby="size-heading">
       <div className="panel-heading-row">
         <div>
-          <span className="section-index"><span>02</span> PALETTE SIZE</span>
+          <span className="section-index"><span>01</span> PALETTE SIZE</span>
           <h2 id="size-heading">Set your block count</h2>
         </div>
         <div className="size-value" aria-live="polite">
@@ -218,14 +218,14 @@ function PaletteSize({ value, onChange, matchCount, visibleCount }) {
         <input
           type="range"
           min="6"
-          max="16"
+          max="20"
           step="1"
           value={value}
-          aria-label="Number of blocks in the palette, from 6 to 16"
+          aria-label="Number of blocks in the palette, from 6 to 20"
           style={{ '--range-progress': `${progress}%` }}
           onChange={(event) => onChange(Number(event.target.value))}
         />
-        <span>16</span>
+        <span>20</span>
       </div>
       <div className="size-footnote">
         <span>Showing <strong>{visibleCount}</strong> of <strong>{value}</strong> selected</span>
@@ -422,12 +422,14 @@ function LibraryBlock({ block, isAdded, onAdd }) {
       disabled={isAdded}
       aria-label={isAdded ? `${formatBlockName(block.id)} is already in your list` : `Add ${formatBlockName(block.id)} to your list`}
     >
-      <span className="library-block__art"><BlockArt block={block} /></span>
+      <span className="library-block__visual">
+        <BlockArt block={block} />
+        <span className="library-block__action">{isAdded ? <Check size={15} /> : <Plus size={16} />}</span>
+      </span>
       <span className="library-block__details">
         <strong>{formatBlockName(block.id)}</strong>
         <code>{block.id}</code>
       </span>
-      <span className="library-block__action">{isAdded ? <Check size={15} /> : <Plus size={16} />}</span>
     </button>
   );
 }
@@ -630,21 +632,9 @@ export default function App() {
     <div className="app-shell" id="top">
       <Header onReset={resetPalette} />
       <main className="page-content">
-        <section className="intro" aria-labelledby="main-heading">
-          <div className="intro__copy">
-            <span className="eyebrow"><span className="eyebrow-mark"><Leaf size={13} /></span> VANILLA TEXTURES, BETTER MIXES</span>
-            <h1 id="main-heading">Build a world<br /><em>one palette</em> at a time.</h1>
-            <p>Make a tight block palette from a mood, a pasted list, or the vanilla block index. Every swatch is a real default-pack texture.</p>
-          </div>
-          <div className="intro-stamp" aria-hidden="true">
-            <span className="intro-stamp__ring">FIELD NOTES · JAVA 26.1 · FIELD NOTES · JAVA 26.1 ·</span>
-            <Box size={28} strokeWidth={1.3} />
-            <span className="intro-stamp__caption">NO API<br />NO SETUP</span>
-          </div>
-        </section>
-
         <section className="workbench" aria-label="Palette workspace">
           <div className="workbench__main">
+            <PaletteSize value={blockCount} onChange={setBlockCount} matchCount={parsed.recognized.length} visibleCount={blocks.length} />
             <PaletteCanvas
               blocks={blocks}
               columns={columns}
@@ -659,7 +649,6 @@ export default function App() {
             />
           </div>
           <aside className="workbench__tools" aria-label="Palette controls">
-            <PaletteSize value={blockCount} onChange={setBlockCount} matchCount={parsed.recognized.length} visibleCount={blocks.length} />
             <PromptPanel
               prompt={prompt}
               setPrompt={(value) => { setPrompt(value); if (promptNote) setPromptNote(''); }}

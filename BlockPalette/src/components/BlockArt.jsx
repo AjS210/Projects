@@ -60,7 +60,7 @@ function TextureImage({ texture, filterId, ...props }) {
 
 export default function BlockArt({ block, className = '' }) {
   const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const texture = block.top;
+  const frontTexture = block.left;
   const imageFilter = `texture-tint-${block.id}-${instanceId}`;
 
   return (
@@ -70,10 +70,10 @@ export default function BlockArt({ block, className = '' }) {
       aria-hidden="true"
       focusable="false"
     >
-      <defs><TintFilter id={imageFilter} texture={texture} /></defs>
+      <defs><TintFilter id={imageFilter} texture={frontTexture} /></defs>
       <TextureImage
-        texture={texture}
-        filterId={textureTint(texture) ? imageFilter : undefined}
+        texture={frontTexture}
+        filterId={textureTint(frontTexture) ? imageFilter : undefined}
         x="4"
         y="4"
         width="56"

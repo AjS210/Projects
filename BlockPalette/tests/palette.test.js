@@ -60,6 +60,7 @@ test('grid width stays compact and never exceeds six columns', () => {
   assert.equal(getGridColumns(6), 3);
   assert.equal(getGridColumns(9), 3);
   assert.equal(getGridColumns(16), 4);
+  assert.equal(getGridColumns(20), 5);
   assert.equal(getGridColumns(49), 6);
 });
 
@@ -97,23 +98,49 @@ test('flat block texture images provide both modern and legacy href attributes',
   assert.match(blockArtSource, /href=\{source\}\s+xlinkHref=\{source\}/);
 });
 
-test('block art displays only the top texture as a flat preview', () => {
-  assert.match(blockArtSource, /const texture = block\.top;/);
+test('block art displays each block front face as a flat texture', () => {
+  assert.match(blockArtSource, /const frontTexture = block\.left;/);
   assert.match(blockArtSource, /block-art--texture/);
-  assert.doesNotMatch(blockArtSource, /block\.(?:left|right)/);
+  assert.doesNotMatch(blockArtSource, /block\.(?:top|right)/);
   assert.doesNotMatch(blockArtSource, /clipPath/);
+  const catalogById = new Map(catalog.map((block) => [block.id, block]));
+  assert.equal(catalogById.get('grass_block').left, 'grass_block_side');
+  assert.equal(catalogById.get('vault').left, 'vault_front_off');
 });
 
-test('the block library stays compact and uses three columns on mobile', () => {
+test('the block finder mirrors palette tiles in a compact mobile grid', () => {
   assert.match(styleSource, /\.library-results \{[^}]*repeat\(auto-fill, minmax\(118px/);
   assert.match(styleSource, /@media \(max-width: 620px\)[\s\S]*?\.library-results \{[^}]*repeat\(3, minmax/);
+  assert.match(styleSource, /\.block-tile__visual, \.library-block__visual \{/);
   assert.match(styleSource, /\.library-block \{[\s\S]*?aspect-ratio: 5 \/ 6/);
+  assert.match(styleSource, /\.block-tile__name, \.library-block__details strong/);
+  assert.match(appSource, /library-block__visual">\s*<BlockArt block=\{block\} \/>/);
   assert.match(styleSource, /\.library-block__action \{[^}]*position: absolute/);
-  assert.match(appSource, /library-block__art"><BlockArt block=\{block\} \/>/);
 });
 
 test('mobile search controls do not keep the desktop flex-basis as empty vertical space', () => {
   assert.match(styleSource, /@media \(max-width: 900px\)[\s\S]*?\.library-search \{[^}]*flex: 0 0 auto;/);
+});
+
+test('the palette size card precedes the palette and the hero is removed', () => {
+  assert.ok(appSource.indexOf('<PaletteSize value={blockCount}') < appSource.indexOf('<PaletteCanvas'));
+  assert.doesNotMatch(appSource, /className="intro"/);
+});
+
+test('palette size supports 6 to 20 blocks and remains capped at six grid columns', () => {
+  const slider = appSource.match(/<input\s+type="range"[\s\S]*?\/>/)?.[0];
+  assert.ok(slider, 'expected a palette size slider');
+  assert.match(slider, /min="6"/);
+  assert.match(slider, /max="20"/);
+  assert.match(slider, /from 6 to 20/);
+  assert.match(appSource, /blockCount: Math\.min\(20,/);
+});
+
+test('small copy uses the same dark ink as panel headings', () => {
+  assert.match(styleSource, /--small-ink: #29382e/);
+  assert.match(styleSource, /\.app-shell :is\([\s\S]*?\.section-index[\s\S]*?\.library-block__details code[\s\S]*?\) \{ color: var\(--small-ink\); \}/);
+  assert.match(styleSource, /\.palette-empty h3,\s*\.palette-empty p/);
+  assert.match(styleSource, /\.prompt-examples__chips button,\s*\.suggestion-results__label > span/);
 });
 
 test('page and panel surfaces use a medium gray palette', () => {

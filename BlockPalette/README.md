@@ -4,7 +4,7 @@ Block Palette is an unofficial Minecraft palette maker. It uses bundled vanilla 
 
 ## Features
 
-- Adjust the visible palette size from **6 to 16**.
+- Adjust the visible palette size from **6 to 20**.
 - Pack blocks into a near-square grid (for example, six blocks use three columns and two rows); the grid never exceeds six columns.
 - Paste or drag in a plain-text list. Newlines, commas, and semicolons are accepted; `minecraft:` prefixes and block-state selectors are optional. Unknown names are called out, while stair, slab, fence, fence-gate, and wall variants are skipped.
 - Search the vanilla block index and add blocks directly to the list.
