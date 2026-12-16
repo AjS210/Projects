@@ -277,13 +277,12 @@ function PromptPanel({ prompt, setPrompt, suggestions, suggestionQuery, promptNo
         </div>
         <span className="local-badge"><Sparkles size={12} /> LOCAL</span>
       </div>
-      <p className="panel-description">A few words turn into curated block mixes. No AI, account, key, or network call.</p>
+      <p className="panel-description">Describe a place, style, or color to rank curated block mixes. No AI, account, key, or network call.</p>
       <form className="prompt-form" onSubmit={submit}>
         <label className="sr-only" htmlFor="palette-prompt">Describe a place, style, or color</label>
-        <input
+        <textarea
           id="palette-prompt"
-          type="text"
-          maxLength={100}
+          rows="3"
           placeholder="e.g. mossy cabin by a cold lake"
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
