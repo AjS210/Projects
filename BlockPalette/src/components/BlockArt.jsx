@@ -85,9 +85,6 @@ export default function BlockArt({ block, className = '' }) {
   }
 
   const id = `${block.id}-${instanceId}`;
-  const topClip = `face-top-${id}`;
-  const leftClip = `face-left-${id}`;
-  const rightClip = `face-right-${id}`;
   const leftFilter = textureTint(block.left) ? `tint-left-${id}` : undefined;
   const rightFilter = textureTint(block.right) ? `tint-right-${id}` : undefined;
   const topFilter = textureTint(block.top) ? `tint-top-${id}` : undefined;
@@ -100,37 +97,26 @@ export default function BlockArt({ block, className = '' }) {
       focusable="false"
     >
       <defs>
-        <clipPath id={topClip} clipPathUnits="userSpaceOnUse">
-          <polygon points="14,23 36,12 58,23 36,34" />
-        </clipPath>
-        <clipPath id={leftClip} clipPathUnits="userSpaceOnUse">
-          <polygon points="14,23 36,34 36,58 14,47" />
-        </clipPath>
-        <clipPath id={rightClip} clipPathUnits="userSpaceOnUse">
-          <polygon points="36,34 58,23 58,47 36,58" />
-        </clipPath>
         <TintFilter id={`tint-left-${id}`} texture={block.left} />
         <TintFilter id={`tint-right-${id}`} texture={block.right} />
         <TintFilter id={`tint-top-${id}`} texture={block.top} />
       </defs>
       <ellipse cx="36" cy="57" rx="24" ry="6" fill="#253c31" opacity="0.09" />
+      {/* Each matrix maps a full 16×16 texture directly onto its cube face. */}
       <TextureImage
         texture={block.left}
         filterId={leftFilter}
         transform="matrix(1.375 0.6875 0 1.5 14 23)"
-        clipPath={`url(#${leftClip})`}
       />
       <TextureImage
         texture={block.right}
         filterId={rightFilter}
         transform="matrix(1.375 -0.6875 0 1.5 36 34)"
-        clipPath={`url(#${rightClip})`}
       />
       <TextureImage
         texture={block.top}
         filterId={topFilter}
         transform="matrix(1.375 -0.6875 1.375 0.6875 14 23)"
-        clipPath={`url(#${topClip})`}
       />
       <path d="M14 23 36 12 58 23 58 47 36 58 14 47Z" fill="none" stroke="#17291f" strokeOpacity=".17" strokeWidth=".8" />
       <path d="M14 23 36 34 58 23M36 34v24" fill="none" stroke="#17291f" strokeOpacity=".16" strokeWidth=".7" />

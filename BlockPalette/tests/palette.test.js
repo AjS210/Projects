@@ -97,6 +97,10 @@ test('SVG texture images provide both modern and legacy href attributes', () => 
   assert.match(blockArtSource, /href=\{imageSource\}\s+xlinkHref=\{imageSource\}/);
 });
 
+test('transformed cube faces are not clipped in the texture image coordinate space', () => {
+  assert.doesNotMatch(blockArtSource, /clipPath/);
+});
+
 test('the GitHub Pages build roots assets under the BlockPalette URL', () => {
   assert.match(packageConfig.scripts['build:pages'], /--base=\/Projects\/BlockPalette\//);
 });
