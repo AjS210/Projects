@@ -422,7 +422,7 @@ function LibraryBlock({ block, isAdded, onAdd }) {
       disabled={isAdded}
       aria-label={isAdded ? `${formatBlockName(block.id)} is already in your list` : `Add ${formatBlockName(block.id)} to your list`}
     >
-      <span className="library-block__art"><BlockArt block={block} className="block-art--small" /></span>
+      <span className="library-block__art"><BlockArt block={block} /></span>
       <span className="library-block__details">
         <strong>{formatBlockName(block.id)}</strong>
         <code>{block.id}</code>

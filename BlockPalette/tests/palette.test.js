@@ -104,15 +104,21 @@ test('block art displays only the top texture as a flat preview', () => {
   assert.doesNotMatch(blockArtSource, /clipPath/);
 });
 
-test('the block library stays in a compact multi-column grid on mobile', () => {
+test('the block library stays compact and uses three columns on mobile', () => {
   assert.match(styleSource, /\.library-results \{[^}]*repeat\(auto-fill, minmax\(118px/);
-  assert.doesNotMatch(styleSource, /\.library-results \{[^}]*repeat\(1, minmax/);
+  assert.match(styleSource, /@media \(max-width: 620px\)[\s\S]*?\.library-results \{[^}]*repeat\(3, minmax/);
   assert.match(styleSource, /\.library-block \{[\s\S]*?aspect-ratio: 5 \/ 6/);
+  assert.match(styleSource, /\.library-block__action \{[^}]*position: absolute/);
+  assert.match(appSource, /library-block__art"><BlockArt block=\{block\} \/>/);
+});
+
+test('mobile search controls do not keep the desktop flex-basis as empty vertical space', () => {
+  assert.match(styleSource, /@media \(max-width: 900px\)[\s\S]*?\.library-search \{[^}]*flex: 0 0 auto;/);
 });
 
 test('page and panel surfaces use a medium gray palette', () => {
   assert.match(styleSource, /--page: #85898b/);
-  assert.match(styleSource, /--paper: #c6c9ca/);
+  assert.match(styleSource, /--paper: #979b9c/);
 });
 
 test('the GitHub Pages build roots assets under the BlockPalette URL', () => {
