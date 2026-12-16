@@ -8,7 +8,7 @@ Block Palette is an unofficial Minecraft palette maker. It uses bundled vanilla 
 - Pack blocks into a near-square grid (for example, six blocks use three columns and two rows); the grid never exceeds six columns.
 - Paste or drag in a plain-text list. Newlines, commas, and semicolons are accepted; `minecraft:` prefixes and block-state selectors are optional. Unknown names are called out, while stair, slab, fence, fence-gate, and wall variants are skipped.
 - Search the vanilla block index and add blocks directly to the list.
-- Describe a build in a few words to rank curated local themes. Prompt matching runs in the browser and makes no AI/API request.
+- Describe a build in an unrestricted, multiline prompt to rank curated local themes. Prompt matching runs in the browser and makes no AI/API request.
 - Copy visible block IDs or export them as a `.txt` file. The current list and size are saved in local browser storage.
 
 ## Run locally
@@ -31,7 +31,7 @@ For the repository's GitHub Pages folder, run:
 npm run build:pages
 ```
 
-That command writes the static app to `../docs/BlockPalette/`.
+That command writes the static app to `../docs/BlockPalette/` and targets `/Projects/BlockPalette/` for its public asset URLs.
 
 ## Vanilla texture files
 

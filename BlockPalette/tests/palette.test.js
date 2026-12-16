@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import catalog from '../src/data/catalog.json' with { type: 'json' };
+import packageConfig from '../package.json' with { type: 'json' };
 import { PRESET_PALETTES } from '../src/data/palettes.js';
 import { formatBlockName, getGridColumns, normalizeBlockId, parseBlockList, removeBlockFromList, suggestPalettes } from '../src/core/palette.js';
+
+const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+const blockArtSource = readFileSync(new URL('../src/components/BlockArt.jsx', import.meta.url), 'utf8');
 
 const fixture = [
   { id: 'stone' },
@@ -86,4 +90,20 @@ test('every catalog face points to a bundled texture file', () => {
       assert.ok(existsSync(resolve('public/textures', `${texture}.png`)), `${block.id} references missing texture ${texture}`);
     }
   }
+});
+
+test('SVG texture images provide both modern and legacy href attributes', () => {
+  assert.match(blockArtSource, /href=\{source\}\s+xlinkHref=\{source\}/);
+  assert.match(blockArtSource, /href=\{imageSource\}\s+xlinkHref=\{imageSource\}/);
+});
+
+test('the GitHub Pages build roots assets under the BlockPalette URL', () => {
+  assert.match(packageConfig.scripts['build:pages'], /--base=\/Projects\/BlockPalette\//);
+});
+
+test('prompt editor is multiline and has no character limit', () => {
+  const promptField = appSource.match(/<textarea\s+id="palette-prompt"[\s\S]*?\/>/)?.[0];
+  assert.ok(promptField, 'expected the prompt control to be a textarea');
+  assert.match(promptField, /rows="3"/);
+  assert.doesNotMatch(promptField, /maxLength\s*=/);
 });

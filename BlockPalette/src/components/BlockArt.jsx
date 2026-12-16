@@ -41,9 +41,11 @@ function TintFilter({ id, texture }) {
 }
 
 function TextureImage({ texture, filterId, ...props }) {
+  const source = textureUrl(texture);
   return (
     <image
-      href={textureUrl(texture)}
+      href={source}
+      xlinkHref={source}
       x="0"
       y="0"
       width="16"
@@ -60,13 +62,15 @@ export default function BlockArt({ block, className = '' }) {
   const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
   if (block.kind !== 'cube') {
+    const imageSource = textureUrl(block.top);
     const imageFilter = `tile-tint-${block.id}-${instanceId}`;
     return (
       <svg className={`block-art block-art--tile ${className}`} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
         <defs><TintFilter id={imageFilter} texture={block.top} /></defs>
         <rect x="3" y="3" width="58" height="58" rx="7" fill="#eef0e8" />
         <image
-          href={textureUrl(block.top)}
+          href={imageSource}
+          xlinkHref={imageSource}
           x="7"
           y="7"
           width="50"
