@@ -1,0 +1,85 @@
+export const PRESET_PALETTES = [
+  {
+    id: 'mossy-cabin',
+    name: 'Mossy cabin',
+    description: 'Soft moss, weathered timber, and cool old stone.',
+    keywords: ['moss', 'mossy', 'forest', 'woods', 'woodland', 'cabin', 'cottage', 'fern', 'lichen', 'overgrown', 'green'],
+    blocks: ['moss_block', 'mossy_cobblestone', 'oak_planks', 'spruce_planks', 'spruce_log', 'mossy_stone_bricks', 'rooted_dirt', 'podzol', 'oak_leaves', 'spruce_leaves', 'stone_bricks', 'coarse_dirt', 'cobblestone', 'dark_oak_planks', 'oak_log', 'azalea_leaves'],
+  },
+  {
+    id: 'sunbaked-outpost',
+    name: 'Sun-baked outpost',
+    description: 'Pale sandstone with a little terracotta heat.',
+    keywords: ['desert', 'dune', 'sand', 'sandstone', 'mesa', 'dry', 'arid', 'warm', 'orange', 'terracotta', 'adobe', 'sahara'],
+    blocks: ['smooth_sandstone', 'sandstone', 'cut_sandstone', 'chiseled_sandstone', 'red_sandstone', 'red_sand', 'terracotta', 'orange_terracotta', 'yellow_terracotta', 'acacia_planks', 'acacia_log', 'dead_bush', 'cactus', 'packed_mud', 'mud_bricks', 'brown_terracotta'],
+  },
+  {
+    id: 'bluewater-harbor',
+    name: 'Bluewater harbor',
+    description: 'Sea-glass blues, tide-washed stone, and deep teal.',
+    keywords: ['ocean', 'coast', 'coastal', 'beach', 'sea', 'water', 'nautical', 'harbor', 'coral', 'blue', 'teal', 'sail', 'island'],
+    blocks: ['prismarine', 'prismarine_bricks', 'dark_prismarine', 'sea_lantern', 'light_blue_concrete', 'cyan_terracotta', 'warped_planks', 'warped_stem', 'blue_ice', 'sand', 'gravel', 'tuff', 'stone_bricks', 'light_blue_glazed_terracotta', 'blue_concrete', 'cyan_concrete'],
+  },
+  {
+    id: 'frostline',
+    name: 'Frostline',
+    description: 'Snow-bright neutrals with a glacial blue edge.',
+    keywords: ['snow', 'ice', 'winter', 'frozen', 'tundra', 'alpine', 'glacier', 'white', 'cold', 'frost', 'mountain'],
+    blocks: ['snow_block', 'packed_ice', 'blue_ice', 'powder_snow', 'calcite', 'quartz_block', 'white_concrete', 'light_blue_concrete', 'snow', 'spruce_planks', 'stripped_spruce_log', 'ice', 'polished_diorite', 'light_gray_concrete', 'white_terracotta', 'deepslate_tiles'],
+  },
+  {
+    id: 'cherry-courtyard',
+    name: 'Cherry courtyard',
+    description: 'Blossom pink, warm timber, and quiet pale stone.',
+    keywords: ['cherry', 'pink', 'sakura', 'blossom', 'garden', 'pastel', 'spring', 'romantic', 'cute', 'flowering'],
+    blocks: ['cherry_planks', 'cherry_log', 'cherry_leaves', 'pink_terracotta', 'pink_concrete', 'white_terracotta', 'white_concrete', 'calcite', 'quartz_block', 'smooth_quartz', 'moss_block', 'mossy_stone_bricks', 'stripped_cherry_log', 'pink_wool', 'flowering_azalea_leaves', 'azalea_leaves'],
+  },
+  {
+    id: 'basalt-furnace',
+    name: 'Basalt furnace',
+    description: 'Blackstone, ember red, and molten highlights.',
+    keywords: ['nether', 'hell', 'lava', 'crimson', 'infernal', 'forge', 'red', 'black', 'volcanic', 'fiery', 'dark', 'demon'],
+    blocks: ['netherrack', 'red_nether_bricks', 'blackstone', 'polished_blackstone_bricks', 'basalt', 'smooth_basalt', 'soul_sand', 'magma_block', 'crimson_nylium', 'crimson_stem', 'crimson_planks', 'shroomlight', 'glowstone', 'obsidian', 'warped_nylium', 'crying_obsidian'],
+  },
+  {
+    id: 'deep-slate-mine',
+    name: 'Deep-slate mine',
+    description: 'Layered dark stone, ore flecks, and amethyst glow.',
+    keywords: ['cave', 'underground', 'deep', 'mine', 'mining', 'amethyst', 'sculk', 'cavern', 'stone', 'geode', 'ore'],
+    blocks: ['deepslate', 'cobbled_deepslate', 'polished_deepslate', 'deepslate_bricks', 'deepslate_tiles', 'tuff', 'tuff_bricks', 'calcite', 'amethyst_block', 'budding_amethyst', 'coal_ore', 'iron_ore', 'copper_ore', 'redstone_ore', 'obsidian', 'stone'],
+  },
+  {
+    id: 'quiet-modern',
+    name: 'Quiet modernist',
+    description: 'Clean concrete, fine-grained stone, and spare glass.',
+    keywords: ['modern', 'city', 'minimal', 'white', 'gray', 'grey', 'concrete', 'urban', 'sleek', 'modernist', 'apartment', 'clean'],
+    blocks: ['quartz_block', 'smooth_quartz', 'calcite', 'white_concrete', 'light_gray_concrete', 'gray_concrete', 'black_concrete', 'iron_block', 'glass', 'tinted_glass', 'stone', 'polished_andesite', 'smooth_stone', 'light_gray_terracotta', 'blackstone', 'white_glazed_terracotta'],
+  },
+  {
+    id: 'autumn-lodge',
+    name: 'Autumn lodge',
+    description: 'Harvest gold, russet earth, and deep brown wood.',
+    keywords: ['autumn', 'fall', 'harvest', 'orange', 'red', 'rustic', 'cozy', 'pumpkin', 'farm', 'golden', 'brown', 'woodland'],
+    blocks: ['orange_terracotta', 'red_terracotta', 'brown_terracotta', 'yellow_terracotta', 'oak_planks', 'dark_oak_planks', 'spruce_planks', 'mangrove_planks', 'hay_block', 'pumpkin', 'carved_pumpkin', 'coarse_dirt', 'podzol', 'mossy_cobblestone', 'red_nether_bricks', 'bricks'],
+  },
+  {
+    id: 'jungle-ruins',
+    name: 'Jungle ruins',
+    description: 'Rainforest greens, bamboo, and moss-soft brickwork.',
+    keywords: ['jungle', 'tropical', 'rainforest', 'temple', 'ruins', 'vine', 'bamboo', 'overgrown', 'lush', 'ancient'],
+    blocks: ['jungle_planks', 'jungle_log', 'jungle_leaves', 'bamboo_planks', 'bamboo_mosaic', 'moss_block', 'mossy_stone_bricks', 'mossy_cobblestone', 'mud_bricks', 'mud', 'rooted_dirt', 'stone_bricks', 'chiseled_stone_bricks', 'cobblestone', 'brown_mushroom_block', 'vine'],
+  },
+  {
+    id: 'field-notes',
+    name: 'Field notes',
+    description: 'A balanced starter mix when your idea is still taking shape.',
+    keywords: ['balanced', 'starter', 'natural', 'village', 'building', 'build', 'general', 'neutral'],
+    blocks: ['stone_bricks', 'oak_planks', 'cobblestone', 'spruce_planks', 'dirt', 'sandstone', 'mossy_cobblestone', 'glass', 'bricks', 'stone', 'oak_log', 'white_concrete', 'granite', 'birch_planks', 'moss_block', 'andesite'],
+  },
+];
+
+export const PROMPT_EXAMPLES = [
+  'mossy cabin',
+  'sunset desert',
+  'frozen harbor',
+];
