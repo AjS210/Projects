@@ -60,66 +60,25 @@ function TextureImage({ texture, filterId, ...props }) {
 
 export default function BlockArt({ block, className = '' }) {
   const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-
-  if (block.kind !== 'cube') {
-    const imageSource = textureUrl(block.top);
-    const imageFilter = `tile-tint-${block.id}-${instanceId}`;
-    return (
-      <svg className={`block-art block-art--tile ${className}`} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <defs><TintFilter id={imageFilter} texture={block.top} /></defs>
-        <rect x="3" y="3" width="58" height="58" rx="7" fill="#eef0e8" />
-        <image
-          href={imageSource}
-          xlinkHref={imageSource}
-          x="7"
-          y="7"
-          width="50"
-          height="50"
-          preserveAspectRatio="none"
-          imageRendering="pixelated"
-          filter={textureTint(block.top) ? `url(#${imageFilter})` : undefined}
-        />
-        <rect x="3.5" y="3.5" width="57" height="57" rx="7" fill="none" stroke="#314433" strokeOpacity=".1" />
-      </svg>
-    );
-  }
-
-  const id = `${block.id}-${instanceId}`;
-  const leftFilter = textureTint(block.left) ? `tint-left-${id}` : undefined;
-  const rightFilter = textureTint(block.right) ? `tint-right-${id}` : undefined;
-  const topFilter = textureTint(block.top) ? `tint-top-${id}` : undefined;
+  const texture = block.top;
+  const imageFilter = `texture-tint-${block.id}-${instanceId}`;
 
   return (
     <svg
-      className={`block-art block-art--cube ${className}`}
-      viewBox="0 0 72 72"
+      className={`block-art block-art--texture ${className}`}
+      viewBox="0 0 64 64"
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <TintFilter id={`tint-left-${id}`} texture={block.left} />
-        <TintFilter id={`tint-right-${id}`} texture={block.right} />
-        <TintFilter id={`tint-top-${id}`} texture={block.top} />
-      </defs>
-      <ellipse cx="36" cy="57" rx="24" ry="6" fill="#253c31" opacity="0.09" />
-      {/* Each matrix maps a full 16×16 texture directly onto its cube face. */}
+      <defs><TintFilter id={imageFilter} texture={texture} /></defs>
       <TextureImage
-        texture={block.left}
-        filterId={leftFilter}
-        transform="matrix(1.375 0.6875 0 1.5 14 23)"
+        texture={texture}
+        filterId={textureTint(texture) ? imageFilter : undefined}
+        x="4"
+        y="4"
+        width="56"
+        height="56"
       />
-      <TextureImage
-        texture={block.right}
-        filterId={rightFilter}
-        transform="matrix(1.375 -0.6875 0 1.5 36 34)"
-      />
-      <TextureImage
-        texture={block.top}
-        filterId={topFilter}
-        transform="matrix(1.375 -0.6875 1.375 0.6875 14 23)"
-      />
-      <path d="M14 23 36 12 58 23 58 47 36 58 14 47Z" fill="none" stroke="#17291f" strokeOpacity=".17" strokeWidth=".8" />
-      <path d="M14 23 36 34 58 23M36 34v24" fill="none" stroke="#17291f" strokeOpacity=".16" strokeWidth=".7" />
     </svg>
   );
 }

@@ -9,6 +9,7 @@ import { formatBlockName, getGridColumns, normalizeBlockId, parseBlockList, remo
 
 const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 const blockArtSource = readFileSync(new URL('../src/components/BlockArt.jsx', import.meta.url), 'utf8');
+const styleSource = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 const fixture = [
   { id: 'stone' },
@@ -92,13 +93,26 @@ test('every catalog face points to a bundled texture file', () => {
   }
 });
 
-test('SVG texture images provide both modern and legacy href attributes', () => {
+test('flat block texture images provide both modern and legacy href attributes', () => {
   assert.match(blockArtSource, /href=\{source\}\s+xlinkHref=\{source\}/);
-  assert.match(blockArtSource, /href=\{imageSource\}\s+xlinkHref=\{imageSource\}/);
 });
 
-test('transformed cube faces are not clipped in the texture image coordinate space', () => {
+test('block art displays only the top texture as a flat preview', () => {
+  assert.match(blockArtSource, /const texture = block\.top;/);
+  assert.match(blockArtSource, /block-art--texture/);
+  assert.doesNotMatch(blockArtSource, /block\.(?:left|right)/);
   assert.doesNotMatch(blockArtSource, /clipPath/);
+});
+
+test('the block library stays in a compact multi-column grid on mobile', () => {
+  assert.match(styleSource, /\.library-results \{[^}]*repeat\(auto-fill, minmax\(118px/);
+  assert.doesNotMatch(styleSource, /\.library-results \{[^}]*repeat\(1, minmax/);
+  assert.match(styleSource, /\.library-block \{[\s\S]*?aspect-ratio: 5 \/ 6/);
+});
+
+test('page and panel surfaces use a medium gray palette', () => {
+  assert.match(styleSource, /--page: #85898b/);
+  assert.match(styleSource, /--paper: #c6c9ca/);
 });
 
 test('the GitHub Pages build roots assets under the BlockPalette URL', () => {
