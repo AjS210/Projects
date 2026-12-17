@@ -46,6 +46,27 @@ export function normalizeBlockId(value = '') {
     .replace(/^_+|_+$/g, '');
 }
 
+export function parsePromptExclusions(prompt = '') {
+  const excludedBlockIds = new Set();
+  const cleanedPrompt = String(prompt).replace(
+    /\bexclude\s+([\s\S]+?)\s+from\s+(?:the\s+)?palette\b/gi,
+    (_directive, blockNames) => {
+      for (const blockName of blockNames.split(/[,;]|\b(?:and|or)\b/gi)) {
+        const blockId = normalizeBlockId(blockName);
+        if (blockId) excludedBlockIds.add(blockId);
+      }
+      return ' ';
+    },
+  );
+
+  return {
+    prompt: cleanedPrompt
+      .replace(/\s+/g, ' ')
+      .replace(/^[,.;\s]+|[,.;\s]+$/g, ''),
+    excludedBlockIds: [...excludedBlockIds],
+  };
+}
+
 export function formatBlockName(id = '') {
   const smallWords = new Set(['and', 'of']);
   return String(id)
@@ -154,10 +175,32 @@ function makeRelatedSuggestion(primary, companion) {
   };
 }
 
+function resolveExcludedBlockIds(excludedBlockIds, themes) {
+  const themeBlockIds = new Set(themes.flatMap((theme) => theme.blocks));
+  return new Set(excludedBlockIds.map((blockId) => {
+    if (themeBlockIds.has(blockId)) return blockId;
+    const withoutGenericSuffix = blockId.replace(/_block$/, '');
+    return withoutGenericSuffix !== blockId && themeBlockIds.has(withoutGenericSuffix)
+      ? withoutGenericSuffix
+      : blockId;
+  }));
+}
+
+function finalizeSuggestion(theme, excludedBlockIds) {
+  const { originalIndex: _originalIndex, ...suggestion } = theme;
+  if (excludedBlockIds.size === 0) return suggestion;
+  return {
+    ...suggestion,
+    blocks: suggestion.blocks.filter((blockId) => !excludedBlockIds.has(blockId)),
+  };
+}
+
 export function suggestPalettes(prompt, themes = PRESET_PALETTES, limit = 3) {
-  const cleaned = normalizePrompt(prompt);
+  const { prompt: positivePrompt, excludedBlockIds: requestedExclusions } = parsePromptExclusions(prompt);
+  const cleaned = normalizePrompt(positivePrompt);
   if (!cleaned) return [];
 
+  const excludedBlockIds = resolveExcludedBlockIds(requestedExclusions, themes);
   const maxResults = Math.max(1, Math.floor(Number(limit) || 1));
   const ranked = themes
     .map((theme, index) => {
@@ -170,7 +213,7 @@ export function suggestPalettes(prompt, themes = PRESET_PALETTES, limit = 3) {
 
   const results = matching.slice(0, maxResults);
   if (results.length === maxResults) {
-    return results.map(({ originalIndex: _originalIndex, ...theme }) => theme);
+    return results.map((theme) => finalizeSuggestion(theme, excludedBlockIds));
   }
 
   const themesById = new Map(themes.map((theme) => [theme.id, theme]));
@@ -192,5 +235,5 @@ export function suggestPalettes(prompt, themes = PRESET_PALETTES, limit = 3) {
     if (results.length >= maxResults) break;
   }
 
-  return results.slice(0, maxResults).map(({ originalIndex: _originalIndex, ...theme }) => theme);
+  return results.slice(0, maxResults).map((theme) => finalizeSuggestion(theme, excludedBlockIds));
 }
