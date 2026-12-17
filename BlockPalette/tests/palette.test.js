@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import catalog from '../src/data/catalog.json' with { type: 'json' };
 import packageConfig from '../package.json' with { type: 'json' };
 import { PRESET_PALETTES } from '../src/data/palettes.js';
-import { formatBlockName, getGridColumns, normalizeBlockId, parseBlockList, removeBlockFromList, suggestPalettes } from '../src/core/palette.js';
+import { formatBlockName, getGridColumns, normalizeBlockId, parseBlockList, parsePromptExclusions, removeBlockFromList, suggestPalettes } from '../src/core/palette.js';
 
 const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 const blockArtSource = readFileSync(new URL('../src/components/BlockArt.jsx', import.meta.url), 'utf8');
@@ -62,6 +62,27 @@ test('grid width stays compact and never exceeds six columns', () => {
   assert.equal(getGridColumns(16), 4);
   assert.equal(getGridColumns(20), 5);
   assert.equal(getGridColumns(49), 6);
+});
+
+test('prompt exclusion directives normalize block names and are removed from theme matching text', () => {
+  const parsed = parsePromptExclusions('Mossy cabin beside a lake\nEXCLUDE Minecraft:Oak Planks and mossy stone bricks from the palette');
+  assert.equal(parsed.prompt, 'Mossy cabin beside a lake');
+  assert.deepEqual(parsed.excludedBlockIds, ['oak_planks', 'mossy_stone_bricks']);
+});
+
+test('prompt suggestions apply exclusions to direct themes and related blends', () => {
+  const ideas = suggestPalettes('mossy cabin\nExclude Oak Planks and mossy stone bricks from palette', PRESET_PALETTES, 3);
+  assert.equal(ideas.length, 3);
+  assert.ok(ideas.every((idea) => !idea.blocks.includes('oak_planks')));
+  assert.ok(ideas.every((idea) => !idea.blocks.includes('mossy_stone_bricks')));
+
+  const genericBlockSuffix = suggestPalettes('deep slate mine\nExclude Stone Block from palette', PRESET_PALETTES, 3);
+  assert.equal(genericBlockSuffix.length, 3);
+  assert.ok(genericBlockSuffix.every((idea) => !idea.blocks.includes('stone')));
+
+  const directMatches = suggestPalettes('orange\nExclude orange terracotta from palette', PRESET_PALETTES, 3);
+  assert.equal(directMatches.length, 3);
+  assert.ok(directMatches.every((idea) => !idea.blocks.includes('orange_terracotta')));
 });
 
 test('prompt suggestions return three relevant local palettes without zero-match fallbacks', () => {

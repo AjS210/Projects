@@ -17,7 +17,7 @@ import {
 import BlockArt from './components/BlockArt.jsx';
 import catalog from './data/catalog.json';
 import { PRESET_PALETTES, PROMPT_EXAMPLES } from './data/palettes.js';
-import { formatBlockName, getGridColumns, parseBlockList, removeBlockFromList, suggestPalettes } from './core/palette.js';
+import { formatBlockName, getGridColumns, parseBlockList, parsePromptExclusions, removeBlockFromList, suggestPalettes } from './core/palette.js';
 
 const STORAGE_KEY = 'blockpalette.studio.v1';
 const STARTER = PRESET_PALETTES.find((palette) => palette.id === 'mossy-cabin');
@@ -312,7 +312,7 @@ function PromptPanel({ prompt, setPrompt, blockCount, suggestions, selectedSugge
         </div>
         <span className="local-badge"><Sparkles size={12} /> LOCAL</span>
       </div>
-      <p className="panel-description">Describe a place, style, or color to rank curated block mixes. No AI, account, key, or network call.</p>
+      <p className="panel-description">Describe a place, style, or color; add “Exclude stone from palette” to omit a block. Matching stays local.</p>
       <form className="prompt-form" onSubmit={submit}>
         <label className="sr-only" htmlFor="palette-prompt">Describe a place, style, or color</label>
         <textarea
@@ -609,13 +609,19 @@ export default function App() {
       setPromptNote('');
       return;
     }
+    const { prompt: buildPrompt, excludedBlockIds } = parsePromptExclusions(query);
     const ideas = suggestPalettes(query, PRESET_PALETTES, 3);
+    const exclusionNote = excludedBlockIds.length > 0
+      ? ` Excluding ${excludedBlockIds.map(formatBlockName).join(', ')} from all suggestions.`
+      : '';
     setSuggestions(ideas);
     setSelectedSuggestionId('');
     setSuggestionQuery(query);
-    setPromptNote(ideas.length > 0
-      ? 'Local matches and related block mixes, ranked from curated themes.'
-      : 'No curated theme keywords matched. Try a place, style, material, or color.');
+    setPromptNote(`${!buildPrompt
+      ? 'Add a place, style, or color to generate suggestions.'
+      : ideas.length > 0
+        ? 'Local matches and related block mixes, ranked from curated themes.'
+        : 'No curated theme keywords matched. Try a place, style, material, or color.'}${exclusionNote}`);
   }
 
   function choosePalette(palette) {
@@ -623,7 +629,11 @@ export default function App() {
     setTitle(palette.name);
     setKind('LOCAL SUGGESTION');
     setSelectedSuggestionId(palette.id);
-    setPromptNote(`Loaded ${palette.name} with ${Math.min(blockCount, palette.blocks.length)} blocks in view.`);
+    const excludedBlockIds = parsePromptExclusions(suggestionQuery).excludedBlockIds;
+    const exclusionNote = excludedBlockIds.length > 0
+      ? ` Excluded ${excludedBlockIds.map(formatBlockName).join(', ')} as requested.`
+      : '';
+    setPromptNote(`Loaded ${palette.name} with ${Math.min(blockCount, palette.blocks.length)} blocks in view.${exclusionNote}`);
     notify(`${palette.name} loaded.`);
   }
 
