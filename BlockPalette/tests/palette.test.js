@@ -64,20 +64,48 @@ test('grid width stays compact and never exceeds six columns', () => {
   assert.equal(getGridColumns(49), 6);
 });
 
-test('short prompts rank curated local palettes without an AI service', () => {
+test('prompt suggestions return three relevant local palettes without zero-match fallbacks', () => {
   const ideas = suggestPalettes('a mossy cabin tucked in the woods', PRESET_PALETTES, 3);
+  assert.equal(ideas.length, 3);
   assert.equal(ideas[0].id, 'mossy-cabin');
   assert.ok(ideas[0].score >= 2);
+  assert.ok(ideas.every((idea) => idea.score > 0));
+  assert.ok(ideas.slice(1).every((idea) => idea.isRelatedBlend && idea.sourceThemeId === 'mossy-cabin'));
+  assert.ok(ideas.every((idea) => idea.blocks.length === 20));
+  assert.ok(ideas.every((idea) => new Set(idea.blocks).size === idea.blocks.length));
+  for (const palette of PRESET_PALETTES) {
+    const recommendations = suggestPalettes(palette.keywords[0], PRESET_PALETTES, 3);
+    assert.equal(recommendations.length, 3, `${palette.name} should return three suggestions`);
+    assert.ok(recommendations.every((idea) => idea.score > 0), `${palette.name} recommendations should follow the prompt`);
+    assert.ok(recommendations.every((idea) => idea.blocks.length === 20), `${palette.name} recommendations should use full block sets`);
+  }
   assert.equal(suggestPalettes('   ', PRESET_PALETTES).length, 0);
-  assert.equal(suggestPalettes('something totally untagged', PRESET_PALETTES)[0].id, 'field-notes');
+  assert.equal(suggestPalettes('something totally untagged', PRESET_PALETTES).length, 0);
 });
 
-test('prompt suggestion previews use the current slider count', () => {
-  assert.match(appSource, /function SuggestionCard\(\{ palette, blockCount, onChoose \}\)/);
+test('prompt suggestion previews use the current slider count and select as full cards', () => {
+  assert.match(appSource, /function SuggestionCard\(\{ palette, blockCount, isSelected, onChoose \}\)/);
   assert.match(appSource, /palette\.blocks\.slice\(0, blockCount\)/);
-  assert.match(appSource, /<SuggestionCard key=\{palette\.id\} palette=\{palette\} blockCount=\{blockCount\}/);
+  assert.match(appSource, /role="button"[\s\S]*?aria-pressed=\{isSelected\}[\s\S]*?onClick=\{\(\) => onChoose\(palette\)\}/);
+  assert.match(appSource, /onKeyDown=\{handleKeyDown\}/);
+  assert.doesNotMatch(appSource, /Use palette/);
+  assert.match(appSource, /selectedSuggestionId === palette\.id/);
+  assert.match(appSource, /<SuggestionCard\s+key=\{palette\.id\}\s+palette=\{palette\}\s+blockCount=\{blockCount\}/);
   assert.match(appSource, /blockCount=\{blockCount\}[\s\S]*?suggestions=\{suggestions\}/);
+  assert.match(styleSource, /\.suggestion-card--selected/);
+  assert.match(styleSource, /\.suggestion-card:focus-visible/);
   assert.match(styleSource, /grid-template-columns: repeat\(var\(--sample-columns\), 18px\)/);
+});
+
+test('choosing a suggestion loads it, keeps alternatives visible, and only prompt clearing removes them', () => {
+  const chooseHandler = appSource.match(/function choosePalette\(palette\) \{[\s\S]*?\n  \}/)?.[0] || '';
+  const promptSetter = appSource.match(/setPrompt=\{\(value\) => \{[\s\S]*?\n              \}\}/)?.[0] || '';
+  assert.match(chooseHandler, /setRawList\(palette\.blocks\.join\('\\n'\)\)/);
+  assert.match(chooseHandler, /setSelectedSuggestionId\(palette\.id\)/);
+  assert.doesNotMatch(chooseHandler, /setSuggestions\(\[\]\)/);
+  assert.match(appSource, /\{suggestions\.map\(\(palette\) => \(/);
+  assert.match(promptSetter, /if \(!value\.trim\(\)\)/);
+  assert.match(promptSetter, /setSuggestions\(\[\]\)/);
 });
 
 test('vanilla catalog omits stair, slab, fence, and wall variants', () => {
