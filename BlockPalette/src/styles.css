@@ -252,18 +252,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .suggestion-results { display: grid; gap: 7px; margin-top: 12px; }
 .suggestion-results__label { display: flex; align-items: baseline; gap: 7px; padding-top: 2px; }
 .suggestion-results__query { max-width: 240px; overflow: hidden; color: #626a64; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-.suggestion-card { min-width: 0; padding: 10px 10px 9px; border: 1px solid #777d7f; border-radius: 10px; background: var(--paper); }
+.suggestion-card { min-width: 0; padding: 10px 10px 9px; border: 1px solid #777d7f; border-radius: 10px; background: var(--paper); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
+.suggestion-card:hover { border-color: #84966f; background: #d9dcda; }
+.suggestion-card:focus-visible { outline: 2px solid #718653; outline-offset: 2px; }
+.suggestion-card--selected { border-color: #748858; background: #dce1d6; box-shadow: inset 0 0 0 1px #9eae87, 0 0 0 2px rgba(113, 134, 83, .14); }
+.suggestion-card--selected:hover { background: #e0e4db; }
 .suggestion-card__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .match-label { color: #718653; font-family: var(--mono); font-size: 7px; letter-spacing: .1em; }
-.match-label--muted { color: #626a64; }
 .suggestion-card__keywords { overflow: hidden; color: #626a64; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 .suggestion-card h3 { margin: 5px 0 3px; color: #354537; font-size: 12px; font-weight: 600; letter-spacing: -.02em; }
 .suggestion-card p { min-height: 25px; margin: 0; color: #5f6761; font-size: 8px; line-height: 1.5; }
 .suggestion-card__bottom { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 7px; }
 .suggestion-samples { display: grid; grid-template-columns: repeat(var(--sample-columns), 18px); gap: 3px; height: auto; flex: 0 1 auto; align-content: start; }
 .suggestion-samples .block-art--tiny.block-art--texture { width: 18px; height: 18px; }
-.suggestion-use { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 4px 1px 4px 7px; border: 0; border-radius: 5px; color: #61764d; background: transparent; font-size: 9px; font-weight: 600; cursor: pointer; }
-.suggestion-use:hover { color: #385435; background: #d5d9d2; }
+.suggestion-card__status { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: #626a64; font-family: var(--mono); font-size: 7px; letter-spacing: .06em; }
+.suggestion-card--selected .suggestion-card__status { color: #486142; font-weight: 700; }
 
 .list-panel__heading { align-items: center; }
 .import-button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid #9fa4a5; border-radius: 7px; color: #566057; background: #d0d2d2; cursor: pointer; font-size: 8px; font-weight: 600; white-space: nowrap; }
@@ -494,7 +497,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .suggestion-card__keywords,
   .suggestion-card h3,
   .suggestion-card p,
-  .suggestion-use,
+  .suggestion-card__status,
   .import-button,
   .drop-hint,
   .list-status,
@@ -523,5 +526,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .app-shell .prompt-form textarea::placeholder,
 .app-shell .library-search input::placeholder,
 .app-shell .list-drop textarea::placeholder { color: var(--small-ink); }
+.app-shell .suggestion-card--selected .suggestion-card__status { color: #486142; }
 .app-shell .brand-name > span,
 .app-shell .footer-brand > span:last-child > span { opacity: 1; }

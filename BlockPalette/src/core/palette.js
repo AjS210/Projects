@@ -2,6 +2,20 @@ import { PRESET_PALETTES } from '../data/palettes.js';
 
 const EXCLUDED_BLOCK_TYPE = /_(?:stairs?|slabs?|fences?|fence_gate|walls?)$/;
 const COMMENT_LINE = /^(?:#|\/\/)/;
+// Curated bridges fill missing result slots only after a prompt matches a theme.
+const RELATED_THEME_IDS = {
+  'mossy-cabin': ['jungle-ruins', 'autumn-lodge'],
+  'sunbaked-outpost': ['autumn-lodge', 'field-notes'],
+  'bluewater-harbor': ['frostline', 'quiet-modern'],
+  frostline: ['bluewater-harbor', 'quiet-modern'],
+  'cherry-courtyard': ['quiet-modern', 'mossy-cabin'],
+  'basalt-furnace': ['deep-slate-mine', 'quiet-modern'],
+  'deep-slate-mine': ['basalt-furnace', 'quiet-modern'],
+  'quiet-modern': ['frostline', 'cherry-courtyard'],
+  'autumn-lodge': ['mossy-cabin', 'sunbaked-outpost'],
+  'jungle-ruins': ['mossy-cabin', 'bluewater-harbor'],
+  'field-notes': ['mossy-cabin', 'quiet-modern'],
+};
 
 export function tokenizeBlockList(text = '') {
   return String(text)
@@ -107,26 +121,76 @@ function includesPhrase(prompt, phrase) {
   return needle.length > 0 && ` ${prompt} `.includes(` ${needle} `);
 }
 
+function blendBlockIds(primaryBlocks, companionBlocks, limit = 20) {
+  const primary = [...new Set(primaryBlocks)];
+  const primaryIds = new Set(primary);
+  const companion = [...new Set(companionBlocks)].filter((blockId) => !primaryIds.has(blockId));
+  const blended = [];
+  let primaryIndex = 0;
+  let companionIndex = 0;
+
+  while (blended.length < limit && (primaryIndex < primary.length || companionIndex < companion.length)) {
+    const useCompanion = (blended.length + 1) % 3 === 0 && companionIndex < companion.length;
+    const blockId = useCompanion
+      ? companion[companionIndex++]
+      : (primary[primaryIndex++] ?? companion[companionIndex++]);
+    if (blockId && !blended.includes(blockId)) blended.push(blockId);
+  }
+
+  return blended.slice(0, limit);
+}
+
+function makeRelatedSuggestion(primary, companion) {
+  return {
+    id: `${primary.id}--${companion.id}`,
+    name: `${primary.name} + ${companion.name}`,
+    description: `A related mix led by ${primary.name}, with hints of ${companion.name} materials.`,
+    blocks: blendBlockIds(primary.blocks, companion.blocks),
+    score: primary.score,
+    matchedKeywords: primary.matchedKeywords,
+    sourceThemeId: primary.id,
+    companionThemeId: companion.id,
+    isRelatedBlend: true,
+  };
+}
+
 export function suggestPalettes(prompt, themes = PRESET_PALETTES, limit = 3) {
   const cleaned = normalizePrompt(prompt);
   if (!cleaned) return [];
 
+  const maxResults = Math.max(1, Math.floor(Number(limit) || 1));
   const ranked = themes
     .map((theme, index) => {
       const matches = theme.keywords.filter((keyword) => includesPhrase(cleaned, keyword));
       return { ...theme, score: matches.length, matchedKeywords: matches, originalIndex: index };
     })
     .sort((a, b) => b.score - a.score || a.originalIndex - b.originalIndex);
-
   const matching = ranked.filter((theme) => theme.score > 0);
-  let source = ranked;
-  if (matching.length === 0) {
-    const fallbackOrder = ['field-notes', 'mossy-cabin', 'quiet-modern'];
-    const preferred = fallbackOrder.map((id) => ranked.find((theme) => theme.id === id)).filter(Boolean);
-    source = [...preferred, ...ranked.filter((theme) => !fallbackOrder.includes(theme.id))];
+  if (matching.length === 0) return [];
+
+  const results = matching.slice(0, maxResults);
+  if (results.length === maxResults) {
+    return results.map(({ originalIndex: _originalIndex, ...theme }) => theme);
   }
 
-  return source
-    .slice(0, Math.max(1, limit))
-    .map(({ originalIndex: _originalIndex, ...theme }) => theme);
+  const themesById = new Map(themes.map((theme) => [theme.id, theme]));
+  const blendedPairs = new Set();
+  const appendBlend = (primary, companion) => {
+    if (!companion || primary.id === companion.id || results.length >= maxResults) return;
+    const pair = [primary.id, companion.id].sort().join('::');
+    if (blendedPairs.has(pair)) return;
+    blendedPairs.add(pair);
+    results.push(makeRelatedSuggestion(primary, companion));
+  };
+
+  if (matching.length > 1) appendBlend(matching[0], matching[1]);
+  for (const primary of matching) {
+    for (const companionId of RELATED_THEME_IDS[primary.id] || []) {
+      appendBlend(primary, themesById.get(companionId));
+      if (results.length >= maxResults) break;
+    }
+    if (results.length >= maxResults) break;
+  }
+
+  return results.slice(0, maxResults).map(({ originalIndex: _originalIndex, ...theme }) => theme);
 }

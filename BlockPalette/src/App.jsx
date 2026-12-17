@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   Box,
   Check,
-  ChevronRight,
   Copy,
   Download,
   FileText,
@@ -252,38 +251,53 @@ function PaletteSize({ value, onChange, matchCount, visibleCount }) {
   );
 }
 
-function SuggestionCard({ palette, blockCount, onChoose }) {
+function SuggestionCard({ palette, blockCount, isSelected, onChoose }) {
   const sampleBlocks = palette.blocks.slice(0, blockCount).map((id) => CATALOG_BY_ID.get(id)).filter(Boolean);
   const keywords = palette.matchedKeywords || [];
+
+  function handleKeyDown(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onChoose(palette);
+    }
+  }
+
   return (
-    <article className="suggestion-card">
+    <article
+      className={`suggestion-card${isSelected ? ' suggestion-card--selected' : ''}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
+      aria-label={`Select ${palette.name}, ${sampleBlocks.length} block palette`}
+      onClick={() => onChoose(palette)}
+      onKeyDown={handleKeyDown}
+    >
       <div className="suggestion-card__copy">
         <div className="suggestion-card__meta">
-          <span className={palette.score > 0 ? 'match-label' : 'match-label match-label--muted'}>
-            {palette.score > 0 ? `MATCH${palette.score > 1 ? ` · ${palette.score}` : ''}` : 'ALTERNATE'}
-          </span>
-          {palette.score > 0 && <span className="suggestion-card__keywords">{keywords.slice(0, 2).join(' · ')}</span>}
+          <span className="match-label">MATCH{palette.score > 1 ? ` · ${palette.score}` : ''}</span>
+          {keywords.length > 0 && <span className="suggestion-card__keywords">{keywords.slice(0, 2).join(' · ')}</span>}
         </div>
         <h3>{palette.name}</h3>
         <p>{palette.description}</p>
         <div className="suggestion-card__bottom">
           <div
             className="suggestion-samples"
-            aria-hidden="true"
+            role="img"
+            aria-label={`${sampleBlocks.length} block texture preview`}
             style={{ '--sample-columns': Math.min(10, sampleBlocks.length) }}
           >
             {sampleBlocks.map((block) => <BlockArt key={block.id} block={block} className="block-art--tiny" />)}
           </div>
-          <button className="suggestion-use" type="button" onClick={() => onChoose(palette)}>
-            Use palette <ChevronRight size={14} />
-          </button>
+          <span className="suggestion-card__status">
+            {isSelected ? <><Check size={12} /> IN YOUR PALETTE</> : `${sampleBlocks.length} BLOCKS`}
+          </span>
         </div>
       </div>
     </article>
   );
 }
 
-function PromptPanel({ prompt, setPrompt, blockCount, suggestions, suggestionQuery, promptNote, onSuggest, onChoose }) {
+function PromptPanel({ prompt, setPrompt, blockCount, suggestions, selectedSuggestionId, suggestionQuery, promptNote, onSuggest, onChoose }) {
   function submit(event) {
     event.preventDefault();
     onSuggest(prompt);
@@ -322,7 +336,13 @@ function PromptPanel({ prompt, setPrompt, blockCount, suggestions, suggestionQue
             <span className="suggestion-results__query">for “{suggestionQuery}”</span>
           </div>
           {suggestions.map((palette) => (
-            <SuggestionCard key={palette.id} palette={palette} blockCount={blockCount} onChoose={onChoose} />
+            <SuggestionCard
+              key={palette.id}
+              palette={palette}
+              blockCount={blockCount}
+              isSelected={selectedSuggestionId === palette.id}
+              onChoose={onChoose}
+            />
           ))}
         </div>
       ) : (
@@ -515,6 +535,7 @@ export default function App() {
   const { rawList, setRawList, blockCount, setBlockCount, title, setTitle, kind, setKind } = usePaletteState();
   const [prompt, setPrompt] = useState('');
   const [suggestions, setSuggestions] = useState([]);
+  const [selectedSuggestionId, setSelectedSuggestionId] = useState('');
   const [suggestionQuery, setSuggestionQuery] = useState('');
   const [promptNote, setPromptNote] = useState('');
   const [search, setSearch] = useState('');
@@ -558,11 +579,11 @@ export default function App() {
     setRawList(value);
     setTitle(value.trim() ? 'Custom mix' : 'Untitled palette');
     setKind(value.trim() ? source : 'EMPTY PALETTE');
+    setSelectedSuggestionId('');
   }
 
   function clearList() {
     setCustomList('', 'EMPTY PALETTE');
-    setSuggestions([]);
     setPromptNote('');
   }
 
@@ -573,6 +594,7 @@ export default function App() {
     setKind('STARTER PALETTE');
     setPrompt('');
     setSuggestions([]);
+    setSelectedSuggestionId('');
     setSuggestionQuery('');
     setPromptNote('');
     notify('Starter palette restored.');
@@ -581,23 +603,26 @@ export default function App() {
   function findSuggestions(value) {
     const query = String(value || '').trim();
     if (!query) {
-      setPromptNote('Add a few words first, like “mossy cabin” or “snowy harbor”.');
       setSuggestions([]);
+      setSelectedSuggestionId('');
+      setSuggestionQuery('');
+      setPromptNote('');
       return;
     }
     const ideas = suggestPalettes(query, PRESET_PALETTES, 3);
     setSuggestions(ideas);
+    setSelectedSuggestionId('');
     setSuggestionQuery(query);
-    setPromptNote(ideas.some((idea) => idea.score > 0)
-      ? 'Local matches are ranked from curated block sets.'
-      : 'No exact theme keyword matched, so here are a few starting directions.');
+    setPromptNote(ideas.length > 0
+      ? 'Local matches and related block mixes, ranked from curated themes.'
+      : 'No curated theme keywords matched. Try a place, style, material, or color.');
   }
 
   function choosePalette(palette) {
     setRawList(palette.blocks.join('\n'));
     setTitle(palette.name);
     setKind('LOCAL SUGGESTION');
-    setSuggestions([]);
+    setSelectedSuggestionId(palette.id);
     setPromptNote(`Loaded ${palette.name} with ${Math.min(blockCount, palette.blocks.length)} blocks in view.`);
     notify(`${palette.name} loaded.`);
   }
@@ -672,9 +697,18 @@ export default function App() {
           <aside className="workbench__tools" aria-label="Palette controls">
             <PromptPanel
               prompt={prompt}
-              setPrompt={(value) => { setPrompt(value); if (promptNote) setPromptNote(''); }}
+              setPrompt={(value) => {
+                setPrompt(value);
+                if (!value.trim()) {
+                  setSuggestions([]);
+                  setSelectedSuggestionId('');
+                  setSuggestionQuery('');
+                }
+                if (promptNote) setPromptNote('');
+              }}
               blockCount={blockCount}
               suggestions={suggestions}
+              selectedSuggestionId={selectedSuggestionId}
               suggestionQuery={suggestionQuery}
               promptNote={promptNote}
               onSuggest={findSuggestions}
