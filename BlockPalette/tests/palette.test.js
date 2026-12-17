@@ -72,14 +72,24 @@ test('short prompts rank curated local palettes without an AI service', () => {
   assert.equal(suggestPalettes('something totally untagged', PRESET_PALETTES)[0].id, 'field-notes');
 });
 
+test('prompt suggestion previews use the current slider count', () => {
+  assert.match(appSource, /function SuggestionCard\(\{ palette, blockCount, onChoose \}\)/);
+  assert.match(appSource, /palette\.blocks\.slice\(0, blockCount\)/);
+  assert.match(appSource, /<SuggestionCard key=\{palette\.id\} palette=\{palette\} blockCount=\{blockCount\}/);
+  assert.match(appSource, /blockCount=\{blockCount\}[\s\S]*?suggestions=\{suggestions\}/);
+  assert.match(styleSource, /grid-template-columns: repeat\(var\(--sample-columns\), 18px\)/);
+});
+
 test('vanilla catalog omits stair, slab, fence, and wall variants', () => {
   assert.equal(catalog.length, 958);
   assert.ok(catalog.every((block) => !/_(?:stairs?|slabs?|fences?|fence_gate|walls?)$/.test(block.id)));
 });
 
-test('every curated palette block exists in the vanilla catalog', () => {
+test('every curated palette has twenty unique blocks available for the size slider', () => {
   const catalogIds = new Set(catalog.map((block) => block.id));
   for (const palette of PRESET_PALETTES) {
+    assert.ok(palette.blocks.length >= 20, `${palette.name} needs at least twenty blocks`);
+    assert.equal(new Set(palette.blocks).size, palette.blocks.length, `${palette.name} should not repeat blocks`);
     for (const id of palette.blocks) {
       assert.ok(catalogIds.has(id), `${palette.name} references missing block ${id}`);
     }
@@ -111,11 +121,26 @@ test('block art displays each block front face as a flat texture', () => {
 test('the block finder mirrors palette tiles in a compact mobile grid', () => {
   assert.match(styleSource, /\.library-results \{[^}]*repeat\(auto-fill, minmax\(118px/);
   assert.match(styleSource, /@media \(max-width: 620px\)[\s\S]*?\.library-results \{[^}]*repeat\(3, minmax/);
-  assert.match(styleSource, /\.block-tile__visual, \.library-block__visual \{/);
+  assert.match(styleSource, /\.library-block__visual \{/);
   assert.match(styleSource, /\.library-block \{[\s\S]*?aspect-ratio: 5 \/ 6/);
-  assert.match(styleSource, /\.block-tile__name, \.library-block__details strong/);
+  assert.match(styleSource, /\.library-block__details strong/);
   assert.match(appSource, /library-block__visual">\s*<BlockArt block=\{block\} \/>/);
   assert.match(styleSource, /\.library-block__action \{[^}]*position: absolute/);
+});
+
+test('custom palette swatches sit close together without cards or per-tile names', () => {
+  const gridRule = styleSource.match(/\.palette-grid \{[^}]*\}/)?.[0];
+  const tileRule = styleSource.match(/\.block-tile \{[^}]*\}/)?.[0];
+  assert.match(gridRule || '', /gap: 8px/);
+  assert.match(tileRule || '', /border: 0/);
+  assert.match(tileRule || '', /background: transparent/);
+  assert.match(appSource, /<PaletteBlockList blocks=\{blocks\} \/>/);
+  const gridIndex = appSource.indexOf('className="palette-grid"');
+  const listIndex = appSource.indexOf('<PaletteBlockList blocks={blocks} />');
+  const footerIndex = appSource.indexOf('<div className="palette-panel__footer">', gridIndex);
+  assert.ok(gridIndex < listIndex && listIndex < footerIndex, 'the text list should follow the swatches and precede the footer');
+  assert.doesNotMatch(appSource, /block-tile__(?:name|id)/);
+  assert.match(styleSource, /\.palette-block-list__items \{[^}]*grid-template-columns: repeat\(auto-fill/);
 });
 
 test('mobile search controls do not keep the desktop flex-basis as empty vertical space', () => {

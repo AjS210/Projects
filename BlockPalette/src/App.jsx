@@ -111,26 +111,41 @@ function Header({ onReset }) {
   );
 }
 
-function BlockTile({ block, onRemove, compact = false }) {
+function BlockTile({ block, onRemove }) {
+  const name = formatBlockName(block.id);
   return (
-    <article className={`block-tile${compact ? ' block-tile--compact' : ''}`}>
-      <div className="block-tile__visual">
-        <BlockArt block={block} />
-        {onRemove && (
-          <button
-            className="block-tile__remove"
-            type="button"
-            aria-label={`Remove ${formatBlockName(block.id)} from palette`}
-            title={`Remove ${formatBlockName(block.id)}`}
-            onClick={() => onRemove(block.id)}
-          >
-            <X size={13} strokeWidth={2.2} />
-          </button>
-        )}
-      </div>
-      <span className="block-tile__name" title={formatBlockName(block.id)}>{formatBlockName(block.id)}</span>
-      <code className="block-tile__id" title={`minecraft:${block.id}`}>{block.id}</code>
-    </article>
+    <div className="block-tile" role="listitem">
+      <span className="block-tile__visual" aria-hidden="true"><BlockArt block={block} /></span>
+      {onRemove && (
+        <button
+          className="block-tile__remove"
+          type="button"
+          aria-label={`Remove ${name} from palette`}
+          title={`Remove ${name}`}
+          onClick={() => onRemove(block.id)}
+        >
+          <X size={13} strokeWidth={2.2} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function PaletteBlockList({ blocks }) {
+  return (
+    <section className="palette-block-list" aria-labelledby="palette-block-list-heading">
+      <h3 className="palette-block-list__heading" id="palette-block-list-heading">
+        Blocks in mix <span>{blocks.length}</span>
+      </h3>
+      <ul className="palette-block-list__items">
+        {blocks.map((block, index) => (
+          <li className="palette-block-list__item" key={block.id}>
+            <span className="palette-block-list__index">{String(index + 1).padStart(2, '0')}</span>
+            <span>{formatBlockName(block.id)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -159,6 +174,7 @@ function PaletteCanvas({ blocks, columns, title, kind, totalMatches, blockCount,
           <div className="palette-grid-wrap">
             <div
               className="palette-grid"
+              role="list"
               style={{ '--grid-columns': columns }}
               aria-label={`Palette block grid, ${columns} columns`}
             >
@@ -167,6 +183,7 @@ function PaletteCanvas({ blocks, columns, title, kind, totalMatches, blockCount,
               ))}
             </div>
           </div>
+          <PaletteBlockList blocks={blocks} />
           <div className="palette-panel__footer">
             <div className="grid-note">
               <span className="grid-note__icon"><Box size={15} strokeWidth={1.8} /></span>
@@ -235,8 +252,8 @@ function PaletteSize({ value, onChange, matchCount, visibleCount }) {
   );
 }
 
-function SuggestionCard({ palette, onChoose }) {
-  const sampleBlocks = palette.blocks.slice(0, 4).map((id) => CATALOG_BY_ID.get(id)).filter(Boolean);
+function SuggestionCard({ palette, blockCount, onChoose }) {
+  const sampleBlocks = palette.blocks.slice(0, blockCount).map((id) => CATALOG_BY_ID.get(id)).filter(Boolean);
   const keywords = palette.matchedKeywords || [];
   return (
     <article className="suggestion-card">
@@ -250,7 +267,11 @@ function SuggestionCard({ palette, onChoose }) {
         <h3>{palette.name}</h3>
         <p>{palette.description}</p>
         <div className="suggestion-card__bottom">
-          <div className="suggestion-samples" aria-hidden="true">
+          <div
+            className="suggestion-samples"
+            aria-hidden="true"
+            style={{ '--sample-columns': Math.min(10, sampleBlocks.length) }}
+          >
             {sampleBlocks.map((block) => <BlockArt key={block.id} block={block} className="block-art--tiny" />)}
           </div>
           <button className="suggestion-use" type="button" onClick={() => onChoose(palette)}>
@@ -262,7 +283,7 @@ function SuggestionCard({ palette, onChoose }) {
   );
 }
 
-function PromptPanel({ prompt, setPrompt, suggestions, suggestionQuery, promptNote, onSuggest, onChoose }) {
+function PromptPanel({ prompt, setPrompt, blockCount, suggestions, suggestionQuery, promptNote, onSuggest, onChoose }) {
   function submit(event) {
     event.preventDefault();
     onSuggest(prompt);
@@ -301,7 +322,7 @@ function PromptPanel({ prompt, setPrompt, suggestions, suggestionQuery, promptNo
             <span className="suggestion-results__query">for “{suggestionQuery}”</span>
           </div>
           {suggestions.map((palette) => (
-            <SuggestionCard key={palette.id} palette={palette} onChoose={onChoose} />
+            <SuggestionCard key={palette.id} palette={palette} blockCount={blockCount} onChoose={onChoose} />
           ))}
         </div>
       ) : (
@@ -577,7 +598,7 @@ export default function App() {
     setTitle(palette.name);
     setKind('LOCAL SUGGESTION');
     setSuggestions([]);
-    setPromptNote(`Loaded ${palette.name}. Raise the count slider to reveal more blocks.`);
+    setPromptNote(`Loaded ${palette.name} with ${Math.min(blockCount, palette.blocks.length)} blocks in view.`);
     notify(`${palette.name} loaded.`);
   }
 
@@ -652,6 +673,7 @@ export default function App() {
             <PromptPanel
               prompt={prompt}
               setPrompt={(value) => { setPrompt(value); if (promptNote) setPromptNote(''); }}
+              blockCount={blockCount}
               suggestions={suggestions}
               suggestionQuery={suggestionQuery}
               promptNote={promptNote}
